@@ -1,0 +1,61 @@
+# ============================================================
+# Render Blueprint: despliega el sitio y panel (web/) como un servicio web.
+# Botón "Deploy to Render" del README: https://render.com/deploy?repo=<tu-repo>
+#
+# Spec: https://render.com/docs/blueprint-spec
+# Plan gratuito (consultado el 2026-12-18, https://render.com/docs/free):
+#   se duerme tras 15 min sin visitas y tarda cerca de 1 min en despertar;
+#   Render dice que no se use para aplicaciones en producción. Para uso
+#   real cambia `plan: free` por un plan de pago en el panel de Render.
+#
+# Las variables con `sync: false` las pide Render al crear el Blueprint
+# (no se guardan en este archivo). Qué poner en cada una: web/.env.example.
+# Las variables NEXT_PUBLIC_* se copian al compilar: si cambias una, vuelve
+# a desplegar. El bot de WhatsApp (bot/) es opcional y no está aquí.
+# ============================================================
+services:
+  - type: web
+    name: consultorio
+    runtime: node
+    plan: free
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Obligatorio
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      # Instalación guiada (/instalar)
+      - key: CLAVE_INSTALACION
+        generateValue: true
+      # Tipo de práctica y marca
+      - key: NEXT_PUBLIC_NICHO
+        value: generico
+      - key: NEXT_PUBLIC_NOMBRE_ORGANIZACION
+        sync: false
+      - key: NEXT_PUBLIC_CORREO_CONTACTO
+        sync: false
+      # Pago en línea (apagado por defecto)
+      - key: PAGOS_EN_LINEA
+        value: desactivado
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: MERCADOPAGO_ACCESS_TOKEN
+        sync: false
+      - key: MERCADOPAGO_WEBHOOK_SECRET
+        sync: false
+      # Privacidad (valores seguros por defecto)
+      - key: NEXT_PUBLIC_ACEPTA_MENORES
+        value: "false"
+      - key: EXPORTAR_DATOS_SENSIBLES
+        value: "false"

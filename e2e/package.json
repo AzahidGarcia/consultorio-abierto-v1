@@ -1,0 +1,11 @@
+{
+  "name": "consultorio-abierto-e2e",
+  "private": true,
+  "description": "Pruebas de punta a punta (Playwright) en celular, tableta y escritorio. Ver e2e/README.md.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

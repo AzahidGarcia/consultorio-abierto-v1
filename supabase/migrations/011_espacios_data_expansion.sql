@@ -1,0 +1,6 @@
+-- ================================================================
+-- Migration 011: Espacios, Eventos y Expansión de Datos Mock
+-- Datos de ejemplo movidos a supabase/seed.sql
+-- (esta migración solo contenía datos; se conserva vacía para no
+--  romper la numeración del historial)
+-- ================================================================

@@ -1,0 +1,6 @@
+<h2>Crea una contraseña nueva</h2>
+<p>Alguien pidió cambiar la contraseña de la cuenta {{ .Email }}.</p>
+<p>Si fuiste tú, abre este enlace. Funciona una sola vez y vence pronto:</p>
+<p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery">Crear contraseña nueva</a></p>
+<p>Si no fuiste tú, ignora este correo: tu contraseña no cambia. Si tienes
+activada la verificación en dos pasos, también te pediremos el código de tu app.</p>

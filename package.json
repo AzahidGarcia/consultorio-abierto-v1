@@ -1,0 +1,12 @@
+{
+  "name": "consultorio-abierto",
+  "private": true,
+  "description": "Raíz del repo: solo atajos. La app web vive en web/ y tiene su propio package.json.",
+  "scripts": {
+    "mapa": "node scripts/mapa/mapa.mjs",
+    "mapa:check": "node scripts/mapa/mapa.mjs --check",
+    "impacto": "node scripts/mapa/mapa.mjs impacto",
+    "sql:instalacion": "node scripts/instalacion/generar-sql.mjs",
+    "sql:instalacion:check": "node scripts/instalacion/generar-sql.mjs --check"
+  }
+}

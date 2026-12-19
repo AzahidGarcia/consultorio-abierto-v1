@@ -1,0 +1,6 @@
+-- ============================================================
+-- Migration 005: Seed Data
+-- Datos de ejemplo movidos a supabase/seed.sql
+-- (esta migración ya no contiene sentencias; se conserva el archivo
+--  para no romper la numeración del historial)
+-- ============================================================

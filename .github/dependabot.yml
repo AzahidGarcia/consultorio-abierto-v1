@@ -1,0 +1,42 @@
+# Dependabot revisa las dependencias cada semana y abre UN solo PR por
+# ecosistema con todas las actualizaciones menores y de parche juntas
+# (grupo "menores"). Las versiones mayores NO se proponen solas: cambian
+# APIs y hay que migrarlas a mano, probando (ver docs/manual-tecnico.md).
+# fastapi y starlette se suben juntos y a mano: fastapi fija el rango de
+# starlette que acepta, y por separado el bot no se puede instalar.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    groups:
+      menores:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # Debe coincidir con la versión de Node del servidor (20 o 22)
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+  # Bot: solo parches automáticos. El bot no tiene pruebas de flujo, así
+  # que las versiones menores y mayores (supabase, httpx, uvicorn...) se
+  # suben a mano y se prueban con WhatsApp en un entorno de pruebas.
+  - package-ecosystem: pip
+    directory: /bot
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    groups:
+      parches:
+        update-types: [patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: fastapi
+      - dependency-name: starlette
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      acciones:
+        patterns: ["*"]

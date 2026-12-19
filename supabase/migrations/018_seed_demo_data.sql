@@ -1,0 +1,4 @@
+-- 018_seed_demo_data.sql
+-- Datos de ejemplo movidos a supabase/seed.sql
+-- (esta migración solo contenía datos: TRUNCATE + reseed de demo. Se conserva
+--  vacía para no romper la numeración del historial)

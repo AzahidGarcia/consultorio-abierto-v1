@@ -1,0 +1,50 @@
+import type { Metadata } from 'next'
+import { createServerClient } from '@/lib/supabase/server'
+import { requireRole } from '@/lib/auth'
+import { PageHeader } from '@/components/layout/header'
+import { UsersClient } from './users-client'
+
+export const metadata: Metadata = { title: 'Usuarios' }
+export const dynamic = 'force-dynamic'
+
+interface UserRow {
+  user_id: string
+  full_name: string
+  username: string
+  email: string
+  phone: string | null
+  role: 'superadmin' | 'admin' | 'readonly'
+  is_active: boolean
+  last_seen_at: string | null
+}
+
+export default async function UsuariosPage() {
+  await requireRole(['superadmin'])
+  const supabase = await createServerClient()
+
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('user_id, full_name, username, email, phone, role, is_active, last_seen_at')
+    .order('full_name')
+
+  const users: UserRow[] = (profiles || []).map((p) => ({
+    user_id: p.user_id,
+    full_name: p.full_name,
+    username: p.username ?? '',
+    email: p.email ?? '',
+    phone: p.phone ?? null,
+    role: p.role as 'superadmin' | 'admin' | 'readonly',
+    is_active: p.is_active,
+    last_seen_at: p.last_seen_at,
+  }))
+
+  return (
+    <div>
+      <PageHeader
+        title="Usuarios"
+        description="Administración del personal con acceso al sistema."
+      />
+      <UsersClient initialUsers={users} />
+    </div>
+  )
+}

@@ -1,0 +1,60 @@
+# ============================================================
+# Respaldo automático y CIFRADO de la base de datos (OPCIONAL).
+#
+# Apagado por defecto: si el repositorio no tiene los dos secretos de abajo,
+# el trabajo termina sin hacer nada. Para encenderlo, en GitHub:
+#   Settings > Secrets and variables > Actions > New repository secret
+#     RESPALDO_DB_URL : cadena de conexión de Supabase (Connect > Session pooler)
+#     RESPALDO_CLAVE  : contraseña larga para cifrar el respaldo (guárdala
+#                       en un gestor de contraseñas: sin ella no se puede abrir)
+#
+# Qué hace: pg_dump del esquema public, lo cifra con gpg (AES256) y lo guarda
+# como "artifact" del run por 7 días. Nunca sube el respaldo sin cifrar.
+# Úsalo SOLO en un repositorio PRIVADO: aunque está cifrado, contiene datos
+# personales y de salud. Para conservarlo más tiempo, descárgalo y guárdalo
+# fuera de GitHub. Cómo restaurarlo: docs/OPERACION.md.
+# ============================================================
+name: Respaldo
+on:
+  schedule:
+    - cron: '0 9 * * *'   # todos los días, 03:00 en Ciudad de México
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    env:
+      RESPALDO_DB_URL: ${{ secrets.RESPALDO_DB_URL }}
+      RESPALDO_CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+    steps:
+      - name: ¿Está configurado?
+        id: config
+        run: |
+          if [ -z "$RESPALDO_DB_URL" ] || [ -z "$RESPALDO_CLAVE" ]; then
+            echo "Respaldo apagado: faltan los secretos RESPALDO_DB_URL y RESPALDO_CLAVE."
+            echo "activo=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "activo=si" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Respaldo cifrado
+        if: steps.config.outputs.activo == 'si'
+        run: |
+          set -euo pipefail
+          umask 077
+          FECHA=$(date -u +%F)
+          # pg_dump de la versión 17 (sirve para bases de Supabase 15 y 17)
+          docker run --rm -e PGURL="$RESPALDO_DB_URL" postgres:17 \
+            sh -c 'pg_dump "$PGURL" --schema=public -Fc' > "respaldo_$FECHA.dump"
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$RESPALDO_CLAVE" \
+            --symmetric --cipher-algo AES256 -o "respaldo_$FECHA.dump.gpg" "respaldo_$FECHA.dump"
+          rm -f "respaldo_$FECHA.dump"
+          ls -lh "respaldo_$FECHA.dump.gpg"
+      - uses: actions/upload-artifact@v7
+        if: steps.config.outputs.activo == 'si'
+        with:
+          name: respaldo-cifrado
+          path: respaldo_*.dump.gpg
+          retention-days: 7

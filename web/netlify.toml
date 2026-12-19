@@ -1,0 +1,8 @@
+# Netlify: en "Base directory" del sitio escribe `web`. Netlify detecta
+# Next.js solo (no hace falta plugin). Las variables van en
+# Site configuration > Environment variables (ver .env.example).
+[build]
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "22"

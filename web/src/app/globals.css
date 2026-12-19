@@ -1,0 +1,829 @@
+/* ── Tokens de diseño ─────────────────────────────────────────
+   Quien no programa los cambia en Panel → Apariencia; lo guardado ahí se
+   escribe encima de estos valores al cargar cada página.
+   Quien programa cambia los temas en src/config/apariencia.ts.
+   Los valores de abajo son los del tema "Salvia" (el de por defecto).
+   Las fuentes se cargan con next/font en src/lib/fuentes.ts. */
+
+@import 'tailwindcss';
+
+/* Las utilidades de Tailwind (bg-brand-surface, text-brand-teal, …) leen las
+   variables --brand-* directamente ("inline"), así que cambian solas con el
+   tema, también dentro de la vista previa del editor. */
+@theme inline {
+  --color-brand-bg: var(--brand-bg);
+  --color-brand-surface: var(--brand-surface);
+  --color-brand-surface-2: var(--brand-surface-2);
+  --color-brand-border: var(--brand-border);
+  --color-brand-text: var(--brand-text);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-red: var(--brand-red);
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-yellow: var(--brand-yellow);
+  --color-brand-green: var(--brand-green);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-purple: var(--brand-purple);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-danger: var(--brand-danger);
+  --color-brand-warning: var(--brand-warning);
+  --color-brand-info: var(--brand-info);
+
+  --font-titulos: var(--fuente-titulos), Georgia, serif;
+  --font-sans: var(--fuente-texto), system-ui, sans-serif;
+  --radius-tema: var(--radio);
+}
+
+:root {
+  --brand-bg: #F6F7F4;          /* fondo de las páginas */
+  --brand-surface: #FFFFFF;     /* tarjetas y paneles */
+  --brand-surface-2: color-mix(in srgb, #FFFFFF 94%, #18211D);
+  --brand-border: #E1E6E0;      /* líneas y separadores */
+  --brand-text: #18211D;        /* texto principal */
+  --brand-muted: #5B6660;       /* texto secundario */
+  --brand-teal: #3F6B57;        /* acento: botones, enlaces y detalles */
+  --brand-accent: #3F6B57;
+  /* Colores de estado (se ajustan solos para fondo claro u oscuro) */
+  --brand-red: #B42318;
+  --brand-danger: #B42318;
+  --brand-orange: #B54708;
+  --brand-yellow: #946200;
+  --brand-warning: #946200;
+  --brand-green: #16794D;
+  --brand-blue: #1F63A8;
+  --brand-info: #1F63A8;
+  --brand-purple: #6941C6;
+  --esquema: light;
+  --fuente-titulos: var(--font-dmserif);
+  --fuente-texto: var(--font-jakarta);
+  --titulos-transform: none;    /* "uppercase" = títulos en mayúsculas */
+  --radio: 0.75rem;             /* esquinas: 0.25rem rectas · 0.75rem suaves · 1.25rem redondas */
+
+  color-scheme: var(--esquema);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  background: var(--brand-bg);
+  color: var(--brand-text);
+  font-family: var(--fuente-texto), system-ui, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100%;
+}
+
+button,
+[role='button'],
+a {
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--fuente-titulos), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: var(--titulos-transform);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand-teal) 25%, transparent);
+  color: var(--brand-text);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--brand-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--brand-border);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--brand-muted);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--brand-teal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@layer components {
+  .brand-card {
+    background: var(--brand-surface);
+    border: 1px solid var(--brand-border);
+    border-radius: var(--radio);
+  }
+
+  /* Palabra destacada de los títulos: color de acento del tema */
+  .texto-destacado {
+    color: var(--brand-teal);
+    font-style: italic;
+  }
+
+  /* Línea de acento (separadores y bordes superiores de tarjetas) */
+  .barra-acento {
+    background: var(--brand-teal);
+  }
+
+  .nav-link-active {
+    color: var(--brand-teal);
+    background: color-mix(in srgb, var(--brand-teal) 10%, transparent);
+  }
+
+  .sidebar-active-item {
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--brand-teal) 18%, transparent),
+      color-mix(in srgb, var(--brand-teal) 5%, transparent)
+    );
+    color: var(--brand-teal);
+    box-shadow: inset 3px 0 0 var(--brand-teal);
+  }
+}
+
+/* =============================================
+   HERO ANIMATED BLOBS
+   ============================================= */
+
+@keyframes blob-drift-1 {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  25%       { transform: translate(50px, -40px) scale(1.08); }
+  50%       { transform: translate(-25px, 20px) scale(0.94); }
+  75%       { transform: translate(20px, 45px) scale(1.04); }
+}
+@keyframes blob-drift-2 {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  33%       { transform: translate(-45px, 25px) scale(0.93); }
+  66%       { transform: translate(35px, -45px) scale(1.07); }
+}
+@keyframes blob-drift-3 {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  40%       { transform: translate(30px, -25px) scale(1.05); }
+  80%       { transform: translate(-20px, 15px) scale(0.96); }
+}
+
+.hero-blob {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform;
+}
+.hero-blob-1 {
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--brand-teal) 16%, transparent) 0%, transparent 70%);
+  filter: blur(70px);
+  top: -160px;
+  left: -100px;
+  animation: blob-drift-1 22s ease-in-out infinite;
+}
+.hero-blob-2 {
+  width: 460px;
+  height: 460px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--brand-teal) 10%, transparent) 0%, transparent 70%);
+  filter: blur(60px);
+  bottom: -120px;
+  right: -80px;
+  animation: blob-drift-2 28s ease-in-out infinite;
+}
+.hero-blob-3 {
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--brand-muted) 10%, transparent) 0%, transparent 70%);
+  filter: blur(50px);
+  top: 25%;
+  right: 8%;
+  animation: blob-drift-3 19s ease-in-out infinite;
+}
+
+/* =============================================
+   CARD LIFT — interactive hover (service cards, links)
+   ============================================= */
+
+.card-lift {
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms ease-out,
+    background-color 150ms ease-out;
+}
+.card-lift:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--brand-text) 12%, transparent);
+}
+
+/* =============================================
+   CARD GLOW — subtle, no lift (KPI cards, dashboards)
+   ============================================= */
+
+.card-glow-hover {
+  transition-property: box-shadow, border-color, background-color;
+  transition-duration: 220ms;
+  transition-timing-function: ease-out;
+}
+.card-glow-hover:hover {
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--brand-text) 10%, transparent);
+}
+
+/* =============================================
+   GLASS CARD
+   ============================================= */
+
+.glass-card {
+  background: color-mix(in srgb, var(--brand-surface) 70%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* =============================================
+   BUTTON GLOWS
+   ============================================= */
+
+/* Sombra suave de los botones principales (sigue al acento del tema) */
+.btn-glow-teal,
+.btn-pulse-glow {
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--brand-teal) 25%, transparent);
+  transition: box-shadow 200ms ease-out, transform 150ms ease-out;
+}
+.btn-glow-teal:hover,
+.btn-pulse-glow:hover {
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--brand-teal) 32%, transparent);
+  transform: translateY(-1px);
+}
+
+/* =============================================
+   STEP CIRCLE BADGES
+   ============================================= */
+
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  font-family: var(--fuente-titulos), Georgia, serif;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+}
+.step-badge-1 {
+  background: color-mix(in srgb, var(--brand-teal) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand-teal) 30%, transparent);
+  color: var(--brand-teal);
+}
+.step-badge-2 {
+  background: color-mix(in srgb, var(--brand-teal) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand-teal) 30%, transparent);
+  color: var(--brand-teal);
+}
+.step-badge-3 {
+  background: color-mix(in srgb, var(--brand-teal) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand-teal) 30%, transparent);
+  color: var(--brand-teal);
+}
+.step-badge-4 {
+  background: color-mix(in srgb, var(--brand-teal) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand-teal) 30%, transparent);
+  color: var(--brand-teal);
+}
+
+/* =============================================
+   SIDEBAR SECTION LABEL
+   ============================================= */
+
+.sidebar-section-label {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brand-muted);
+  padding: 0.625rem 0.75rem 0.2rem;
+  opacity: 0.65;
+  display: block;
+}
+
+/* =============================================
+   SCROLL REVEAL — triggered by IntersectionObserver
+   ============================================= */
+
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 550ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-on-scroll.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* =============================================
+   STAGGERED ENTRANCE — page-load (dashboards)
+   ============================================= */
+
+@keyframes brand-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.brand-fade-up {
+  animation: brand-fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* =============================================
+   MISC
+   ============================================= */
+
+@keyframes brand-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}
+.brand-pulse {
+  animation: brand-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes brand-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.brand-fade-in {
+  animation: brand-fade-in 200ms ease-out;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--brand-surface) 0%,
+    var(--brand-surface-2) 50%,
+    var(--brand-surface) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* =============================================
+   REDUCED MOTION — respect system preference
+   ============================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal-on-scroll {
+    opacity: 1;
+    transform: none;
+  }
+  .hero-blob {
+    animation: none !important;
+  }
+  .btn-pulse-glow {
+    animation: none !important;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--brand-teal) 25%, transparent);
+  }
+}
+
+/* =============================================
+   PAGE TRANSITION — entrance for route changes
+   ============================================= */
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: page-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* =============================================
+   STAGGER LIST — auto-stagger children
+   ============================================= */
+
+.stagger-list > * {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: brand-fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.stagger-list > *:nth-child(1)  { animation-delay: 30ms; }
+.stagger-list > *:nth-child(2)  { animation-delay: 80ms; }
+.stagger-list > *:nth-child(3)  { animation-delay: 130ms; }
+.stagger-list > *:nth-child(4)  { animation-delay: 180ms; }
+.stagger-list > *:nth-child(5)  { animation-delay: 230ms; }
+.stagger-list > *:nth-child(6)  { animation-delay: 280ms; }
+.stagger-list > *:nth-child(7)  { animation-delay: 330ms; }
+.stagger-list > *:nth-child(8)  { animation-delay: 380ms; }
+.stagger-list > *:nth-child(n+9) { animation-delay: 420ms; }
+
+/* =============================================
+   SLIDE IN — directional reveals
+   ============================================= */
+
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-12px); max-height: 0; }
+  to   { opacity: 1; transform: translateY(0); max-height: 600px; }
+}
+
+.slide-in-left  { animation: slide-in-left  350ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.slide-in-right { animation: slide-in-right 350ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* =============================================
+   MOBILE NAV — animated open/close
+   ============================================= */
+
+.mobile-nav-enter {
+  overflow: hidden;
+  animation: slide-down 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.mobile-nav-exit {
+  overflow: hidden;
+  animation: slide-down 200ms cubic-bezier(0.4, 0, 1, 1) reverse both;
+}
+
+/* =============================================
+   NAV LINK — animated active underline
+   ============================================= */
+
+.nav-link-indicator {
+  position: relative;
+}
+.nav-link-indicator::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: var(--brand-teal);
+  border-radius: 2px;
+  transform: translateX(-50%);
+  transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav-link-indicator.active::after,
+.nav-link-indicator:hover::after {
+  width: 60%;
+}
+
+/* =============================================
+   SIDEBAR ENHANCEMENTS
+   ============================================= */
+
+.sidebar-nav-item {
+  position: relative;
+  transition:
+    color 160ms ease-out,
+    background-color 160ms ease-out,
+    transform 120ms ease-out;
+}
+.sidebar-nav-item:hover {
+  transform: translateX(2px);
+}
+.sidebar-nav-item:active {
+  transform: translateX(0) scale(0.98);
+}
+.sidebar-nav-item .nav-icon {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sidebar-nav-item:hover .nav-icon {
+  transform: scale(1.15);
+}
+
+/* =============================================
+   TABLE ROW ANIMATIONS
+   ============================================= */
+
+.table-row-animate tbody tr {
+  transition:
+    background-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+.table-row-animate tbody tr:hover {
+  background-color: color-mix(in srgb, var(--brand-teal) 4%, transparent);
+}
+
+/* Staggered table row entrance */
+.table-stagger tbody tr {
+  opacity: 0;
+  animation: brand-fade-up 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.table-stagger tbody tr:nth-child(1)  { animation-delay: 40ms; }
+.table-stagger tbody tr:nth-child(2)  { animation-delay: 80ms; }
+.table-stagger tbody tr:nth-child(3)  { animation-delay: 120ms; }
+.table-stagger tbody tr:nth-child(4)  { animation-delay: 160ms; }
+.table-stagger tbody tr:nth-child(5)  { animation-delay: 200ms; }
+.table-stagger tbody tr:nth-child(6)  { animation-delay: 240ms; }
+.table-stagger tbody tr:nth-child(7)  { animation-delay: 280ms; }
+.table-stagger tbody tr:nth-child(8)  { animation-delay: 320ms; }
+.table-stagger tbody tr:nth-child(n+9) { animation-delay: 360ms; }
+
+/* =============================================
+   FORM FIELD FOCUS GLOW
+   ============================================= */
+
+.input-focus-glow:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-teal) 15%, transparent);
+  border-color: color-mix(in srgb, var(--brand-teal) 60%, transparent) !important;
+  transition: box-shadow 180ms ease-out, border-color 180ms ease-out;
+}
+
+/* =============================================
+   MODAL ENHANCED ANIMATION
+   ============================================= */
+
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes modal-exit {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -52%) scale(0.97);
+  }
+}
+
+.modal-content-enter {
+  animation: modal-enter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.modal-content-exit {
+  animation: modal-exit 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+/* =============================================
+   OVERLAY ANIMATION
+   ============================================= */
+
+@keyframes overlay-enter {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes overlay-exit {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* =============================================
+   GLASSMORPHISM SURFACE
+   ============================================= */
+
+.glass-surface {
+  background: color-mix(in srgb, var(--brand-surface) 60%, transparent);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid var(--brand-border);
+}
+.glass-surface-strong {
+  background: color-mix(in srgb, var(--brand-surface) 80%, transparent);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  border: 1px solid var(--brand-border);
+}
+
+/* =============================================
+   FILTER CHIP ENHANCED
+   ============================================= */
+
+.filter-chip {
+  transition:
+    color 150ms ease-out,
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.filter-chip:hover {
+  transform: translateY(-1px);
+}
+.filter-chip:active {
+  transform: scale(0.97);
+}
+
+/* =============================================
+   KPI CARD COUNTER
+   ============================================= */
+
+.kpi-value {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.kpi-value:hover {
+  transform: scale(1.04);
+}
+
+/* =============================================
+   ACTION BANNER
+   ============================================= */
+
+@keyframes banner-pulse {
+  0%, 100% { border-left-color: currentColor; }
+  50%       { border-left-color: transparent; }
+}
+.alert-banner {
+  transition: background-color 150ms ease-out, transform 150ms ease-out;
+}
+.alert-banner:hover {
+  transform: translateX(3px);
+}
+
+/* =============================================
+   AUTH PAGE — enhanced entrance
+   ============================================= */
+
+@keyframes auth-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.auth-card-enter {
+  animation: auth-enter 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* =============================================
+   FLOATING AMBIENT BLOBS — auth / portals
+   ============================================= */
+
+@keyframes float-slow {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%       { transform: translate(15px, -20px) scale(1.03); }
+  66%       { transform: translate(-10px, 10px) scale(0.97); }
+}
+@keyframes float-medium {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  40%       { transform: translate(-18px, 12px) scale(1.04); }
+  80%       { transform: translate(12px, -8px) scale(0.96); }
+}
+
+.ambient-blob {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform;
+}
+.ambient-blob-1 {
+  animation: float-slow 18s ease-in-out infinite;
+}
+.ambient-blob-2 {
+  animation: float-medium 24s ease-in-out infinite;
+}
+.ambient-blob-3 {
+  animation: float-slow 14s ease-in-out infinite reverse;
+}
+
+/* =============================================
+   BADGE PULSE DOT — live indicator
+   ============================================= */
+
+@keyframes dot-ping {
+  75%, 100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+.badge-dot-ping {
+  animation: dot-ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* =============================================
+   DRAWER / SHEET SLIDE
+   ============================================= */
+
+@keyframes drawer-enter {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(0); }
+}
+@keyframes drawer-exit {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100%); }
+}
+
+/* =============================================
+   TOOLTIP ANIMATION
+   ============================================= */
+
+@keyframes tooltip-show {
+  from { opacity: 0; transform: translateY(4px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.tooltip-animate {
+  animation: tooltip-show 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* =============================================
+   CARD SPOTLIGHT — premium hover effect
+   ============================================= */
+
+.card-spotlight {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease-out;
+}
+.card-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), color-mix(in srgb, var(--brand-teal) 8%, transparent) 0%, transparent 65%);
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.card-spotlight:hover::before {
+  opacity: 1;
+}
+.card-spotlight:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 8px 30px color-mix(in srgb, var(--brand-text) 10%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--brand-teal) 20%, transparent);
+}
+
+/* =============================================
+   PROGRESS INDICATOR — multi-step forms
+   ============================================= */
+
+.step-progress-line {
+  height: 2px;
+  background: var(--brand-border);
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+}
+.step-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--brand-teal), var(--brand-purple));
+  border-radius: 2px;
+  transition: width 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* =============================================
+   TEAL BORDER ENTRANCE — section separators
+   ============================================= */
+
+@keyframes border-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.border-teal-grow {
+  transform-origin: left;
+  animation: border-grow 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}

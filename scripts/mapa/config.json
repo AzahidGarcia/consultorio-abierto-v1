@@ -1,0 +1,19 @@
+{
+  "typescriptDesde": "web",
+  "proyectos": [
+    "web/tsconfig.json"
+  ],
+  "migraciones": "supabase/migrations",
+  "modulosCentrales": [
+    "web/src/lib/domain/pagos.ts",
+    "web/src/lib/domain/reglas-pago.ts",
+    "web/src/lib/domain/tiempo.ts",
+    "web/src/lib/conflict-checker.ts",
+    "web/src/lib/availability.ts",
+    "web/src/lib/auth.ts",
+    "web/src/lib/system-config.ts",
+    "web/src/lib/storage.ts",
+    "web/src/lib/audit.ts",
+    "web/src/lib/mfa.ts"
+  ]
+}

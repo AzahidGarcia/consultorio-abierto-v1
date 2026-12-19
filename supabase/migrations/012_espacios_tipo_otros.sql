@@ -1,0 +1,6 @@
+-- ================================================================
+-- Migration 012: Unificar tipo de espacios no-consultorio como 'otros'
+-- Datos de ejemplo movidos a supabase/seed.sql
+-- (solo actualizaba filas de espacios concretos; el seed ya crea los
+--  espacios con type = 'otros' cuando corresponde)
+-- ================================================================
