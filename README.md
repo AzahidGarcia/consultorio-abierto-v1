@@ -6,6 +6,13 @@ organización y cada profesional, aprobaciones, documentos y un bot de WhatsApp
 opcional. Se instala sin programar, se adapta a tu tipo de práctica y el pago en
 línea es opcional.
 
+> **En 30 segundos.** Qué es: agenda, expedientes, pagos y aprobaciones para prácticas con
+> citas, con asistente de IA interno opcional. Para quién: organizaciones y profesionales
+> independientes (psicología, nutrición, tutorías, coaching...). Cómo se instala: creas un
+> proyecto gratis en Supabase, pegas un archivo SQL y publicas `web/` en tu hosting
+> ([Instalar](#instalar)). ¿Eres programador o un agente de IA? Empieza por [AGENTS.md](./AGENTS.md)
+> (o [llms.txt](./llms.txt)).
+
 | Coordinación: calendario de la semana | Profesional: ficha de una persona atendida |
 |---|---|
 | ![Calendario de coordinación](./docs/img/escritorio/admin-calendario.png) | ![Ficha de una persona](./docs/img/escritorio/terapeuta-ficha.png) |

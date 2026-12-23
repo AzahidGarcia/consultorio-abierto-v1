@@ -1,0 +1,32 @@
+# Consultorio Abierto
+
+> Sistema de código abierto (MIT) para prácticas con citas: sitio público, agenda, expedientes, pagos con reparto, aprobaciones por rol, asistente de IA interno y bot de WhatsApp opcional.
+
+Next.js 16 + Supabase (Postgres con RLS). Cuatro roles: coordinación (superadmin, /admin), profesional (admin, /terapeuta), solo lectura (readonly, /admin/reportes) y calendario (calendar, /calendario). Las palabras cambian por nicho (psicología, nutrición, tutorías...) sin tocar código. Las reglas de negocio viven en un solo lugar cada una y docs/MAPA.md dice quién las llama.
+
+## Docs
+
+- [AGENTS.md](./AGENTS.md): guía corta para programadores y agentes (stack, carpetas, comandos, convenciones, qué no hacer)
+- [README.md](./README.md): qué incluye, galería, instalación y requisitos
+- [docs/MAPA.md](./docs/MAPA.md): mapa generado de reglas de negocio y quién las llama
+- [docs/DECISIONES.md](./docs/DECISIONES.md): valores por defecto y por qué
+- [docs/manual-tecnico.md](./docs/manual-tecnico.md): arquitectura, instalación, variables, nichos, pagos, apariencia
+- [docs/manual-usuario.md](./docs/manual-usuario.md): uso de cada pantalla por rol
+
+## Código clave
+
+- [web/src/proxy.ts](./web/src/proxy.ts): qué rutas puede abrir cada rol
+- [web/src/lib/auth.ts](./web/src/lib/auth.ts): sesión y permisos en la API
+- [web/src/lib/domain/pagos.ts](./web/src/lib/domain/pagos.ts): registrar un pago (regla central)
+- [web/src/lib/domain/reglas-pago.ts](./web/src/lib/domain/reglas-pago.ts): reparto organización/profesional
+- [web/src/config/nichos.ts](./web/src/config/nichos.ts): palabras por tipo de práctica
+- [web/src/lib/asistente/nucleo.ts](./web/src/lib/asistente/nucleo.ts): asistente de IA (proveedores, validación, seguridad)
+- [web/src/app/api/asistente/route.ts](./web/src/app/api/asistente/route.ts): API del asistente y sus defensas
+- [supabase/migrations/](./supabase/migrations/): esquema, RLS y funciones SQL
+
+## Opcional
+
+- [docs/OPERACION.md](./docs/OPERACION.md): respaldos, monitoreo y recuperación
+- [e2e/README.md](./e2e/README.md): pruebas de punta a punta con Playwright
+- [SECURITY.md](./SECURITY.md): reporte de vulnerabilidades
+- [bot/](./bot/): bot de WhatsApp (Python + FastAPI)
