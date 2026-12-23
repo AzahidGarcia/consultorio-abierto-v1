@@ -14,12 +14,12 @@ import { NICHO, T } from '@/config/nichos'
 import { siteConfig } from '@/config/site'
 import { HELP_REGISTRY, getHelpArticle } from '@/lib/help-content'
 import type { UserRole } from '@/types/database'
-import { rutaSegura, type ContextoAsistente } from './nucleo'
+import { rutaPermitida, rutaSegura, type ContextoAsistente } from './nucleo'
 
 /** Cómo se llama cada rol en las instrucciones del modelo. */
 const ROL_EN_PALABRAS: Record<UserRole, string> = {
   superadmin: 'coordinación (administra todo el panel)',
-  readonly: 'solo lectura (ve calendario y reportes, no puede editar)',
+  readonly: 'solo lectura (solo ve los reportes, no puede editar)',
   admin: `${T.profesional.singular} (portal de ${T.profesional.plural}: su agenda, sus ${T.persona.plural} y sus solicitudes)`,
   calendar: 'solo calendario (ve el calendario y solicita eventos para que coordinación los apruebe)',
 }
@@ -29,19 +29,29 @@ function rolDeAyuda(rol: UserRole): 'superadmin' | 'readonly' | 'admin' | null {
   return rol === 'calendar' ? null : rol
 }
 
-/** Arma el contexto para instruccionesSistema() según el rol y la pantalla. */
+/**
+ * Arma el contexto para instruccionesSistema() según el rol y la pantalla.
+ *
+ * El rol viene SIEMPRE de la sesión (getProfile en la API), nunca del
+ * navegador. El modelo solo recibe la guía de las pantallas que ese rol puede
+ * abrir (RUTAS_POR_ROL en nucleo.ts, copia de src/proxy.ts): una profesional
+ * no recibe /admin/*, solo lectura solo recibe reportes y calendario solo
+ * /calendario. Si la ruta que manda el navegador no es de su rol, se ignora.
+ */
 export function contextoAsistente(rol: UserRole, ruta: string | null): ContextoAsistente {
   const rolAyuda = rolDeAyuda(rol)
-  const rutaLimpia = rutaSegura(ruta)
+  const rutaRevisada = rutaSegura(ruta)
+  const rutaLimpia = rutaRevisada && rutaPermitida(rol, rutaRevisada) ? rutaRevisada : null
 
   // Ayuda de la pantalla actual (la misma que muestra el botón "?")
   const articulo = rolAyuda && rutaLimpia ? getHelpArticle(rutaLimpia, rolAyuda) : null
 
-  // Guía corta: las pantallas con ayuda para este rol
+  // Guía corta: las pantallas con ayuda para este rol que además puede abrir
+  // (la ayuda de "solo lectura" describe pantallas que proxy.ts ya no le deja ver)
   const secciones = rolAyuda
     ? Object.entries(HELP_REGISTRY).flatMap(([prefijo, porRol]) => {
         const a = porRol[rolAyuda]
-        return a ? [{ ruta: prefijo, titulo: a.title, resumen: a.summary }] : []
+        return a && rutaPermitida(rol, prefijo) ? [{ ruta: prefijo, titulo: a.title, resumen: a.summary }] : []
       })
     : [{ ruta: '/calendario', titulo: 'Calendario', resumen: `Vista semanal de ${T.sesion.plural} y eventos. Con "Solicitar evento" se pide un evento que coordinación aprueba.` }]
 
