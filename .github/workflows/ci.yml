@@ -81,6 +81,8 @@ jobs:
       STRIPE_WEBHOOK_SECRET: whsec_prueba_e2e_1234567890
       NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
       NEXT_PUBLIC_NICHO: psicologia-comunitaria
+      # Asistente de IA en modo demo: responde un texto fijo, sin red ni llaves
+      ASISTENTE_PROVEEDOR: demo
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
