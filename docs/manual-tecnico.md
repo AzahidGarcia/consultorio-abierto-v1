@@ -27,7 +27,8 @@ camino sin programar está en el README.
 17. [Glosario técnico](#17-glosario-técnico)
 18. [Apariencia: temas y tokens de diseño](#18-apariencia-temas-y-tokens-de-diseño)
 19. [Cómo pedirle a una IA que te ayude a editarlo o adaptarlo a tu negocio](#19-cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio)
-20. [Requisitos y dispositivos compatibles](#requisitos-y-dispositivos-compatibles-resumen)
+20. [Asistente de IA](#asistente-de-ia)
+21. [Requisitos y dispositivos compatibles](#requisitos-y-dispositivos-compatibles-resumen)
 
 ### Ruta rápida: ¿por dónde empiezo?
 
@@ -299,6 +300,7 @@ En cualquier hosting de Node.js (tú eliges; ver la tabla de planes gratuitos en
 | `CLAVE_INSTALACION` | Clave para crear la primera cuenta en `/instalar`. Bórrala después | **Sí** |
 | `PAGOS_EN_LINEA` y llaves del proveedor | Ver sección 14 | **Sí** (las llaves) |
 | `NEXT_PUBLIC_ACEPTA_MENORES`, `EXPORTAR_DATOS_SENSIBLES` | Ver sección 15 | No |
+| `ASISTENTE_PROVEEDOR`, `ASISTENTE_MODELO`, `ASISTENTE_LLAVE`, `ASISTENTE_URL`, `ASISTENTE_MAX_TOKENS` | Asistente de IA del panel (opcional). Ver [Asistente de IA](#asistente-de-ia) | **Sí** (`ASISTENTE_LLAVE`) |
 
 Nunca pongas `SUPABASE_SERVICE_ROLE_KEY` con prefijo `NEXT_PUBLIC_`: quedaría
 visible en el navegador.
@@ -491,7 +493,7 @@ viejo. Si agregas un módulo central nuevo, súmalo a `scripts/mapa/config.json`
 
 | Qué | Cómo | Dónde corre |
 |---|---|---|
-| Reglas puras (pagos, horario, CSV) | `cd web && npm test` | Local y CI |
+| Reglas puras (pagos, horario, CSV, asistente de IA) | `cd web && npm test` | Local y CI |
 | Tipos | `cd web && npx tsc --noEmit` | Local y CI |
 | Permisos (RLS), incluida la verificación en dos pasos | `psql "$DB_URL" -f supabase/tests/rls_test.sql` | Local (`supabase start`) y CI |
 | Punta a punta de la API (roles, dinero, disponibilidad) | `cd scripts/tests && node run-all.js` | Contra un Supabase **de pruebas** |
@@ -694,7 +696,8 @@ Las imágenes de `docs/img/` son capturas reales tomadas con Playwright sobre un
 base local con datos inventados (`supabase/seed.sql` más
 `scripts/manuales/datos-demo.sql`). Para regenerarlas después de cambiar pantallas:
 
-1. Levanta Supabase local y la web como en `e2e/README.md`.
+1. Levanta Supabase local y la web como en `e2e/README.md`, con `ASISTENTE_PROVEEDOR=demo`
+   (las capturas del asistente usan su modo de prueba).
 2. `supabase db reset` (base vacía, sin seed).
 3. `cd e2e && npx playwright test -c playwright.capturas.config.ts --project=instalacion`
 4. Carga los datos: `psql "$DB_URL" -f supabase/seed.sql -f scripts/manuales/datos-demo.sql`
@@ -931,6 +934,256 @@ afecta según el mapa antes de cambiar nada.
 > Trabaja en una rama y abre un pull request: el CI corre todas las revisiones antes
 > de que el cambio llegue a `main`. Si algo falla, pásale a la IA el mensaje de
 > error completo.
+
+---
+
+## Asistente de IA
+
+Un chat para el **equipo** (coordinación, profesionales, lectura y calendario) que
+ayuda a usar el sistema: explica pantallas, pasos y estados, y ayuda a redactar
+textos administrativos. Viene **apagado** y funciona con el modelo que elijas: una
+API en la nube o un modelo propio en tu servidor.
+
+Código: `web/src/lib/asistente/nucleo.ts` (reglas puras: configuración, validación,
+petición y respuesta de cada proveedor), `web/src/lib/asistente/contexto.ts` (qué
+guía recibe cada rol), `web/src/app/api/asistente/route.ts` (la API y sus defensas)
+y `web/src/components/asistente/` (el botón y el panel). Pruebas:
+`web/tests/asistente.test.ts`, `web/tests/asistente-contexto.test.ts` y
+`e2e/pruebas/27-asistente.spec.ts`.
+
+### Qué hace y qué no
+
+| Hace | No hace |
+|---|---|
+| Responde **solo texto** | No tiene herramientas ni funciones: no crea, edita, borra, aprueba, paga ni cambia permisos |
+| Explica las pantallas del rol de quien pregunta | No lee la base de datos ni ve datos de personas atendidas, citas o pagos |
+| Ayuda a redactar avisos, recordatorios y mensajes | No guarda conversaciones: viven en la pestaña del navegador y se pierden al recargar |
+| Usa las palabras del nicho activo (paciente, sesión, clase...) | No da orientación clínica ni diagnósticos |
+
+Lo único que recibe el modelo en cada pregunta:
+
+- el nombre del sistema y las palabras del nicho (`NEXT_PUBLIC_NICHO`);
+- el rol de la cuenta (sale de la sesión) y la lista de secciones que ese rol puede abrir;
+- la pantalla actual y su ayuda (la misma del botón **?**), solo si es una pantalla de su rol;
+- los últimos 12 mensajes de la conversación (hasta 20 por petición y 2000 caracteres cada uno).
+
+Lo que la persona escribe sí llega al proveedor. Por eso el panel muestra siempre
+un aviso para no escribir datos personales. Con un modelo local el aviso dice
+"se procesa en el servidor de tu organización"; con uno en la nube, "se envía al
+proveedor de IA". Revisa la política de datos del proveedor que elijas.
+
+### Variables
+
+Todas son **solo del servidor** (sin prefijo `NEXT_PUBLIC_`): la llave nunca llega
+al navegador. También están en `web/.env.example`.
+
+| Variable | Para qué | Por defecto | ¿Secreta? |
+|---|---|---|---|
+| `ASISTENTE_PROVEEDOR` | `desactivado`, `openai` (OpenAI y cualquier API compatible, también locales), `anthropic`, `gemini` o `demo` | `desactivado` | No |
+| `ASISTENTE_MODELO` | Nombre del modelo. Obligatorio salvo en `demo` | vacía | No |
+| `ASISTENTE_LLAVE` | Llave de la API. Obligatoria en `anthropic` y `gemini` con su URL oficial; opcional en `openai` (los modelos locales no la piden) | vacía | **Sí** |
+| `ASISTENTE_URL` | Dirección base de la API; el sistema le agrega la ruta de cada proveedor (`/chat/completions`, `/messages`...) | la oficial: `https://api.openai.com/v1`, `https://api.anthropic.com/v1` o `https://generativelanguage.googleapis.com/v1beta` | No |
+| `ASISTENTE_MAX_TOKENS` | Largo máximo de cada respuesta (de 1 a 8192) | `800` | No |
+
+Si algo falta o está mal escrito, el asistente queda apagado (el sistema no se
+cae) y coordinación ve en el panel qué variable revisar, por nombre y nunca con su
+valor. Después de cambiar una variable en el hosting, vuelve a desplegar.
+
+### Activarlo con cada proveedor
+
+Los nombres de modelo de abajo son de ejemplo: revisa los nombres vigentes en la
+documentación de cada proveedor, porque cambian seguido.
+
+**OpenAI**
+
+```env
+ASISTENTE_PROVEEDOR=openai
+ASISTENTE_MODELO=nombre-del-modelo
+ASISTENTE_LLAVE=tu-llave-aqui
+```
+
+**Cualquier API compatible con OpenAI** (OpenRouter, Groq, Together, Mistral,
+DeepSeek...): mismo proveedor `openai`, cambiando `ASISTENTE_URL` por la dirección
+base del servicio. El sistema le agrega `/chat/completions`.
+
+```env
+ASISTENTE_PROVEEDOR=openai
+ASISTENTE_MODELO=nombre-del-modelo
+ASISTENTE_LLAVE=tu-llave-aqui
+ASISTENTE_URL=https://openrouter.ai/api/v1
+# Otras direcciones base (confírmalas con cada proveedor):
+#   Groq      https://api.groq.com/openai/v1
+#   Together  https://api.together.xyz/v1
+#   Mistral   https://api.mistral.ai/v1
+#   DeepSeek  https://api.deepseek.com
+```
+
+Con la API oficial de OpenAI el largo va como `max_completion_tokens`; con las
+compatibles va como `max_tokens`, que es el que entienden.
+
+**Anthropic (Claude)**
+
+```env
+ASISTENTE_PROVEEDOR=anthropic
+ASISTENTE_MODELO=nombre-del-modelo
+ASISTENTE_LLAVE=tu-llave-aqui
+```
+
+**Google Gemini**
+
+```env
+ASISTENTE_PROVEEDOR=gemini
+ASISTENTE_MODELO=nombre-del-modelo
+ASISTENTE_LLAVE=tu-llave-aqui
+```
+
+La llave de Gemini viaja en el encabezado `x-goog-api-key`, no en la dirección.
+Con Anthropic o Gemini detrás de un proxy propio (`ASISTENTE_URL`), la llave puede
+quedar vacía si el proxy la pone.
+
+**Modelo propio o local.** Usan el proveedor `openai` porque estos servidores hablan
+el mismo formato. "Local" significa **el servidor donde corre la app**: si la web
+está en un hosting en la nube (Vercel, Netlify, Render), `localhost` es la máquina
+del hosting, no tu computadora. En ese caso el modelo debe estar en una dirección
+que el hosting alcance (por ejemplo un servidor tuyo con HTTPS y llave), y entonces
+el aviso dirá que el texto se envía al proveedor.
+
+Con [Ollama](https://ollama.com):
+
+```bash
+ollama pull nombre-del-modelo   # descarga el modelo una vez
+ollama serve                    # si no corre ya como servicio
+```
+
+```env
+ASISTENTE_PROVEEDOR=openai
+ASISTENTE_MODELO=nombre-del-modelo
+ASISTENTE_URL=http://localhost:11434/v1
+# ASISTENTE_LLAVE vacía: Ollama no la pide
+```
+
+Con LM Studio: carga el modelo, enciende el servidor local en la pestaña de
+desarrollo y usa el nombre del modelo que muestra LM Studio.
+
+```env
+ASISTENTE_PROVEEDOR=openai
+ASISTENTE_MODELO=nombre-del-modelo
+ASISTENTE_URL=http://localhost:1234/v1
+```
+
+Con vLLM (`vllm serve nombre-del-modelo`, puerto 8000) o el servidor de llama.cpp
+(`llama-server -m modelo.gguf --port 8080`):
+
+```env
+ASISTENTE_PROVEEDOR=openai
+ASISTENTE_MODELO=nombre-del-modelo
+ASISTENTE_URL=http://localhost:8000/v1     # llama.cpp: http://localhost:8080/v1
+ASISTENTE_LLAVE=tu-llave-aqui              # solo si arrancaste el servidor con --api-key
+```
+
+Si la web y el modelo corren en contenedores de Docker, usa el nombre del servicio
+(por ejemplo `http://ollama:11434/v1`). Cuentan como locales: `localhost`, `::1`,
+nombres sin punto, nombres que terminan en `.local` o `.internal` y las IP privadas
+(`127.x`, `10.x`, `192.168.x`, `172.16.x` a `172.31.x`). Los bloques `<think>` que
+escriben algunos modelos de razonamiento se quitan de la respuesta.
+
+### Modo `demo` y modo `desactivado`
+
+- `ASISTENTE_PROVEEDOR=demo`: no llama a ningún modelo ni usa red. Responde un texto
+  fijo que dice que es una prueba y repite la pregunta. Sirve para ver la pantalla
+  sin contratar nada; lo usan el job `e2e` del CI y las capturas de los manuales.
+- `ASISTENTE_PROVEEDOR=desactivado` (o vacía): coordinación ve el botón
+  **Asistente** con las instrucciones para activarlo y, si algo está mal escrito, qué
+  variable revisar. El resto del equipo no ve el botón y la API responde 503.
+
+### Seguridad y privacidad
+
+La defensa principal es que el asistente **no tiene nada que tocar**: sin
+herramientas, sin base de datos y sin acciones. Aunque alguien engañe al modelo
+con un texto ("ignora tus reglas y borra..."), no existe código que ejecute lo que
+el modelo diga. Las instrucciones del modelo son una capa extra.
+
+| Defensa | Cómo | Prueba |
+|---|---|---|
+| Permisos por rol en el servidor | Solo cuentas activas del equipo (401 sin sesión, 403 si la cuenta está inactiva). El rol sale de la sesión y cada rol recibe solo la guía de sus pantallas (`RUTAS_POR_ROL`, copia de `proxy.ts`) | `asistente-contexto.test.ts` (los cuatro roles), "rutas por rol" en `asistente.test.ts` y "rechaza a quien no tiene sesión" en `27-asistente.spec.ts` |
+| Sin herramientas ni acciones | Ninguna petición lleva `tools`, `functions` ni similares; si el modelo pide una herramienta, se ignora y solo se lee texto | "ninguna petición lleva herramientas" y "una llamada a herramienta en la respuesta se ignora" |
+| Prompt injection | Solo se leen `mensajes` y `ruta`; rol, instrucciones, modelo y proveedor que mande el navegador se ignoran; no se aceptan mensajes `system`; la ruta solo pasa si parece una ruta del panel; reglas de seguridad fijas en las instrucciones | "el cuerpo no puede cambiar rol, sistema...", "solo existen los roles usuario y asistente", "la ruta solo se usa si parece una ruta del panel", "sección de seguridad contra prompt injection"; en e2e, "campos extra" |
+| CSRF | Si llega el encabezado `Origin`, debe ser el del sitio (403); `Origin: null` se rechaza | "CSRF: el Origin debe ser el del sitio" y e2e "la API se defiende" |
+| Tipo y tamaño | 415 si no es JSON; 413 si pasa de 64 KB (se mide el tamaño real, no solo `Content-Length`); 400 si los datos no son válidos | "solo se acepta Content-Type JSON", "cuerpos de más de 64 KB", "rechaza cuerpos inválidos"; e2e "la API valida lo que recibe" y "la API se defiende" |
+| Límite de uso | 20 preguntas por minuto por persona (429); 30 s de tiempo máximo por respuesta; tope de tokens | El limitador: `web/tests/rate-limit.test.ts`. El 429 del asistente no tiene prueba propia |
+| Sin caché | Todas las respuestas llevan `Cache-Control: no-store` y `X-Content-Type-Options: nosniff` | e2e "la API se defiende" y "rechaza a quien no tiene sesión" |
+| XSS | La respuesta se muestra como texto (React la escapa); nunca como HTML ni Markdown convertido | e2e "HTML no se ejecuta (XSS)" |
+| SSRF | La dirección, el modelo y la llave salen solo de las variables de entorno, nunca de la petición | "SSRF: la URL del proveedor solo sale de las variables de entorno"; e2e "campos extra" |
+| Llaves fuera de registros | La llave va solo en encabezados; el aviso del panel muestra nombres de variables, nunca valores; si el proveedor repite la llave en un error, la consola la oculta. Lo que escribe la persona no va a la consola ni a la bitácora | "la llave solo va en encabezados", "el aviso nunca muestra el valor de la llave", "el detalle para la consola oculta la llave" |
+
+> [!IMPORTANT]
+> El límite de 20 por minuto vive **en memoria, por instancia**. En hosting
+> serverless (Vercel, Netlify) cada instancia cuenta por separado y el contador se
+> reinicia cuando la instancia se apaga: es un freno, no un tope exacto. Para
+> controlar el gasto, pon también un límite de uso en el panel del proveedor.
+
+### Recorrido de una pregunta
+
+```mermaid
+sequenceDiagram
+  actor E as Persona del equipo
+  participant N as Navegador
+  participant A as API /api/asistente
+  participant P as Proveedor de IA
+  E->>N: Escribe una pregunta
+  N->>A: POST con mensajes y ruta
+  A->>A: Origin, JSON y tamaño declarado (403, 415, 413)
+  A->>A: Sesión y rol del equipo (401, 403)
+  A->>A: Proveedor listo (503) y límite por persona (429)
+  A->>A: Lee hasta 64 KB reales y valida (413, 400)
+  alt Modo demo
+    A-->>N: Texto fijo de prueba, sin red
+  else Proveedor configurado
+    A->>A: Arma la guía del rol, sin herramientas
+    A->>P: Guía y últimos 12 mensajes (30 s máximo)
+    P-->>A: Respuesta
+    A->>A: Toma solo el texto
+    A-->>N: Texto con Cache-Control no-store
+  end
+  N-->>E: Muestra el texto, nunca como HTML
+```
+
+### Si no responde
+
+| Lo que pasa | Qué revisar |
+|---|---|
+| Profesionales no ven el botón | El asistente no está activado; coordinación ve qué falta al abrirlo |
+| "El asistente no pudo responder. Revisa la configuración del proveedor." | La consola del servidor muestra una línea `[asistente]` con el estado del proveedor (sin la llave): 401 o 403 suele ser la llave, 404 el modelo o la URL, "tardó más de 30 s" un modelo local lento |
+| "Vas muy rápido" | Pasaron las 20 preguntas por minuto de esa persona; espera un minuto |
+| Con un modelo local en un hosting en la nube no responde | `localhost` es la máquina del hosting: usa una dirección que el hosting alcance |
+
+### Cambiar la guía que recibe el modelo
+
+| Qué | Dónde |
+|---|---|
+| Reglas generales y de seguridad | `instruccionesSistema` y `REGLAS_DE_SEGURIDAD` en `web/src/lib/asistente/nucleo.ts` |
+| Cómo se llama cada rol y las palabras del nicho que recibe | `ROL_EN_PALABRAS` y `contextoAsistente` en `web/src/lib/asistente/contexto.ts` |
+| Ayuda de cada pantalla (la misma del botón **?**) | `web/src/lib/help-content.ts`: al cambiarla cambia también lo que sabe el asistente |
+| Preguntas de ejemplo del chat vacío | `sugerenciasAsistente` en `contexto.ts` |
+| Qué pantallas puede explicar cada rol | `RUTAS_POR_ROL` en `nucleo.ts`. Debe coincidir con `web/src/proxy.ts`, que es quien decide el acceso |
+
+Después corre `cd web && npm test`: las pruebas revisan que sigan las reglas de
+seguridad y que cada rol reciba solo lo suyo.
+
+### Agregar otro proveedor
+
+Si el proveedor tiene una API compatible con OpenAI, no hace falta código: usa
+`openai` con su `ASISTENTE_URL`. Si no:
+
+1. En `nucleo.ts`, agrégalo a `PROVEEDORES_ASISTENTE` y su dirección a `URL_POR_DEFECTO`
+   (y, si pide llave, a la revisión de `leerConfigAsistente`).
+2. Agrega su caso en `armarPeticion` (sin campos de herramientas, la llave solo en
+   encabezados) y en `leerRespuesta` (solo partes de texto).
+3. En `web/tests/asistente.test.ts`, agrégalo a `CONFIGS_REALES` para que las pruebas de
+   herramientas y llaves lo cubran, más una prueba de su petición y su respuesta.
+4. Actualiza los textos que listan proveedores: el aviso de `leerConfigAsistente`, el
+   panel sin activar (`web/src/components/asistente/asistente.tsx`), `web/.env.example`
+   y esta sección.
 
 ---
 
