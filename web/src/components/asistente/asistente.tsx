@@ -63,6 +63,15 @@ export function Asistente({ activo, procesoLocal, aviso, sugerencias }: Props) {
     return () => window.removeEventListener('keydown', alTeclear)
   }, [abierto])
 
+  // En celular el panel ocupa toda la pantalla: mientras está abierto, la página
+  // de atrás no se desplaza (así no se ven sus barras de desplazamiento encima).
+  React.useEffect(() => {
+    if (!abierto || window.matchMedia('(min-width: 768px)').matches) return
+    const antes = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = antes }
+  }, [abierto])
+
   // Cada mensaje nuevo se muestra sin tener que bajar a mano
   React.useEffect(() => {
     finRef.current?.scrollIntoView({ block: 'end' })
