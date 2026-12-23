@@ -205,6 +205,8 @@ export function Asistente({ activo, procesoLocal, aviso, sugerencias }: Props) {
                     }
                   >
                     <span className="sr-only">{m.rol === 'usuario' ? 'Tú: ' : 'Asistente: '}</span>
+                    {/* Siempre como texto: React lo escapa. Nunca dangerouslySetInnerHTML ni
+                        Markdown a HTML, porque la respuesta del modelo puede traer HTML (XSS). */}
                     {m.texto}
                   </div>
                 ))}
