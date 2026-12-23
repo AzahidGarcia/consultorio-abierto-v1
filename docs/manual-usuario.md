@@ -26,9 +26,10 @@ computadora y en celular.
 9. [Recorridos completos (ejemplos de uso)](#9-recorridos-completos-ejemplos-de-uso)
 10. [Adaptar a tu práctica: ejemplos por nicho](#10-adaptar-a-tu-práctica-ejemplos-por-nicho) (incluye [cómo pedirle ayuda a una IA](#cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio))
 11. [Usarlo en el celular](#11-usarlo-en-el-celular)
-12. [Solución de problemas](#12-solución-de-problemas)
-13. [Preguntas frecuentes](#13-preguntas-frecuentes)
-14. [Glosario](#14-glosario)
+12. [Asistente de IA](#12-asistente-de-ia)
+13. [Solución de problemas](#13-solución-de-problemas)
+14. [Preguntas frecuentes](#14-preguntas-frecuentes)
+15. [Glosario](#15-glosario)
 
 ---
 
@@ -36,7 +37,7 @@ computadora y en celular.
 
 | Si eres… | Lee primero | Después |
 |---|---|---|
-| Persona que busca atención | [5. Sitio público](#5-sitio-público-personas-que-buscan-atención) | [13. Preguntas frecuentes](#13-preguntas-frecuentes) |
+| Persona que busca atención | [5. Sitio público](#5-sitio-público-personas-que-buscan-atención) | [14. Preguntas frecuentes](#14-preguntas-frecuentes) |
 | Terapeuta | [4. Entrar](#4-entrar-contraseña-y-verificación-en-dos-pasos) y [6. Portal de terapeutas](#6-portal-de-terapeutas) | [9. Recorridos](#9-recorridos-completos-ejemplos-de-uso) |
 | Coordinación | [3. Roles](#3-roles-y-permisos) y [7. Panel de coordinación](#7-panel-de-coordinación) | Todo lo demás |
 | Tesorería o consejo | [8. Rol de lectura](#8-roles-de-lectura-y-de-calendario) | [7.10 Reportes](#710-reportes-y-exportación) |
@@ -136,8 +137,11 @@ la instalación).
 | Exportar CSV | — | ✅ | ✅ | — |
 | Crear cuentas y cambiar parámetros | — | ✅ | — | — |
 | Cambiar la apariencia (colores, fuentes, inicio) | — | ✅ | — | — |
+| Usar el asistente de IA² | ✅ | ✅ | ✅ | ✅ |
 
 ¹ Solo si la organización activó el pago en línea.
+
+² Solo si la organización lo activó. Explica las pantallas de cada rol y no hace cambios ([12](#12-asistente-de-ia)).
 
 > [!IMPORTANT]
 > "Solicita" significa que la terapeuta llena el formulario y el cambio queda
@@ -839,7 +843,91 @@ en adelante).
 
 ---
 
-## 12. Solución de problemas
+## 12. Asistente de IA
+
+Si tu organización lo activó, en el panel aparece el botón **Asistente** abajo a la
+derecha. Es un chat que te explica cómo usar el sistema y te ayuda a redactar
+textos (avisos, recordatorios, mensajes). No ve los datos del sistema ni hace
+cambios por ti: te dice los pasos para que tú los hagas.
+
+| Coordinación en computadora | Coordinación en celular |
+|---|---|
+| ![Asistente abierto en el panel de coordinación](img/escritorio/asistente.png) | <img src="img/celular/asistente.png" alt="Asistente en celular" width="260"> |
+
+| Terapeuta en computadora | Terapeuta en celular |
+|---|---|
+| ![Asistente abierto en el portal de terapeutas](img/escritorio/asistente-profesional.png) | <img src="img/celular/asistente-profesional.png" alt="Asistente del portal en celular" width="260"> |
+
+*Las capturas muestran el modo de prueba: la respuesta es un texto fijo, no la de un
+modelo de IA. Con el asistente activado de verdad, la respuesta explica los pasos.*
+
+### 12.1 Cómo usarlo
+
+1. Entra a tu panel y toca **Asistente** (en celular está arriba de la barra inferior).
+2. Escribe tu pregunta y toca **Enviar** (o la tecla Enter; Shift + Enter hace un
+   salto de línea). Con el chat vacío también puedes tocar una de las preguntas de
+   ejemplo.
+3. Lee la respuesta y sigue los pasos en tu pantalla.
+4. Para empezar de cero toca **Nueva conversación** (la flecha circular, arriba; aparece cuando ya hay mensajes). Para
+   cerrarlo toca **X** o la tecla Esc.
+
+La conversación no se guarda: se borra al recargar la página o cerrar la pestaña.
+
+### 12.2 Qué preguntarle
+
+| Si eres… | Ejemplos |
+|---|---|
+| Coordinación | "¿Cómo registro un pago?", "¿Qué significa En pausa?", "¿Cómo agendo una serie semanal de sesiones?", "Redacta un aviso de cierre por vacaciones del 24 al 26 de diciembre." |
+| Terapeuta | "¿Cómo confirmo una cita?", "¿Qué pasa si no escribo la nota clínica?", "Ayúdame a redactar un recordatorio de sesión para mañana a las 5 pm." |
+| Lectura | "¿Cómo exporto un reporte?", "¿Qué muestra el corte semanal?" |
+| Calendario | "¿Cómo solicito un evento?", "¿Quién aprueba mis solicitudes de evento?" |
+
+En otros tipos de práctica el asistente usa sus palabras: en nutrición, "¿Cómo
+cambio la cuota de un paciente?"; en tutorías, "Redacta un aviso para estudiantes
+sobre el cambio de salón del jueves".
+
+### 12.3 Qué no hace
+
+- **No ve tus datos.** No sabe qué citas, pagos o personas hay. Si preguntas por algo
+  concreto ("¿cuándo es la próxima sesión de Ana?"), te dice en qué pantalla verlo.
+- **No hace cambios.** No agenda, no registra pagos, no aprueba ni borra nada.
+- **No da orientación clínica** ni diagnósticos: solo ayuda con el uso del sistema y
+  la parte administrativa.
+- **Puede equivocarse.** Si algo no cuadra con lo que ves, revisa el botón **?** de la
+  pantalla o pregunta a coordinación.
+
+> [!WARNING]
+> **No escribas datos personales** de las personas usuarias (nombres, teléfonos,
+> motivos de consulta, notas). Según cómo lo configuró tu organización, lo que
+> escribes se envía a un proveedor de IA o se procesa en el servidor de la
+> organización; el aviso de arriba del chat te dice cuál. Para pedir un texto usa
+> espacios en blanco: "Redacta un recordatorio para [nombre] el [día]".
+
+### 12.4 Qué ve cada rol
+
+El asistente solo explica las pantallas que tu cuenta puede abrir, y sabe en qué
+pantalla estás.
+
+| Rol | Le explica | Si preguntas por otra cosa |
+|---|---|---|
+| Coordinación | Todo el panel de coordinación | Puede preguntar por cualquier pantalla del panel |
+| Terapeuta | Solo su portal (agenda, confirmar, usuarixs, solicitudes, pagos…) | Responde que no está disponible para tu cuenta y que lo pidas a coordinación |
+| Lectura | Solo reportes | Igual |
+| Calendario | Solo el calendario y las solicitudes de evento | Igual |
+
+### 12.5 Si no está activado o no responde
+
+- **No está activado:** solo coordinación ve el botón; al abrirlo, explica que falta
+  activarlo y qué revisar. Lo activa quien instaló el sistema (manual técnico,
+  *Asistente de IA*). El resto del equipo no ve el botón.
+- **"Vas muy rápido":** cada persona puede hacer 20 preguntas por minuto. Espera un
+  minuto.
+- **"El asistente no pudo responder":** avisa a quien administra el sistema; la causa
+  está en la configuración del proveedor.
+
+---
+
+## 13. Solución de problemas
 
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
@@ -853,10 +941,11 @@ en adelante).
 | Mi corte está congelado | Hay sesiones sin nota | Completa las notas en *Confirmar hoy*. |
 | No veo el botón "Crear liga de pago" | El pago en línea no está activo | Quien instaló el sistema lo activa (manual técnico, *Pago en línea*). |
 | La liga dice "No se pudo cobrar" | Tarjeta rechazada o pago cancelado | Crea una liga nueva o usa otro medio. |
+| No veo el botón "Asistente" | El asistente de IA no está activado | Pídelo a coordinación; lo activa quien instaló el sistema (manual técnico, *Asistente de IA*). |
 
 ---
 
-## 13. Preguntas frecuentes
+## 14. Preguntas frecuentes
 
 **¿Puedo usarlo en el celular?** Sí, ver [11](#11-usarlo-en-el-celular).
 
@@ -880,17 +969,20 @@ en adelante).
 
 **¿Puedo poner mi logotipo?** El sistema muestra la inicial del nombre en el color de acento. Para un logotipo en imagen, quien programa cambia un archivo (manual técnico, *Apariencia*).
 
+**¿El asistente de IA ve los expedientes o puede hacer cambios?** No. Solo explica cómo usar el sistema y ayuda a redactar textos ([12](#12-asistente-de-ia)).
+
 **¿Una IA puede ayudarme a adaptarlo?** Sí, con buen contexto y revisando antes de publicar ([guía](#cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio)).
 
 ---
 
-## 14. Glosario
+## 15. Glosario
 
 | Término | Significado |
 |---|---|
 | Acento | Color principal de botones, enlaces y detalles. Se cambia en *Apariencia*. |
 | Alta / egreso | Cierre formal del proceso de una persona. Su historial se conserva. |
 | Aprobación | Revisión de coordinación a una solicitud de terapeuta. |
+| Asistente de IA | Chat del panel que explica cómo usar el sistema y ayuda a redactar textos. No ve datos ni hace cambios. |
 | Bitácora | Registro de quién hizo qué y cuándo (cambios, exportaciones, accesos). |
 | Corte semanal | Cálculo de lo que corresponde a cada terapeuta en la semana. |
 | Contraste | Qué tanto se distingue un color de otro. Con poco contraste el texto se lee mal. |
