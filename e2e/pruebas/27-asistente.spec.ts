@@ -115,9 +115,14 @@ test.describe('terapeuta', () => {
     // En celular hay barra inferior: el botón debe quedar arriba de ella
     const barra = page.getByRole('navigation', { name: 'Navegación inferior' })
     if (await barra.isVisible()) {
-      const cajaBoton = await boton.boundingBox()
-      const cajaBarra = await barra.boundingBox()
-      expect(cajaBoton && cajaBarra && cajaBoton.y + cajaBoton.height <= cajaBarra.y).toBeTruthy()
+      // Se espera a que termine la animación de entrada de la página antes de medir
+      await expect
+        .poll(async () => {
+          const cajaBoton = await boton.boundingBox()
+          const cajaBarra = await barra.boundingBox()
+          return !!cajaBoton && !!cajaBarra && cajaBoton.y + cajaBoton.height <= cajaBarra.y
+        })
+        .toBe(true)
     }
 
     await boton.click()
