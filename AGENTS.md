@@ -95,6 +95,7 @@ Proveedor por variables `ASISTENTE_*` (openai/compatibles y locales, anthropic, 
 El modelo solo recibe la guía de las pantallas del rol de la sesión. Defensas en
 `web/src/app/api/asistente/route.ts` (Origin, JSON, 64 KB, límite por persona, no-store) y
 pruebas en `web/tests/asistente*.test.ts` y `e2e/pruebas/27-asistente.spec.ts`.
+Proveedores, variables y tabla de defensas: `docs/manual-tecnico.md`, sección "Asistente de IA".
 
 ## Cómo verificar un cambio
 

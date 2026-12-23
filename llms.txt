@@ -10,7 +10,7 @@ Next.js 16 + Supabase (Postgres con RLS). Cuatro roles: coordinación (superadmi
 - [README.md](./README.md): qué incluye, galería, instalación y requisitos
 - [docs/MAPA.md](./docs/MAPA.md): mapa generado de reglas de negocio y quién las llama
 - [docs/DECISIONES.md](./docs/DECISIONES.md): valores por defecto y por qué
-- [docs/manual-tecnico.md](./docs/manual-tecnico.md): arquitectura, instalación, variables, nichos, pagos, apariencia
+- [docs/manual-tecnico.md](./docs/manual-tecnico.md): arquitectura, instalación, variables, nichos, pagos, apariencia y [asistente de IA](./docs/manual-tecnico.md#asistente-de-ia) (proveedores y defensas)
 - [docs/manual-usuario.md](./docs/manual-usuario.md): uso de cada pantalla por rol
 
 ## Código clave
