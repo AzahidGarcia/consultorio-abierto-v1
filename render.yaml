@@ -54,6 +54,15 @@ services:
         sync: false
       - key: MERCADOPAGO_WEBHOOK_SECRET
         sync: false
+      # Asistente de IA del panel (apagado por defecto)
+      - key: ASISTENTE_PROVEEDOR
+        value: desactivado
+      - key: ASISTENTE_MODELO
+        sync: false
+      - key: ASISTENTE_LLAVE
+        sync: false
+      - key: ASISTENTE_URL
+        sync: false
       # Privacidad (valores seguros por defecto)
       - key: NEXT_PUBLIC_ACEPTA_MENORES
         value: "false"

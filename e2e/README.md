@@ -27,6 +27,7 @@ supabase start                     # aplica migraciones (y el seed si está acti
 #   CLAVE_INSTALACION=clave-de-prueba-e2e
 #   PAGOS_EN_LINEA=stripe  STRIPE_SECRET_KEY=sk_test_falsa  STRIPE_WEBHOOK_SECRET=whsec_prueba_e2e_1234567890
 #   NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000  NEXT_PUBLIC_NICHO=psicologia-comunitaria
+#   ASISTENTE_PROVEEDOR=demo   (asistente de IA con respuesta fija, sin red)
 cd web && npm run build && npm start &
 cd e2e && npm install && npx playwright install
 export SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_SERVICE_ROLE_KEY=<service_role> STRIPE_WEBHOOK_SECRET=whsec_prueba_e2e_1234567890

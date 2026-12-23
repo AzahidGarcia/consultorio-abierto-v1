@@ -130,3 +130,33 @@ async function editorYTemas(page: Page, info: Parameters<typeof foto>[1]) {
     return page.locator('#apariencia').textContent()
   }, { timeout: 40_000, intervals: [3_000] }).toContain('#3F6B57')
 }
+
+// Asistente de IA del panel. El servidor de capturas corre con
+// ASISTENTE_PROVEEDOR=demo: la respuesta es el texto fijo del modo de prueba.
+// Ojo: cada inicio de sesión cuenta para el límite de intentos (10 cada 15 min
+// por IP). Con este test, escritorio y celular juntos suman 9.
+async function preguntarAlAsistente(page: Page, pregunta: string) {
+  await page.getByRole('button', { name: 'Asistente', exact: true }).click()
+  const panel = page.getByTestId('asistente-panel')
+  await panel.getByLabel('Escribe tu pregunta').fill(pregunta)
+  await panel.getByRole('button', { name: 'Enviar' }).click()
+  await expect(panel.getByText(/respuesta de prueba del asistente/)).toBeVisible()
+}
+
+test('panel: asistente de IA', async ({ page }, info) => {
+  // Coordinación
+  await iniciarSesion(page, 'admin')
+  await page.waitForURL(/\/admin\//)
+  await page.goto('/admin/dashboard')
+  await preguntarAlAsistente(page, '¿Cómo registro un pago?')
+  await foto(page, info, 'asistente')
+  await salir(page)
+
+  // Profesional (terapeuta de ejemplo)
+  await iniciarSesion(page, 'terapeuta1')
+  await page.waitForURL(/\/terapeuta\//)
+  await page.goto('/terapeuta/dashboard')
+  await preguntarAlAsistente(page, '¿Cómo confirmo una cita?')
+  await foto(page, info, 'asistente-profesional')
+  await salir(page)
+})

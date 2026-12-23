@@ -7,12 +7,13 @@ import { CalendarioClient } from '@/app/(admin)/admin/calendario/calendario-clie
 import { EventosClient } from './eventos-client'
 import { getSystemConfig } from '@/lib/system-config'
 import { inicioDelDiaCDMX } from '@/lib/domain/tiempo'
+import { AsistenteDelPanel } from '@/components/asistente/asistente-del-panel'
 
 export const metadata: Metadata = { title: 'Calendario de Eventos' }
 export const dynamic = 'force-dynamic'
 
 export default async function CalendarioPage() {
-  await requireRole(['calendar'])
+  const profile = await requireRole(['calendar'])
   const supabase = await createServerClient()
 
   // Desde hoy a las 00:00 CDMX y 14 días hacia adelante
@@ -63,6 +64,9 @@ export default async function CalendarioPage() {
           events={(eventsRes.data ?? []) as never[]}
         />
       </div>
+      {/* Se monta aquí y no en el layout porque el layout de calendario es un
+          componente de cliente (botón Salir) y no puede leer la configuración del servidor. */}
+      <AsistenteDelPanel rol={profile.role} />
     </div>
   )
 }

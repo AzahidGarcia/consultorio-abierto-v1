@@ -3,6 +3,7 @@ import { createServerClient } from '@/lib/supabase/server'
 import { TerapeutaSidebar } from '@/components/layout/terapeuta-sidebar'
 import { MobileNav } from '@/components/layout/mobile-nav'
 import { HelpButton } from '@/components/shared/help-button'
+import { AsistenteDelPanel } from '@/components/asistente/asistente-del-panel'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,6 +33,8 @@ export default async function TerapeutaLayout({
       <main className="flex-1 min-w-0 px-4 py-6 md:px-8 md:py-8 pb-24 md:pb-8 page-enter">
         {children}
         <HelpButton role="admin" />
+        {/* El botón del asistente queda arriba de la barra inferior del celular (MobileNav) */}
+        <AsistenteDelPanel rol={profile.role} />
       </main>
       <MobileNav />
     </div>

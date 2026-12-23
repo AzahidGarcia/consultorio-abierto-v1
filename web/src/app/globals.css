@@ -429,8 +429,11 @@ h6 {
   }
 }
 
+/* "backwards" y no "both": al terminar no deja un transform puesto en <main>.
+   Un transform convierte a <main> en la referencia de los elementos "fixed"
+   (botón "?", botón del asistente) y los mandaría al final del contenido. */
 .page-enter {
-  animation: page-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: page-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 /* =============================================

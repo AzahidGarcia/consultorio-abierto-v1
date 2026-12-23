@@ -34,6 +34,12 @@ declare namespace NodeJS {
     STRIPE_WEBHOOK_SECRET?: string
     MERCADOPAGO_ACCESS_TOKEN?: string
     MERCADOPAGO_WEBHOOK_SECRET?: string
+    // Asistente de IA del panel (opcional; ver src/lib/asistente/nucleo.ts)
+    ASISTENTE_PROVEEDOR?: string
+    ASISTENTE_MODELO?: string
+    ASISTENTE_LLAVE?: string
+    ASISTENTE_URL?: string
+    ASISTENTE_MAX_TOKENS?: string
     NEXT_PUBLIC_ACEPTA_MENORES?: string
     EXPORTAR_DATOS_SENSIBLES?: string
     DATABASE_URL: string

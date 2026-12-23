@@ -2,6 +2,7 @@ import { requireRole } from '@/lib/auth'
 import { createServerClient } from '@/lib/supabase/server'
 import { AdminSidebar } from '@/components/layout/admin-sidebar'
 import { HelpButton } from '@/components/shared/help-button'
+import { AsistenteDelPanel } from '@/components/asistente/asistente-del-panel'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,6 +44,7 @@ export default async function AdminLayout({
       <main className="flex-1 min-w-0 px-4 py-6 md:px-8 md:py-8 page-enter">
         {children}
         <HelpButton role={profile.role === 'admin' ? 'readonly' : profile.role as 'superadmin' | 'readonly'} />
+        <AsistenteDelPanel rol={profile.role} />
       </main>
     </div>
   )
