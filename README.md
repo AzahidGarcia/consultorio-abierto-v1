@@ -22,7 +22,8 @@ línea es opcional.
 > de ejemplo con nombres inventados, en el modo psicología comunitaria.
 
 **Índice:** [Para quién es](#para-quién-es) · [Qué incluye](#qué-incluye) ·
-[Galería](#galería) · [Apariencia](#tu-propia-apariencia) · [Con ayuda de una IA](#adaptarlo-con-ayuda-de-una-ia) ·
+[Galería](#galería) · [Apariencia](#tu-propia-apariencia) · [Asistente de IA](#asistente-de-ia-opcional) ·
+[Con ayuda de una IA](#adaptarlo-con-ayuda-de-una-ia) ·
 [Cómo funciona](#cómo-funciona-en-un-minuto) ·
 [Tipos de práctica](#tipos-de-práctica-nichos) · [Instalar sin programar](#sin-programar-emprendedor-u-organización) ·
 [Para programadores](#para-programadores) · [Requisitos](#requisitos-y-dispositivos-compatibles) ·
@@ -56,6 +57,7 @@ entre la organización y quien atiende; todo lo que cambia la agenda o el dinero
 | Aviso de privacidad con tus datos | Mis pagos y estadística | Pagos, corte semanal y reportes exportables |
 | | Documentos y firma de PDFs | Recordatorios, parámetros y cuentas del sistema |
 | | | Editor de apariencia: colores, fuentes y secciones de inicio |
+| | Asistente de IA del panel (opcional) | Asistente de IA del panel (opcional) |
 
 Además: verificación en dos pasos, cinco roles con permisos distintos, instalación
 guiada en `/instalar`, y pruebas de punta a punta en Chromium, Firefox y Safari,
@@ -110,6 +112,19 @@ colores mal escritos. Solo la coordinación (superadmin) puede guardar cambios.
 
 ---
 
+## Asistente de IA (opcional)
+
+Un chat en el panel que explica cómo usar el sistema y ayuda a redactar avisos y
+recordatorios. Solo responde texto: no lee la base de datos, no hace cambios y cada
+rol recibe solo la guía de sus pantallas. Funciona con OpenAI y APIs compatibles,
+Anthropic, Gemini o un modelo propio en tu servidor (Ollama, LM Studio, vLLM). Viene
+apagado y se activa con las variables `ASISTENTE_*`: pasos y defensas en el
+[manual técnico](./docs/manual-tecnico.md#asistente-de-ia).
+
+![Asistente abierto en el panel de coordinación, en modo de prueba](./docs/img/escritorio/asistente.png)
+
+---
+
 ## Adaptarlo con ayuda de una IA
 
 Cualquier asistente de IA (ChatGPT, Claude, Gemini, Copilot u otro) puede ayudarte
@@ -152,7 +167,7 @@ flowchart LR
 | Manual | Para quién | Qué trae |
 |---|---|---|
 | [Manual de usuario](./docs/manual-usuario.md) | Público, profesionales y coordinación | Cada pantalla con capturas, diagramas de flujo, roles y permisos, recorridos completos, ejemplos por tipo de práctica, solución de problemas, preguntas frecuentes y glosario. |
-| [Manual técnico](./docs/manual-tecnico.md) | Quien instala o mantiene | Arquitectura en diagramas, instalación con capturas, variables, correo, dos pasos, respaldos, pago en línea, bot y glosario técnico. |
+| [Manual técnico](./docs/manual-tecnico.md) | Quien instala o mantiene | Arquitectura en diagramas, instalación con capturas, variables, correo, dos pasos, respaldos, pago en línea, bot, asistente de IA y glosario técnico. |
 | [Operación](./docs/OPERACION.md) | Quien lo mantiene | Respaldos, monitoreo y recuperación. |
 | [Decisiones por defecto](./docs/DECISIONES.md) | Quien lo adapta | Por qué viene configurado así. |
 
@@ -328,6 +343,7 @@ navegador y se puede agregar un acceso directo a la pantalla de inicio.
 - **Nicho y marca sin código:** `NEXT_PUBLIC_NICHO` cambia las palabras de todo el sistema y las variables `NEXT_PUBLIC_*` la marca (`web/src/config/nichos.ts` y `site.ts`).
 - **Pago en línea opcional:** ligas de pago de Stripe o Mercado Pago (`web/src/lib/pagos-en-linea/`), registradas con la regla central de pagos.
 - **Instalación guiada:** `/instalar` revisa la configuración y crea la primera cuenta de coordinación.
+- **Asistente de IA opcional:** chat del panel que solo responde texto, con la guía de las pantallas de cada rol, sin herramientas ni acceso a la base (`web/src/lib/asistente/`). Proveedor por variables `ASISTENTE_*`.
 
 ### Puesta en marcha (local)
 
