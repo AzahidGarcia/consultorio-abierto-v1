@@ -160,6 +160,48 @@ UPDATE public.system_config SET value = '{"tema":"noche"}' WHERE key = 'aparienc
 RESET role;
 SELECT pg_temp.esperar((SELECT value->>'tema' FROM public.system_config WHERE key = 'apariencia') = 'salvia', 'un profesional no cambia la apariencia');
 
+-- Ficha (050): una profesional no cambia la cuota ni otros datos por su cuenta
+RESET role;
+SELECT pg_temp.como('authenticated', 'terapeuta3');
+SELECT pg_temp.esperar((SELECT count(*) FROM public.patients) > 0, 'terapeuta3 tiene personas atendidas');
+DO $$
+DECLARE cambio text;
+BEGIN
+  FOREACH cambio IN ARRAY ARRAY['session_fee = session_fee + 1', 'status = ''archived''', 'coordinator_notes = ''x'''] LOOP
+    BEGIN
+      EXECUTE 'UPDATE public.patients SET ' || cambio;
+      RAISE EXCEPTION 'FALLA: una profesional pudo cambiar %', cambio;
+    EXCEPTION WHEN insufficient_privilege THEN
+      RAISE NOTICE 'ok: una profesional no cambia %', cambio;
+    END;
+  END LOOP;
+END $$;
+UPDATE public.patients SET therapist_notes = 'nota de prueba', onboarding_completed = true;
+SELECT pg_temp.esperar((SELECT bool_and(therapist_notes = 'nota de prueba') FROM public.patients), 'una profesional sí guarda sus notas');
+DO $$
+BEGIN
+  BEGIN
+    INSERT INTO public.patients (full_name, preferred_name, phone, emergency_contact_name, emergency_contact_phone, therapist_id, session_fee)
+    VALUES ('Prueba', 'Prueba', '5215599999999', 'Prueba', '5215599999998', public.get_therapist_id_for_user(auth.uid()), 1);
+    RAISE EXCEPTION 'FALLA: una profesional pudo crear una ficha';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'ok: una profesional no crea fichas';
+  END;
+END $$;
+-- Sin política de DELETE, el intento no toca ninguna fila
+DO $$
+DECLARE n int;
+BEGIN
+  DELETE FROM public.patients;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n > 0 THEN RAISE EXCEPTION 'FALLA: una profesional borró fichas'; END IF;
+  RAISE NOTICE 'ok: una profesional no borra fichas';
+END $$;
+RESET role;
+SELECT pg_temp.como('authenticated', 'admin');
+UPDATE public.patients SET session_fee = 321;
+SELECT pg_temp.esperar((SELECT bool_and(session_fee = 321) FROM public.patients), 'coordinación sí cambia la cuota');
+
 -- Ninguna tabla con RLS se quedó sin la política (las nuevas también la necesitan)
 RESET role;
 SELECT pg_temp.esperar(NOT EXISTS (
