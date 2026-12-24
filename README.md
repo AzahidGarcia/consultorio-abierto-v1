@@ -1,5 +1,7 @@
 # Consultorio Abierto
 
+![Un consultorio con dos sillones, junto al calendario semanal de coordinación con datos de ejemplo](./docs/img/portada.png)
+
 **El sistema completo para prácticas que trabajan con citas.** Sitio público con
 solicitud de atención, agenda compartida, expedientes, pagos con reparto entre la
 organización y cada profesional, aprobaciones, documentos y un bot de WhatsApp
