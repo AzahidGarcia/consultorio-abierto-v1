@@ -1,5 +1,7 @@
 # Consultorio Abierto
 
+**Español** · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
+
 ![Un consultorio con dos sillones, junto al calendario semanal de coordinación con datos de ejemplo](./docs/img/portada.png)
 
 **El sistema completo para prácticas que trabajan con citas.** Sitio público con
@@ -223,7 +225,7 @@ o Render). Todas tienen plan gratuito para empezar; lee la nota de
 6. **Publica el sitio** con un botón y llena las variables que te pide
    (qué es cada una: [variables](./docs/manual-tecnico.md#5-variables-de-entorno)):
 
-   [![Desplegar en Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAzahidGarcia%2Fconsultorio-abierto-v1&root-directory=web&project-name=consultorio&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,NEXT_PUBLIC_SITE_URL,CLAVE_INSTALACION,NEXT_PUBLIC_NICHO,NEXT_PUBLIC_NOMBRE_ORGANIZACION&envDefaults=%7B%22NEXT_PUBLIC_NICHO%22%3A%22generico%22%7D&envDescription=Llaves%20de%20tu%20proyecto%20de%20Supabase%2C%20la%20direcci%C3%B3n%20del%20sitio%2C%20una%20clave%20para%20%2Finstalar%2C%20el%20tipo%20de%20pr%C3%A1ctica%20y%20el%20nombre.&envLink=https%3A%2F%2Fgithub.com%2FAzahidGarcia%2Fconsultorio-abierto-v1%2Fblob%2Fmain%2Fdocs%2Fmanual-tecnico.md%235-variables-de-entorno) [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AzahidGarcia/consultorio-abierto)
+   [![Desplegar en Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAzahidGarcia%2Fconsultorio-abierto-v1&root-directory=web&project-name=consultorio&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,NEXT_PUBLIC_SITE_URL,CLAVE_INSTALACION,NEXT_PUBLIC_NICHO,NEXT_PUBLIC_NOMBRE_ORGANIZACION&envDefaults=%7B%22NEXT_PUBLIC_NICHO%22%3A%22generico%22%7D&envDescription=Llaves%20de%20tu%20proyecto%20de%20Supabase%2C%20la%20direcci%C3%B3n%20del%20sitio%2C%20una%20clave%20para%20%2Finstalar%2C%20el%20tipo%20de%20pr%C3%A1ctica%20y%20el%20nombre.&envLink=https%3A%2F%2Fgithub.com%2FAzahidGarcia%2Fconsultorio-abierto-v1%2Fblob%2Fmain%2Fdocs%2Fmanual-tecnico.md%235-variables-de-entorno) [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AzahidGarcia/consultorio-abierto-v1)
 
    En Netlify: *Add new site > Import an existing project*, elige tu copia y
    escribe `web` en *Base directory*. Inventa una **clave de instalación**
@@ -328,7 +330,7 @@ navegador y se puede agregar un acceso directo a la pantalla de inicio.
 |---|---|
 | `web/` | Next.js 16 (App Router): sitio público, panel de administración (`/admin/*`), portal de terapeutas (`/terapeuta/*`), rol de calendario (`/calendario`) y la API (`/api/*`). |
 | `bot/` | Bot de WhatsApp en Python 3.11 + FastAPI (vía Evolution API): confirmaciones y recordatorios 48/24 h. Opcional. |
-| `supabase/migrations/` | Esquema de Postgres, RLS, funciones y buckets de Storage (001 → 048). |
+| `supabase/migrations/` | Esquema de Postgres, RLS, funciones y buckets de Storage (001 → 051). |
 | `supabase/seed.sql` | Datos de ejemplo ficticios para desarrollo local. |
 | `supabase/instalacion-completa.sql` | Todas las migraciones en un archivo (generado con `npm run sql:instalacion`) para instalar sin CLI. |
 | `render.yaml`, `web/netlify.toml` | Despliegue en Render o Netlify. |
