@@ -202,6 +202,65 @@ SELECT pg_temp.como('authenticated', 'admin');
 UPDATE public.patients SET session_fee = 321;
 SELECT pg_temp.esperar((SELECT bool_and(session_fee = 321) FROM public.patients), 'coordinación sí cambia la cuota');
 
+-- Sesiones y pagos (051): lo que se solicita no se puede escribir directo
+RESET role;
+SELECT pg_temp.como('authenticated', 'terapeuta3');
+SELECT pg_temp.esperar((SELECT count(*) FROM public.sessions) > 0, 'terapeuta3 tiene sesiones');
+DO $$
+DECLARE cambio text;
+BEGIN
+  FOREACH cambio IN ARRAY ARRAY['scheduled_at = scheduled_at + interval ''1 day''', 'duration_minutes = 5', 'room_id = gen_random_uuid()'] LOOP
+    BEGIN
+      EXECUTE 'UPDATE public.sessions SET ' || cambio;
+      RAISE EXCEPTION 'FALLA: una profesional pudo cambiar en sesiones %', cambio;
+    EXCEPTION WHEN insufficient_privilege THEN
+      RAISE NOTICE 'ok: una profesional no cambia en sesiones %', cambio;
+    END;
+  END LOOP;
+END $$;
+UPDATE public.sessions SET status = 'attended', session_notes = 'nota', payment_due = false;
+SELECT pg_temp.esperar((SELECT bool_and(status = 'attended') FROM public.sessions), 'una profesional sí marca asistencia y notas');
+
+DO $$
+DECLARE s public.sessions%ROWTYPE; serie uuid; n int;
+BEGIN
+  SELECT * INTO s FROM public.sessions LIMIT 1;
+  -- Sesión suelta: se solicita
+  BEGIN
+    INSERT INTO public.sessions (patient_id, therapist_id, scheduled_at) VALUES (s.patient_id, s.therapist_id, now());
+    RAISE EXCEPTION 'FALLA: una profesional creó una sesión suelta';
+  EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'ok: una profesional no crea sesiones sueltas'; END;
+  -- Serie de una persona que atiende: igual que la crea la app (upsert)
+  INSERT INTO public.recurrence_schedules (patient_id, therapist_id, day_of_week, time_of_day, started_at, is_active, interval_weeks, total_instances, series_status)
+  VALUES (s.patient_id, s.therapist_id, 1, '10:00', current_date, true, 1, 52, 'active')
+  ON CONFLICT (patient_id) DO UPDATE SET is_active = true, series_status = 'active' RETURNING id INTO serie;
+  INSERT INTO public.sessions (patient_id, therapist_id, scheduled_at, status, recurrence_group_id)
+  VALUES (s.patient_id, s.therapist_id, now() + interval '400 days', 'scheduled', serie);
+  RAISE NOTICE 'ok: una profesional sí crea la serie de quien atiende';
+  -- Pagos: registra el suyo, pero no lo corrige ni verifica una transferencia
+  INSERT INTO public.payments (session_id, patient_id, therapist_id, amount, payment_method, therapist_share, association_share, week_label, receipt_verified)
+  VALUES (s.id, s.patient_id, s.therapist_id, 100, 'cash', 80, 20, 'prueba', true);
+  RAISE NOTICE 'ok: una profesional sí registra el efectivo de su sesión';
+  BEGIN
+    INSERT INTO public.payments (session_id, patient_id, therapist_id, amount, payment_method, therapist_share, association_share, week_label, receipt_verified)
+    VALUES (s.id, s.patient_id, s.therapist_id, 100, 'transfer', 80, 20, 'prueba', true);
+    RAISE EXCEPTION 'FALLA: una profesional verificó su transferencia';
+  EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'ok: una profesional no verifica transferencias'; END;
+  BEGIN
+    INSERT INTO public.payments (session_id, patient_id, therapist_id, amount, payment_method, therapist_share, association_share, week_label)
+    VALUES (NULL, s.patient_id, s.therapist_id, 100, 'cash', 80, 20, 'prueba');
+    RAISE EXCEPTION 'FALLA: una profesional registró un pago sin sesión';
+  EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'ok: una profesional no registra pagos sin sesión'; END;
+  -- Sin política de UPDATE ni DELETE, el intento no toca filas
+  UPDATE public.payments SET amount = 1; GET DIAGNOSTICS n = ROW_COUNT;
+  IF n > 0 THEN RAISE EXCEPTION 'FALLA: una profesional editó pagos'; END IF;
+  DELETE FROM public.payments; GET DIAGNOSTICS n = ROW_COUNT;
+  IF n > 0 THEN RAISE EXCEPTION 'FALLA: una profesional borró pagos'; END IF;
+  DELETE FROM public.sessions; GET DIAGNOSTICS n = ROW_COUNT;
+  IF n > 0 THEN RAISE EXCEPTION 'FALLA: una profesional borró sesiones'; END IF;
+  RAISE NOTICE 'ok: una profesional no edita ni borra pagos, ni borra sesiones';
+END $$;
+
 -- Ninguna tabla con RLS se quedó sin la política (las nuevas también la necesitan)
 RESET role;
 SELECT pg_temp.esperar(NOT EXISTS (
