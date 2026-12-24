@@ -59,7 +59,7 @@ entre la organización y quien atiende; todo lo que cambia la agenda o el dinero
 | | | Editor de apariencia: colores, fuentes y secciones de inicio |
 | | Asistente de IA del panel (opcional) | Asistente de IA del panel (opcional) |
 
-Además: verificación en dos pasos, cinco roles con permisos distintos, instalación
+Además: verificación en dos pasos, cuatro tipos de cuenta con permisos distintos, instalación
 guiada en `/instalar`, y pruebas de punta a punta en Chromium, Firefox y Safari,
 en celular, tableta y escritorio ([pruebas](./e2e/README.md)). Funciona en
 cualquier sistema operativo con un navegador actual ([requisitos](#requisitos-y-dispositivos-compatibles)).
