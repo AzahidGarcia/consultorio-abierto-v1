@@ -1,4 +1,3 @@
-import { ENTITY } from '@/lib/labels'
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
@@ -6,13 +5,16 @@ import { getProfile } from '@/lib/auth'
 import { logAction, extractRequestMeta } from '@/lib/audit'
 import { getSystemConfig } from '@/lib/system-config'
 import { checkConflicts } from '@/lib/conflict-checker'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 export async function GET(request: NextRequest) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   const supabase = await createServerClient()
   let query = supabase
@@ -49,7 +51,7 @@ export async function GET(request: NextRequest) {
   }
 
   const { data, error } = await query
-  if (error) return NextResponse.json({ error: GENERIC }, { status: 500 })
+  if (error) return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   return NextResponse.json(data || [])
 }
 
@@ -63,22 +65,23 @@ const createSchema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   if (profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
   let body: unknown
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = createSchema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const [supabase, config] = await Promise.all([createServerClient(), getSystemConfig()])
   const defaultDuration = config.session_duration_minutes
@@ -109,7 +112,7 @@ export async function POST(request: NextRequest) {
 
   if (roomConflict) {
     return NextResponse.json(
-      { error: `${ENTITY.Room}: ya hay otra reserva en ese horario. Elige otro horario o ${ENTITY.room}.` },
+      { error: t('{Sala}: ya hay otra reserva en ese horario. Elige otro horario o {sala}.') },
       { status: 409 },
     )
   }
@@ -119,7 +122,7 @@ export async function POST(request: NextRequest) {
   if (therapistConflict && !parsed.data.force_therapist) {
     return NextResponse.json(
       {
-        error: `${ENTITY.Therapist} ya tiene una ${ENTITY.session} en ese horario.`,
+        error: t('{Profesional} ya tiene una {sesion} en ese horario.'),
         therapist_warn: true,
       },
       { status: 409 },
@@ -133,7 +136,7 @@ export async function POST(request: NextRequest) {
     .select()
     .single()
   if (error || !data) {
-    return NextResponse.json({ error: GENERIC }, { status: 500 })
+    return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   }
   const { ip, userAgent } = extractRequestMeta(request)
   await logAction({

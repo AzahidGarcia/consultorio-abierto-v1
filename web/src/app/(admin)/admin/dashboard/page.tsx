@@ -1,4 +1,4 @@
-import { APPROVAL_TYPE_LABEL, ENTITY } from '@/lib/labels'
+import { APPROVAL_TYPE_LABEL } from '@/lib/labels'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import {
@@ -14,14 +14,18 @@ import { Badge } from '@/components/ui/badge'
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table'
-import { formatDateTime, formatMxn } from '@/lib/utils'
 import { lunesDeLaSemanaCDMX } from '@/lib/domain/tiempo'
 import { siteConfig } from '@/config/site'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Dashboard' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Dashboard') }
+}
 export const dynamic = 'force-dynamic'
 
 export default async function DashboardPage() {
+  const { t, formatMxn, formatDateTime } = await getT()
   const profile = await requireRole(['superadmin'])
   const supabase = await createServerClient()
 
@@ -102,33 +106,33 @@ export default async function DashboardPage() {
   // Nombres de cada tipo de solicitud: salen de labels.ts (cambian según el nicho)
   const APPROVAL_LABEL: Record<string, string> = {
     ...APPROVAL_TYPE_LABEL,
-    reschedule_once: 'Reagendar (una vez)',
-    reschedule_permanent: 'Reagendar (permanente)',
+    reschedule_once: t('Reagendar (una vez)'),
+    reschedule_permanent: t('Reagendar (permanente)'),
   }
 
   return (
     <div>
-      <PageHeader title="Dashboard" description={`Resumen operativo de ${siteConfig.name}.`} />
+      <PageHeader title={t('Dashboard')} description={t('Resumen operativo de {nombre}.', { nombre: siteConfig.name })} />
 
       {/* KPIs */}
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 stagger-list">
-        <KPICard label={`${ENTITY.Patients} en atención`} value={activePatientsRes.count ?? 0} icon={<Users size={18} />} />
-        <KPICard label="Nuevos este mes" value={newPatientsRes.count ?? 0} icon={<UserPlus size={18} />} variant="success" />
-        <KPICard label={`${ENTITY.Sessions} esta semana`} value={weekSessionsRes.count ?? 0} icon={<Calendar size={18} />} variant="info" />
-        <KPICard label="Ingreso semanal" value={formatMxn(weeklyIncome)} icon={<Wallet size={18} />} variant="success" />
+        <KPICard label={t('{Personas} en atención')} value={activePatientsRes.count ?? 0} icon={<Users size={18} />} />
+        <KPICard label={t('Nuevos este mes')} value={newPatientsRes.count ?? 0} icon={<UserPlus size={18} />} variant="success" />
+        <KPICard label={t('{Sesiones} esta semana')} value={weekSessionsRes.count ?? 0} icon={<Calendar size={18} />} variant="info" />
+        <KPICard label={t('Ingreso semanal')} value={formatMxn(weeklyIncome)} icon={<Wallet size={18} />} variant="success" />
         <KPICard
-          label="Recibos pendientes"
+          label={t('Recibos pendientes')}
           value={unverifiedCount}
           icon={<Receipt size={18} />}
           variant={unverifiedCount > 0 ? 'warning' : 'default'}
-          sublabel={unverifiedCount > 0 ? <Link href="/admin/pagos" className="text-brand-orange hover:underline">Revisar →</Link> : 'Al día'}
+          sublabel={unverifiedCount > 0 ? <Link href="/admin/pagos" className="text-brand-orange hover:underline">{t('Revisar →')}</Link> : t('Al día')}
         />
         <KPICard
-          label="Aprobaciones pendientes"
+          label={t('Aprobaciones pendientes')}
           value={pendingCount}
           icon={<AlertOctagon size={18} />}
           variant={pendingCount > 0 ? 'warning' : 'default'}
-          sublabel={pendingCount > 0 ? <Link href="/admin/aprobaciones" className="text-brand-orange hover:underline">Revisar →</Link> : 'Al día'}
+          sublabel={pendingCount > 0 ? <Link href="/admin/aprobaciones" className="text-brand-orange hover:underline">{t('Revisar →')}</Link> : t('Al día')}
         />
       </div>
 
@@ -165,18 +169,18 @@ export default async function DashboardPage() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
-              Agenda de la semana
-              <Link href="/admin/calendario" className="text-xs text-brand-teal hover:underline font-normal">Ver calendario →</Link>
+              {t('Agenda de la semana')}
+              <Link href="/admin/calendario" className="text-xs text-brand-teal hover:underline font-normal">{t('Ver calendario →')}</Link>
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Fecha y hora</TableHead>
-                  <TableHead>{ENTITY.Patient}</TableHead>
-                  <TableHead>{ENTITY.Therapist}</TableHead>
-                  <TableHead>Estado</TableHead>
+                  <TableHead>{t('Fecha y hora')}</TableHead>
+                  <TableHead>{t('{Persona}')}</TableHead>
+                  <TableHead>{t('{Profesional}')}</TableHead>
+                  <TableHead>{t('Estado')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -190,7 +194,7 @@ export default async function DashboardPage() {
                     </TableRow>
                   ))
                 ) : (
-                  <TableEmpty colSpan={4} message={`No hay ${ENTITY.sessions} agendadas esta semana.`} />
+                  <TableEmpty colSpan={4} message={t('No hay {sesiones} agendadas esta semana.')} />
                 )}
               </TableBody>
             </Table>
@@ -205,10 +209,10 @@ export default async function DashboardPage() {
               <CardHeader>
                 <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
                   <span className="flex items-center gap-2 text-brand-orange">
-                    <AlertOctagon size={15} /> Aprobaciones pendientes
+                    <AlertOctagon size={15} />{' '}{t('Aprobaciones pendientes')}
                   </span>
                   <Link href="/admin/aprobaciones" className="text-xs text-brand-teal hover:underline font-normal">
-                    Ver todas →
+                    {t('Ver todas →')}
                   </Link>
                 </CardTitle>
               </CardHeader>
@@ -218,7 +222,7 @@ export default async function DashboardPage() {
                     <li key={a.id} className="px-5 py-3">
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-sm text-brand-text">{APPROVAL_LABEL[a.type] ?? a.type}</p>
-                        <Badge variant="warning" className="text-xs shrink-0">Pendiente</Badge>
+                        <Badge variant="warning" className="text-xs shrink-0">{t('Pendiente')}</Badge>
                       </div>
                       <p className="text-xs text-brand-muted mt-0.5">
                         {a.requester?.full_name || '—'}
@@ -236,23 +240,23 @@ export default async function DashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="flex items-center gap-2">
-                  <CheckCircle2 size={15} className="text-brand-yellow" /> Onboardings incompletos
+                  <CheckCircle2 size={15} className="text-brand-yellow" />{' '}{t('Onboardings incompletos')}
                 </span>
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <ul className="divide-y divide-brand-border">
                 {incompleteOnboardings.length === 0 ? (
-                  <li className="px-5 py-8 text-center text-sm text-brand-muted">Sin pendientes.</li>
+                  <li className="px-5 py-8 text-center text-sm text-brand-muted">{t('Sin pendientes.')}</li>
                 ) : (
                   incompleteOnboardings.map((p) => (
                     <li key={p.id} className="px-5 py-3 flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-brand-text truncate">{p.preferred_name || p.full_name}</p>
-                        <p className="text-xs text-brand-muted">alta {formatDateTime(p.created_at)}</p>
+                        <p className="text-xs text-brand-muted">{t('alta {fecha}', { fecha: formatDateTime(p.created_at) })}</p>
                       </div>
                       <Link href={`/admin/pacientes/${p.id}`} className="text-xs text-brand-teal hover:underline shrink-0">
-                        Completar →
+                        {t('Completar →')}
                       </Link>
                     </li>
                   ))
@@ -269,16 +273,17 @@ export default async function DashboardPage() {
   )
 }
 
-function SessionStatusBadge({ status }: { status: string }) {
+async function SessionStatusBadge({ status }: { status: string }) {
+  const { t } = await getT()
   switch (status) {
-    case 'scheduled': return <Badge variant="info">Agendada</Badge>
-    case 'confirmed': return <Badge variant="teal">Confirmada</Badge>
-    case 'attended': return <Badge variant="success">Asistió</Badge>
-    case 'no_show': return <Badge variant="danger">No asistió</Badge>
+    case 'scheduled': return <Badge variant="info">{t('Agendada')}</Badge>
+    case 'confirmed': return <Badge variant="teal">{t('Confirmada')}</Badge>
+    case 'attended': return <Badge variant="success">{t('Asistió')}</Badge>
+    case 'no_show': return <Badge variant="danger">{t('No asistió')}</Badge>
     case 'cancelled':
-    case 'cancelled_free': return <Badge variant="muted">Cancelada</Badge>
-    case 'cancelled_billed': return <Badge variant="danger">Cancelada · cobro</Badge>
-    case 'rescheduled': return <Badge variant="warning">Reagendada</Badge>
+    case 'cancelled_free': return <Badge variant="muted">{t('Cancelada')}</Badge>
+    case 'cancelled_billed': return <Badge variant="danger">{t('Cancelada · cobro')}</Badge>
+    case 'rescheduled': return <Badge variant="warning">{t('Reagendada')}</Badge>
     default: return <Badge>{status}</Badge>
   }
 }

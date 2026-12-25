@@ -5,15 +5,18 @@ import { usePathname } from 'next/navigation'
 import { Calendar, Users, CheckCircle2, Inbox } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { T } from '@/config/nichos'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
 
 const ITEMS = [
-  { href: '/terapeuta/mi-agenda', label: 'Agenda', icon: Calendar },
-  { href: '/terapeuta/mis-pacientes', label: T.persona.Plural, icon: Users },
-  { href: '/terapeuta/confirmar', label: 'Confirmar', icon: CheckCircle2 },
-  { href: '/terapeuta/mis-solicitudes', label: 'Solicitudes', icon: Inbox },
+  { href: '/terapeuta/mi-agenda', label: marca('Agenda'), icon: Calendar },
+  { href: '/terapeuta/mis-pacientes', label: t('{Personas}'), icon: Users },
+  { href: '/terapeuta/confirmar', label: marca('Confirmar'), icon: CheckCircle2 },
+  { href: '/terapeuta/mis-solicitudes', label: marca('Solicitudes'), icon: Inbox },
 ]
 
 export function MobileNav() {
+  const { t } = useT()
   const pathname = usePathname()
   return (
     <nav
@@ -25,7 +28,7 @@ export function MobileNav() {
         WebkitBackdropFilter: 'blur(20px) saturate(1.4)',
         boxShadow: '0 -4px 24px color-mix(in srgb, var(--brand-text) 10%, transparent)',
       }}
-      aria-label="Navegación inferior"
+      aria-label={t('Navegación inferior')}
     >
       <ul className="grid grid-cols-4">
         {ITEMS.map((it) => {

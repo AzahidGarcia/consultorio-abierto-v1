@@ -5,8 +5,10 @@ import { getProfile } from '@/lib/auth'
 import { rateLimit, getClientIp } from '@/lib/rate-limit'
 import { patientPhone, patientAgeRange, patientEmergencyPhone } from '@/lib/validation/patient-fields'
 import { opciones, RANGO_MENOR } from '@/config/opciones'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 const intakeSchema = z.object({
   full_name: z.string().min(2).max(160),
@@ -30,9 +32,10 @@ const intakeSchema = z.object({
 })
 
 export async function GET() {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active || profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   const supabase = await createServerClient()
   const { data, error } = await supabase
@@ -40,26 +43,27 @@ export async function GET() {
     .select('*, preferred_therapist:therapists(id, preferred_name, full_name)')
     .order('created_at', { ascending: false })
     .limit(200)
-  if (error) return NextResponse.json({ error: GENERIC }, { status: 500 })
+  if (error) return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   return NextResponse.json(data || [])
 }
 
 export async function POST(request: NextRequest) {
+  const { t } = await getT()
   // Rate-limit: 5 submissions per hour per IP
   const ip = getClientIp(request)
   const rl = rateLimit({ key: `intake:${ip}`, max: 5, windowMs: 60 * 60 * 1000 })
   if (!rl.ok) {
-    return NextResponse.json({ error: 'Demasiados envíos. Intenta más tarde.' }, { status: 429 })
+    return NextResponse.json({ error: t('Demasiados envíos. Intenta más tarde.') }, { status: 429 })
   }
 
   let body: unknown
   try { body = await request.json() } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = intakeSchema.safeParse(body)
   if (!parsed.success) {
     return NextResponse.json(
-      { error: 'Datos inválidos.', details: parsed.error.flatten().fieldErrors },
+      { error: t('Datos inválidos.'), details: parsed.error.flatten().fieldErrors },
       { status: 400 },
     )
   }
@@ -69,13 +73,13 @@ export async function POST(request: NextRequest) {
   const esMenor = parsed.data.age_range === RANGO_MENOR
   if (esMenor && !opciones.aceptaMenores) {
     return NextResponse.json(
-      { error: 'Por ahora no recibimos solicitudes de menores de edad en línea. Escríbenos para atenderte junto con tu madre, padre o tutor.' },
+      { error: t('Por ahora no recibimos solicitudes de menores de edad en línea. Escríbenos para atenderte junto con tu madre, padre o tutor.') },
       { status: 400 },
     )
   }
   if (esMenor && (!parsed.data.guardian_name || !parsed.data.guardian_phone || parsed.data.guardian_consent !== true)) {
     return NextResponse.json(
-      { error: 'Datos inválidos.', details: { guardian_name: ['Falta la madre, padre o tutor y su consentimiento.'] } },
+      { error: t('Datos inválidos.'), details: { guardian_name: [t('Falta la madre, padre o tutor y su consentimiento.')] } },
       { status: 400 },
     )
   }
@@ -102,7 +106,7 @@ export async function POST(request: NextRequest) {
     .select('id')
     .single()
 
-  if (error || !data) return NextResponse.json({ error: GENERIC }, { status: 500 })
+  if (error || !data) return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   // Solo se regresa el id: no hace falta mandar de vuelta los datos personales.
   return NextResponse.json({ id: data.id }, { status: 201 })
 }

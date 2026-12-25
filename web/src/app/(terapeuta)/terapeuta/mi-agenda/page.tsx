@@ -1,4 +1,4 @@
-import { ENTITY, ERROR } from '@/lib/labels'
+import { ERROR } from '@/lib/labels'
 import type { Metadata } from 'next'
 import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
@@ -6,8 +6,12 @@ import { PageHeader } from '@/components/layout/header'
 import { Card, CardContent } from '@/components/ui/card'
 import { MiAgendaClient } from './mi-agenda-client'
 import { businessDayBounds, lunesDeHoyCDMX, lunesDeLaFecha, sumarDiasAFecha } from '@/lib/domain/tiempo'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Mi Agenda' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Mi Agenda') }
+}
 export const dynamic = 'force-dynamic'
 
 export default async function MiAgendaPage({
@@ -15,12 +19,13 @@ export default async function MiAgendaPage({
 }: {
   searchParams: Promise<Record<string, string>>
 }) {
+  const { t } = await getT()
   const profile = await requireRole(['admin'])
   if (!profile.therapist_id) {
     return (
       <Card>
         <CardContent className="py-12 text-center text-brand-muted">
-          {ERROR.profileNotLinked}
+          {t(ERROR.profileNotLinked)}
         </CardContent>
       </Card>
     )
@@ -72,7 +77,7 @@ export default async function MiAgendaPage({
 
   return (
     <div>
-      <PageHeader title="Mi Agenda" description="Agenda semanal por franjas horarias." />
+      <PageHeader title={t('Mi Agenda')} description={t('Agenda semanal por franjas horarias.')} />
       <MiAgendaClient
         weekMonday={mondayStr}
         mySessions={(myRes.data || []) as unknown as Parameters<typeof MiAgendaClient>[0]['mySessions']}

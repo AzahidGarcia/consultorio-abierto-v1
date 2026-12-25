@@ -1,14 +1,18 @@
-import { ENTITY } from '@/lib/labels'
 import type { Metadata } from 'next'
 import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
 import { PageHeader } from '@/components/layout/header'
 import { ApprovalsBoard } from './approvals-board'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Aprobaciones' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Aprobaciones') }
+}
 export const dynamic = 'force-dynamic'
 
 export default async function AprobacionesPage() {
+  const { t } = await getT()
   await requireRole(['superadmin'])
   const supabase = await createServerClient()
 
@@ -43,8 +47,8 @@ export default async function AprobacionesPage() {
   return (
     <div>
       <PageHeader
-        title="Aprobaciones"
-        description={`Solicitudes de ${ENTITY.therapists} y nuevos ingresos que requieren revisión.`}
+        title={t('Aprobaciones')}
+        description={t('Solicitudes de {profesionales} y nuevos ingresos que requieren revisión.')}
       />
       <ApprovalsBoard
         initialPending={pendingRes.data || []}

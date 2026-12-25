@@ -3,26 +3,29 @@ import { z } from 'zod'
 import { createServerClient, createAdminClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
 import { logAction, extractRequestMeta } from '@/lib/audit'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca, marcaTexto } from '@/lib/idiomas/nucleo'
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 export async function GET() {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active || profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
   const supabase = await createServerClient()
   const { data, error } = await supabase
     .from('profiles')
     .select('user_id, full_name, username, email, phone, role, is_active, last_seen_at, created_at')
     .order('full_name')
-  if (error) return NextResponse.json({ error: GENERIC }, { status: 500 })
+  if (error) return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   return NextResponse.json(data || [])
 }
 
 const createSchema = z.object({
   full_name: z.string().min(2).max(160),
-  username: z.string().min(2).max(60).regex(/^[a-z0-9_.-]+$/, 'Solo letras minúsculas, números, guiones y puntos.'),
+  username: z.string().min(2).max(60).regex(/^[a-z0-9_.-]+$/, marcaTexto('Solo letras minúsculas, números, guiones y puntos.')),
   email: z.string().email().max(160),
   phone: z.string().min(1).max(30),
   password: z.string().min(8).max(100),
@@ -31,17 +34,18 @@ const createSchema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active || profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
   let body: unknown
   try { body = await request.json() } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = createSchema.safeParse(body)
   if (!parsed.success) {
-    const msg = parsed.error.issues[0]?.message || 'Datos inválidos.'
+    const msg = t(parsed.error.issues[0]?.message || 'Datos inválidos.')
     return NextResponse.json({ error: msg }, { status: 400 })
   }
 
@@ -50,7 +54,7 @@ export async function POST(request: NextRequest) {
   // Check username uniqueness
   const { data: existing } = await supabase
     .from('profiles').select('user_id').eq('username', parsed.data.username.toLowerCase()).single()
-  if (existing) return NextResponse.json({ error: 'El nombre de usuario ya está en uso.' }, { status: 409 })
+  if (existing) return NextResponse.json({ error: t('El nombre de usuario ya está en uso.') }, { status: 409 })
 
   // Superadmin validado arriba → las escrituras de cuentas y perfiles usan el
   // service role (el rol authenticated ya no puede escribir columnas
@@ -70,7 +74,7 @@ export async function POST(request: NextRequest) {
     console.error('[users/create] auth:', authErr?.message)
     const duplicated = authErr?.message?.toLowerCase().includes('already')
     return NextResponse.json(
-      { error: duplicated ? 'Ya existe una cuenta con ese correo.' : GENERIC },
+      { error: duplicated ? t('Ya existe una cuenta con ese correo.') : t(GENERIC) },
       { status: duplicated ? 409 : 500 },
     )
   }
@@ -89,7 +93,7 @@ export async function POST(request: NextRequest) {
   if (profileErr) {
     console.error('[users/create] profile:', profileErr.message)
     await admin.auth.admin.deleteUser(created.user.id)
-    return NextResponse.json({ error: 'No se pudo crear el perfil.' }, { status: 500 })
+    return NextResponse.json({ error: t('No se pudo crear el perfil.') }, { status: 500 })
   }
 
   // When role is admin (therapist), create a therapists row and link it back to the profile

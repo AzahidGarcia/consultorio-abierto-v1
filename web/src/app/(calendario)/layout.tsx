@@ -5,8 +5,10 @@ import { useRouter } from 'next/navigation'
 import { LogOut } from 'lucide-react'
 import { Logo } from '@/components/layout/logo'
 import { createBrowserClient } from '@/lib/supabase/browser'
+import { useT } from '@/lib/idiomas/cliente'
 
 export default function CalendarioLayout({ children }: { children: React.ReactNode }) {
+  const { t } = useT()
   const router = useRouter()
 
   const handleLogout = async () => {
@@ -28,7 +30,7 @@ export default function CalendarioLayout({ children }: { children: React.ReactNo
           className="flex items-center gap-1.5 text-sm text-brand-muted hover:text-brand-text transition-colors"
         >
           <LogOut size={15} />
-          Salir
+          {t('Salir')}
         </button>
       </header>
       <main className="flex-1 px-4 py-6 md:px-8 md:py-8 page-enter">

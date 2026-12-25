@@ -1,21 +1,26 @@
-import { ENTITY, ERROR, NAV_LABEL } from '@/lib/labels'
+import { ERROR, NAV_LABEL } from '@/lib/labels'
 import type { Metadata } from 'next'
 import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
 import { PageHeader } from '@/components/layout/header'
 import { Card, CardContent } from '@/components/ui/card'
 import { MisPacientesClient } from './mis-pacientes-client'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: NAV_LABEL.myPatients }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t(NAV_LABEL.myPatients) }
+}
 export const dynamic = 'force-dynamic'
 
 export default async function MisPacientesPage() {
+  const { t } = await getT()
   const profile = await requireRole(['admin'])
   if (!profile.therapist_id) {
     return (
       <Card>
         <CardContent className="py-12 text-center text-brand-muted">
-          {ERROR.profileNotLinked}
+          {t(ERROR.profileNotLinked)}
         </CardContent>
       </Card>
     )
@@ -30,8 +35,8 @@ export default async function MisPacientesPage() {
   return (
     <div>
       <PageHeader
-        title={NAV_LABEL.myPatients}
-        description={`${ENTITY.Patients} a tu cargo. Haz clic para ver ${ENTITY.record}. Usa 'Solicitar registro' para pedir que se agregue a alguien.`}
+        title={t(NAV_LABEL.myPatients)}
+        description={t('{Personas} a tu cargo. Haz clic para ver {expediente}. Usa \'Solicitar registro\' para pedir que se agregue a alguien.')}
       />
       <MisPacientesClient patients={data || []} therapistId={profile.therapist_id} />
     </div>

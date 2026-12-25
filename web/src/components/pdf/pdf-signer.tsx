@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation'
 import { ChevronLeft, ChevronRight, Trash2, Loader2, Save, Pen, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
+import { useT } from '@/lib/idiomas/cliente'
+import { Trans } from '@/lib/idiomas/trans'
 
 type Tool = 'pen' | 'eraser'
 type PenColor = '#111111' | '#1e40af'
@@ -16,6 +18,7 @@ interface Props {
 }
 
 export function PdfSigner({ documentId, documentUrl, documentTitle }: Props) {
+  const { t } = useT()
   const router = useRouter()
 
   // PDF state
@@ -67,7 +70,7 @@ export function PdfSigner({ documentId, documentUrl, documentTitle }: Props) {
         setTotalPages(doc.numPages)
         setCurrentPage(1)
       } catch (e) {
-        if (!cancelled) setRenderError('No se pudo cargar el PDF. Verifica la URL del documento.')
+        if (!cancelled) setRenderError(t('No se pudo cargar el PDF. Verifica la URL del documento.'))
         console.error(e)
       } finally {
         if (!cancelled) setLoading(false)
@@ -256,16 +259,16 @@ export function PdfSigner({ documentId, documentUrl, documentTitle }: Props) {
 
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        toast.error(j?.error || 'No se pudo guardar el documento.')
+        toast.error(j?.error || t('No se pudo guardar el documento.'))
         return
       }
 
-      toast.success('Documento firmado y guardado correctamente.')
+      toast.success(t('Documento firmado y guardado correctamente.'))
       router.push('/terapeuta/documentos')
       router.refresh()
     } catch (e) {
       console.error(e)
-      toast.error('Error al procesar el PDF.')
+      toast.error(t('Error al procesar el PDF.'))
     } finally {
       setSaving(false)
     }
@@ -277,7 +280,7 @@ export function PdfSigner({ documentId, documentUrl, documentTitle }: Props) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-3 text-brand-muted">
         <Loader2 size={32} className="animate-spin text-brand-teal" />
-        <p className="text-sm">Cargando PDF…</p>
+        <p className="text-sm">{t('Cargando PDF…')}</p>
       </div>
     )
   }
@@ -300,24 +303,24 @@ export function PdfSigner({ documentId, documentUrl, documentTitle }: Props) {
         <div className="flex items-center gap-1 p-1 bg-brand-bg rounded-lg border border-brand-border">
           <ToolBtn active={tool === 'pen' && color === '#111111'} onClick={() => { setTool('pen'); setColor('#111111') }}>
             <Pen size={15} />
-            <span className="text-xs hidden sm:inline">Negro</span>
+            <span className="text-xs hidden sm:inline">{t('Negro')}</span>
           </ToolBtn>
           <ToolBtn active={tool === 'pen' && color === '#1e40af'} onClick={() => { setTool('pen'); setColor('#1e40af') }}>
             <Pen size={15} className="text-blue-500" />
-            <span className="text-xs hidden sm:inline">Azul</span>
+            <span className="text-xs hidden sm:inline">{t('Azul')}</span>
           </ToolBtn>
           <ToolBtn active={tool === 'eraser'} onClick={() => setTool('eraser')}>
             <Eraser size={15} />
-            <span className="text-xs hidden sm:inline">Borrar</span>
+            <span className="text-xs hidden sm:inline">{t('Borrar')}</span>
           </ToolBtn>
         </div>
 
         <Button variant="outline" size="sm" onClick={clearPage} leftIcon={<Trash2 size={14} />}>
-          Limpiar página
+          {t('Limpiar página')}
         </Button>
 
         <Button size="sm" onClick={handleSave} loading={saving} leftIcon={<Save size={14} />}>
-          Guardar firmado
+          {t('Guardar firmado')}
         </Button>
       </div>
 
@@ -348,8 +351,7 @@ export function PdfSigner({ documentId, documentUrl, documentTitle }: Props) {
               <ChevronLeft size={16} />
             </Button>
             <span className="text-sm text-brand-muted">
-              Página <span className="font-medium text-brand-text">{currentPage}</span> de {totalPages}
-            </span>
+              <Trans texto={t('Página <1>{currentPage}</1> de {totalPages}', { currentPage, totalPages })} partes={[<span className="font-medium text-brand-text" />]} /></span>
             <Button variant="outline" size="icon"
               disabled={currentPage >= totalPages}
               onClick={() => goToPage(currentPage + 1)}>

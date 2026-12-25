@@ -2,8 +2,12 @@ import type { Metadata } from 'next'
 import { Logo } from '@/components/layout/logo'
 import { getProfile } from '@/lib/auth'
 import { CambiarContrasenaForm } from './cambiar-form'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Cambiar contraseña' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Cambiar contraseña') }
+}
 export const dynamic = 'force-dynamic'
 
 /**
@@ -14,6 +18,7 @@ export const dynamic = 'force-dynamic'
  *      código en el navegador y permite definir una nueva sin la actual.
  */
 export default async function CambiarContrasenaPage() {
+  const { t } = await getT()
   const profile = await getProfile()
   const requireCurrent = profile ? !profile.must_change_password : false
 
@@ -23,9 +28,9 @@ export default async function CambiarContrasenaPage() {
       <div className="p-7 md:p-9">
       <div className="flex flex-col items-center gap-3 mb-7">
         <Logo size="lg" />
-        <h1 className="text-lg font-semibold text-brand-text">Establece tu contraseña</h1>
+        <h1 className="text-lg font-semibold text-brand-text">{t('Establece tu contraseña')}</h1>
         <p className="text-sm text-brand-muted text-center max-w-xs">
-          Por seguridad, define una contraseña personal antes de continuar.
+          {t('Por seguridad, define una contraseña personal antes de continuar.')}
         </p>
       </div>
       <CambiarContrasenaForm requireCurrent={requireCurrent} />

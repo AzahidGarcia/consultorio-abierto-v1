@@ -27,6 +27,7 @@ import { Logo } from './logo'
 import { cn } from '@/lib/utils'
 import { createBrowserClient } from '@/lib/supabase/browser'
 import { NAV_SECTION, NAV_LABEL, ROLE_LABEL } from '@/lib/labels'
+import { useT } from '@/lib/idiomas/cliente'
 
 interface NavItem {
   href: string
@@ -37,24 +38,24 @@ interface NavItem {
 
 const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
   {
-    label: NAV_SECTION.clinical,
+    label: t(NAV_SECTION.clinical),
     items: [
-      { href: '/terapeuta/dashboard', label: NAV_LABEL.dashboard, icon: LayoutDashboard },
-      { href: '/terapeuta/mi-agenda', label: NAV_LABEL.myAgenda, icon: Calendar },
-      { href: '/terapeuta/mis-pacientes', label: NAV_LABEL.myPatients, icon: Users },
-      { href: '/terapeuta/confirmar', label: NAV_LABEL.confirmToday, icon: CheckCircle2 },
+      { href: '/terapeuta/dashboard', label: t(NAV_LABEL.dashboard), icon: LayoutDashboard },
+      { href: '/terapeuta/mi-agenda', label: t(NAV_LABEL.myAgenda), icon: Calendar },
+      { href: '/terapeuta/mis-pacientes', label: t(NAV_LABEL.myPatients), icon: Users },
+      { href: '/terapeuta/confirmar', label: t(NAV_LABEL.confirmToday), icon: CheckCircle2 },
     ],
   },
   {
-    label: NAV_SECTION.operation,
+    label: t(NAV_SECTION.operation),
     items: [
-      { href: '/terapeuta/pagos', label: NAV_LABEL.myPayments, icon: CreditCard },
-      { href: '/terapeuta/consultorios', label: NAV_LABEL.rooms, icon: Building2 },
-      { href: '/terapeuta/eventos', label: NAV_LABEL.events, icon: CalendarDays },
-      { href: '/terapeuta/mis-solicitudes', label: NAV_LABEL.myRequests, icon: Inbox, badgeKey: 'requests' },
-      { href: '/terapeuta/documentos', label: NAV_LABEL.documents, icon: FileText },
-      { href: '/terapeuta/mi-estadistica', label: NAV_LABEL.myStats, icon: BarChart2 },
-      { href: '/terapeuta/ayuda', label: NAV_LABEL.help, icon: HelpCircle },
+      { href: '/terapeuta/pagos', label: t(NAV_LABEL.myPayments), icon: CreditCard },
+      { href: '/terapeuta/consultorios', label: t(NAV_LABEL.rooms), icon: Building2 },
+      { href: '/terapeuta/eventos', label: t(NAV_LABEL.events), icon: CalendarDays },
+      { href: '/terapeuta/mis-solicitudes', label: t(NAV_LABEL.myRequests), icon: Inbox, badgeKey: 'requests' },
+      { href: '/terapeuta/documentos', label: t(NAV_LABEL.documents), icon: FileText },
+      { href: '/terapeuta/mi-estadistica', label: t(NAV_LABEL.myStats), icon: BarChart2 },
+      { href: '/terapeuta/ayuda', label: t(NAV_LABEL.help), icon: HelpCircle },
     ],
   },
 ]
@@ -66,6 +67,7 @@ interface Props {
 }
 
 export function TerapeutaSidebar({ fullName, therapistId, pendingRequests = 0 }: Props) {
+  const { t } = useT()
   const pathname = usePathname()
   const router = useRouter()
   const [open, setOpen] = React.useState(false)
@@ -106,7 +108,7 @@ export function TerapeutaSidebar({ fullName, therapistId, pendingRequests = 0 }:
       >
         <Logo size="sm" />
         <button
-          aria-label="Abrir menú"
+          aria-label={t('Abrir menú')}
           onClick={() => setOpen(true)}
           className="p-2 rounded-lg hover:bg-brand-surface-2 text-brand-text"
         >
@@ -140,7 +142,7 @@ export function TerapeutaSidebar({ fullName, therapistId, pendingRequests = 0 }:
         >
           <Logo size="sm" />
           <button
-            aria-label="Cerrar menú"
+            aria-label={t('Cerrar menú')}
             onClick={() => setOpen(false)}
             className="md:hidden p-1.5 rounded-lg hover:bg-brand-surface-2 text-brand-muted"
           >
@@ -193,12 +195,12 @@ export function TerapeutaSidebar({ fullName, therapistId, pendingRequests = 0 }:
             <Avatar name={fullName} size="sm" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-brand-text truncate">{fullName}</p>
-              <Badge variant="teal" className="mt-0.5">{ROLE_LABEL.admin}</Badge>
+              <Badge variant="teal" className="mt-0.5">{t(ROLE_LABEL.admin)}</Badge>
             </div>
             <Link
               href="/terapeuta/cuenta"
               onClick={() => setOpen(false)}
-              aria-label="Mi cuenta"
+              aria-label={t('Mi cuenta')}
               className="p-2 rounded-lg text-brand-muted hover:bg-brand-surface hover:text-brand-teal transition-colors"
             >
               <KeyRound size={16} />
@@ -206,14 +208,14 @@ export function TerapeutaSidebar({ fullName, therapistId, pendingRequests = 0 }:
             <Link
               href="/seguridad"
               onClick={() => setOpen(false)}
-              aria-label="Verificación en dos pasos"
+              aria-label={t('Verificación en dos pasos')}
               className="p-2 rounded-lg text-brand-muted hover:bg-brand-surface hover:text-brand-teal transition-colors"
             >
               <LockKeyhole size={16} />
             </Link>
             <button
               onClick={handleLogout}
-              aria-label="Cerrar sesión"
+              aria-label={t('Cerrar sesión')}
               className="p-2 rounded-lg text-brand-muted hover:bg-brand-surface hover:text-brand-red transition-colors"
             >
               <LogOut size={16} />

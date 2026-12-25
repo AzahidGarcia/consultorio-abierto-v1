@@ -12,9 +12,11 @@ import { SelectField } from '@/components/ui/select'
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalDescription, ModalBody, ModalFooter } from '@/components/ui/modal'
 import { SessionStatusBadge } from '@/components/shared/status-badge'
 import { toast } from '@/components/ui/toast'
-import { formatTime, formatTimeOfDayMx } from '@/lib/utils'
 import { lunesDeHoyCDMX, sumarDiasAFecha } from '@/lib/domain/tiempo'
 import type { CalendarEvent } from '@/types/database'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
+import { Trans } from '@/lib/idiomas/trans'
 
 interface SessionRow {
   id: string
@@ -41,7 +43,7 @@ interface Props {
 interface PatientOption { id: string; preferred_name: string; full_name: string; therapist_id: string; status: string }
 interface TherapistOption { id: string; preferred_name: string | null; full_name: string }
 
-const DAY_LABELS = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: '2-digit', month: 'short' })
+const DAY_LABELS = new Intl.DateTimeFormat(locale, { weekday: 'long', day: '2-digit', month: 'short' })
 const DEFAULT_START_HOUR = 8
 const DEFAULT_END_HOUR = 22
 
@@ -53,27 +55,27 @@ function shiftMonday(mondayStr: string, weeks: number): string {
 function weekLabel(mondayStr: string): string {
   const mon = new Date(mondayStr + 'T12:00:00')
   const sat = new Date(sumarDiasAFecha(mondayStr, 5) + 'T12:00:00')
-  const monDay = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' }).format(mon)
-  const satFmt = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }).format(sat)
-  return `Sem ${monDay} – ${satFmt}`
+  const monDay = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(mon)
+  const satFmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(sat)
+  return t('Sem {monDay} – {satFmt}', { monDay, satFmt })
 }
 
 const DURATION_OPTIONS = [
-  { value: '50', label: '50 min' },
-  { value: '60', label: '60 min' },
-  { value: '90', label: '90 min' },
-  { value: '120', label: '2 horas' },
-  { value: '180', label: '3 horas' },
-  { value: '240', label: '4 horas' },
+  { value: '50', label: marca('50 min') },
+  { value: '60', label: marca('60 min') },
+  { value: '90', label: marca('90 min') },
+  { value: '120', label: marca('2 horas') },
+  { value: '180', label: marca('3 horas') },
+  { value: '240', label: marca('4 horas') },
 ]
 
 // D2: only weekly recurrence exposed in UI. interval_weeks=2 stays valid in schema
 // for historical data but la coordinación confirmó que las quincenales se agendan una por una manualmente.
 const FREQUENCY_OPTIONS = [
-  { value: '1', label: 'Semanal' },
+  { value: '1', label: marca('Semanal') },
 ]
 
-const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
+const DAY_NAMES = [marca('Domingo'), marca('Lunes'), marca('Martes'), marca('Miércoles'), marca('Jueves'), marca('Viernes'), marca('Sábado')]
 
 const MX_TZ = 'America/Mexico_City'
 
@@ -89,6 +91,7 @@ function localHour(iso: string): number {
 }
 
 export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmin, startHour = DEFAULT_START_HOUR, endHour = DEFAULT_END_HOUR }: Props) {
+  const { t, locale, formatTime, formatTimeOfDayMx } = useT()
   const HOURS = Array.from({ length: endHour - startHour + 1 }, (_, i) => i + startHour)
   const router = useRouter()
   const [events, setEvents] = React.useState(initial)
@@ -174,7 +177,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
       const allPatients: PatientOption[] = Array.isArray(pRes) ? pRes : (pRes.data ?? [])
       setPatients(allPatients.filter((p) => p.status === 'active'))
       setTherapists(Array.isArray(tRes) ? tRes : (tRes.data ?? []))
-    }).catch(() => toast.error('Error al cargar datos.')).finally(() => setLoadingMeta(false))
+    }).catch(() => toast.error(t('Error al cargar datos.'))).finally(() => setLoadingMeta(false))
   }, [showRecurrence, showSession, patients.length])
 
   // Auto-fill therapist when patient changes (recurrence form)
@@ -240,22 +243,22 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
   }, [events])
 
   const fetchSlots = async () => {
-    if (!form.room_id || !form.date) { toast.error(ERROR.selectRoomDate); return }
+    if (!form.room_id || !form.date) { toast.error(t(ERROR.selectRoomDate)); return }
     setLoadingSlots(true)
     try {
       const res = await fetch(`/api/rooms/${form.room_id}/availability?date=${form.date}&duration=${form.duration}`)
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'Error al consultar disponibilidad.'); return }
+      if (!res.ok) { toast.error(json?.error || t('Error al consultar disponibilidad.')); return }
       setAvailableSlots(json.available || [])
-      if (!json.available?.length) toast.error('No hay horarios disponibles ese día.')
-    } catch { toast.error('Error de red.')
+      if (!json.available?.length) toast.error(t('No hay horarios disponibles ese día.'))
+    } catch { toast.error(t('Error de red.'))
     } finally { setLoadingSlots(false) }
   }
 
   const handleAddEvent = async () => {
-    if (!form.title) { toast.error('El título es obligatorio.'); return }
-    if (form.room_id && !form.slot) { toast.error('Selecciona un horario disponible.'); return }
-    if (!form.room_id && !form.date) { toast.error('Selecciona al menos una fecha.'); return }
+    if (!form.title) { toast.error(t('El título es obligatorio.')); return }
+    if (form.room_id && !form.slot) { toast.error(t('Selecciona un horario disponible.')); return }
+    if (!form.room_id && !form.date) { toast.error(t('Selecciona al menos una fecha.')); return }
 
     let starts_at: string
     let ends_at: string | null = null
@@ -274,7 +277,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
         body: JSON.stringify({ title: form.title, description: form.description, starts_at, ends_at, is_public: form.is_public }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo crear el evento.'); return }
+      if (!res.ok) { toast.error(json?.error || t('No se pudo crear el evento.')); return }
 
       if (form.room_id && starts_at && ends_at) {
         await fetch('/api/room-reservations', {
@@ -284,31 +287,31 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
       }
 
       setEvents((prev) => [...prev, json as CalendarEvent].sort((a, b) => a.starts_at.localeCompare(b.starts_at)))
-      toast.success('Evento agregado.')
+      toast.success(t('Evento agregado.'))
       setShowAdd(false)
       setForm({ title: '', description: '', is_public: true, room_id: '', date: '', slot: '', duration: '60' })
       setAvailableSlots([])
       router.refresh()
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setSaving(false) }
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('¿Eliminar este evento?')) return
+    if (!confirm(t('¿Eliminar este evento?'))) return
     setDeleting(id)
     try {
       const res = await fetch(`/api/events/${id}`, { method: 'DELETE' })
-      if (!res.ok && res.status !== 204) { toast.error('No se pudo eliminar.'); return }
+      if (!res.ok && res.status !== 204) { toast.error(t('No se pudo eliminar.')); return }
       setEvents((prev) => prev.filter((e) => e.id !== id))
-      toast.success('Evento eliminado.')
-    } catch { toast.error('Error de red.')
+      toast.success(t('Evento eliminado.'))
+    } catch { toast.error(t('Error de red.'))
     } finally { setDeleting(null) }
   }
 
   const handleCreateRecurrence = async () => {
     const { patient_id, therapist_id, first_session_date, first_session_time, interval_weeks, room_id, duration } = recurrenceForm
     if (!patient_id || !therapist_id || !first_session_date || !first_session_time) {
-      toast.error(ERROR.sessionRequired); return
+      toast.error(t(ERROR.sessionRequired)); return
     }
     setSaving(true)
     try {
@@ -328,7 +331,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
           setExistingSeriesConflict(json.existing_series)
           return
         }
-        toast.error(json?.error || 'No se pudo crear la serie.')
+        toast.error(json?.error || t('No se pudo crear la serie.'))
         return
       }
       setRecurrenceResult({
@@ -337,7 +340,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
         therapist_skipped: json.therapist_skipped ?? [],
       })
       router.refresh()
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setSaving(false) }
   }
 
@@ -357,42 +360,42 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo reemplazar la serie.'); return }
+      if (!res.ok) { toast.error(json?.error || t('No se pudo reemplazar la serie.')); return }
       setExistingSeriesConflict(null)
       setRecurrenceResult({ created: json.created, skipped: json.skipped ?? [], therapist_skipped: json.therapist_skipped ?? [] })
       router.refresh()
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setSaving(false) }
   }
 
   const handleCancelSingleSession = async (session: SessionRow) => {
-    if (!confirm(`¿Cancelar la ${ENTITY.session} de ${session.patient?.preferred_name ?? ''} del ${new Date(session.scheduled_at).toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City' })}?`)) return
+    if (!confirm(`¿Cancelar la ${ENTITY.session} de ${session.patient?.preferred_name ?? ''} del ${new Date(session.scheduled_at).toLocaleDateString(locale, { timeZone: 'America/Mexico_City' })}?`)) return
     try {
       const res = await fetch(`/api/sessions/${session.id}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'cancelled_free' }),
       })
-      if (!res.ok) { toast.error('No se pudo cancelar.'); return }
-      toast.success(SUCCESS.sessionCancelled)
+      if (!res.ok) { toast.error(t('No se pudo cancelar.')); return }
+      toast.success(t(SUCCESS.sessionCancelled))
       setSessionDetail(null)
       router.refresh()
-    } catch { toast.error('Error de red.') }
+    } catch { toast.error(t('Error de red.')) }
   }
 
   const handleCancelSeries = async (session: SessionRow) => {
     if (!session.recurrence_group_id) return
-    if (!confirm(`¿Cancelar TODA la serie futura de ${session.patient?.preferred_name ?? ''}? Esta acción no se puede deshacer.`)) return
+    if (!confirm(t('¿Cancelar TODA la serie futura de {nombre}? Esta acción no se puede deshacer.', { nombre: session.patient?.preferred_name ?? '' }))) return
     try {
       const res = await fetch(`/api/sessions/recurrence/${session.recurrence_group_id}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'cancel' }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo cancelar la serie.'); return }
-      toast.success(`Serie cancelada: ${json.cancelled} ${ENTITY.sessions} futuras canceladas.`)
+      if (!res.ok) { toast.error(json?.error || t('No se pudo cancelar la serie.')); return }
+      toast.success(t('Serie cancelada: {cancelled} {sesiones} futuras canceladas.', { cancelled: json.cancelled }))
       setSessionDetail(null)
       router.refresh()
-    } catch { toast.error('Error de red.') }
+    } catch { toast.error(t('Error de red.')) }
   }
 
   const isWeekend = form.date ? [0, 6].includes(new Date(`${form.date}T12:00:00`).getDay()) : false
@@ -415,7 +418,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
   const handleCreateSession = async () => {
     const { patient_id, therapist_id, date, time, duration, room_id } = sessionForm
     if (!patient_id || !therapist_id || !date || !time) {
-      toast.error(ERROR.sessionRequired); return
+      toast.error(t(ERROR.sessionRequired)); return
     }
     setSaving(true)
     try {
@@ -430,11 +433,11 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || `No se pudo crear la ${ENTITY.session}.`); return }
-      toast.success(`${ENTITY.Session} creada.`)
+      if (!res.ok) { toast.error(json?.error || t('No se pudo crear la {sesion}.')); return }
+      toast.success(t('{Sesion} creada.'))
       resetSession()
       router.refresh()
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setSaving(false) }
   }
 
@@ -445,30 +448,29 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
         <div className="flex items-center gap-2 flex-wrap">
           <Button variant="ghost" size="sm" leftIcon={<ChevronLeft size={16} />}
             onClick={() => setWeekMonday((w) => shiftMonday(w, -1))}>
-            Anterior
+            {t('Anterior')}
           </Button>
           <p className="text-sm font-medium text-brand-text text-center sm:min-w-[180px]">
             {weekLabel(weekMonday)}
           </p>
           <Button variant="ghost" size="sm" onClick={() => setWeekMonday((w) => shiftMonday(w, 1))}>
-            Siguiente
+            {t('Siguiente')}
             <ChevronRight size={16} className="ml-1 inline-block" />
           </Button>
           <Button variant="outline" size="sm"
             onClick={() => setWeekMonday(lunesDeHoyCDMX())}>
-            Hoy
+            {t('Hoy')}
           </Button>
         </div>
         {isSuperadmin && (
           <div className="flex gap-2 flex-wrap">
             <Button variant="outline" onClick={() => setShowRecurrence(true)} leftIcon={<Repeat2 size={16} />}>
-              Agendar recurrente
+              {t('Agendar recurrente')}
             </Button>
             <Button variant="outline" onClick={() => setShowSession(true)} leftIcon={<CalendarDays size={16} />}>
-              Nueva {ENTITY.session}
-            </Button>
+              {t('Nueva {sesion}')}</Button>
             <Button onClick={() => setShowAdd(true)} leftIcon={<CalendarPlus size={16} />}>
-              Agregar evento
+              {t('Agregar evento')}
             </Button>
           </div>
         )}
@@ -478,7 +480,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
       <Card className="border border-brand-border overflow-hidden">
         <div className="grid grid-cols-[60px_repeat(6,1fr)] bg-brand-surface-2 border-b border-brand-border">
           <div className="px-2 py-2 text-[10px] uppercase tracking-wider text-brand-muted text-center border-r border-brand-border">
-            Hora
+            {t('Hora')}
           </div>
           {days.map((d) => (
             <div key={d} className="px-2 py-2 text-xs text-center border-r border-brand-border last:border-r-0">
@@ -516,7 +518,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                           </span>
                           <div className="flex items-center gap-0.5">
                             {session.recurrence_group_id && (
-                              <Repeat2 size={9} className="text-brand-teal/70" aria-label="Recurrente" />
+                              <Repeat2 size={9} className="text-brand-teal/70" aria-label={t('Recurrente')} />
                             )}
                             <SessionStatusBadge status={session.status} />
                           </div>
@@ -549,7 +551,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                         <p className="text-[11px] font-medium text-brand-text truncate leading-tight mt-0.5">
                           {event.title}
                         </p>
-                        {event.is_public && <Badge variant="info" className="text-[9px] px-1 py-0 mt-0.5">Público</Badge>}
+                        {event.is_public && <Badge variant="info" className="text-[9px] px-1 py-0 mt-0.5">{t('Público')}</Badge>}
                       </div>
                     )}
                   </div>
@@ -566,10 +568,10 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
           <ModalContent>
             <ModalHeader>
               <ModalTitle>
-                {sessionDetail.patient?.preferred_name || ENTITY.Session}
+                {sessionDetail.patient?.preferred_name || t('{Sesion}')}
               </ModalTitle>
               <ModalDescription>
-                {new Date(sessionDetail.scheduled_at).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Mexico_City' })}
+                {new Date(sessionDetail.scheduled_at).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Mexico_City' })}
                 {' · '}{formatTime(sessionDetail.scheduled_at)}
                 {sessionDetail.room && ` · ${sessionDetail.room.name}`}
               </ModalDescription>
@@ -577,17 +579,17 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
             <ModalBody>
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-brand-muted">Estado</span>
+                  <span className="text-brand-muted">{t('Estado')}</span>
                   <SessionStatusBadge status={sessionDetail.status} />
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-brand-muted">{ENTITY.Therapist}</span>
+                  <span className="text-brand-muted">{t('{Profesional}')}</span>
                   <span>{sessionDetail.therapist?.preferred_name || sessionDetail.therapist?.full_name || '—'}</span>
                 </div>
                 {sessionDetail.recurrence_group_id && (
                   <div className="flex items-center gap-1.5 text-xs text-brand-teal mt-1">
                     <Repeat2 size={12} />
-                    <span>{ENTITY.Session} recurrente</span>
+                    <span>{t('{Sesion} recurrente')}</span>
                   </div>
                 )}
               </div>
@@ -600,21 +602,20 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                     className="w-full text-brand-red border-brand-red/30 hover:bg-brand-red/10"
                     onClick={() => handleCancelSingleSession(sessionDetail)}
                   >
-                    Cancelar esta {ENTITY.session}
-                  </Button>
+                    {t('Cancelar esta {sesion}')}</Button>
                   {sessionDetail.recurrence_group_id && (
                     <Button
                       variant="ghost"
                       className="w-full text-brand-muted hover:text-brand-red"
                       onClick={() => handleCancelSeries(sessionDetail)}
                     >
-                      Cancelar toda la serie futura
+                      {t('Cancelar toda la serie futura')}
                     </Button>
                   )}
                 </>
               )}
               <Button variant="ghost" onClick={() => setSessionDetail(null)} className="w-full">
-                Cerrar
+                {t('Cerrar')}
               </Button>
             </ModalFooter>
           </ModalContent>
@@ -625,9 +626,9 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
       <Modal open={showRecurrence} onOpenChange={(o) => !o && resetRecurrence()}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Agendar serie recurrente</ModalTitle>
+            <ModalTitle>{t('Agendar serie recurrente')}</ModalTitle>
             <ModalDescription>
-              Genera hasta 1 año de {ENTITY.sessions} a partir de la primera fecha.
+              {t('Genera hasta 1 año de {sesiones} a partir de la primera fecha.')}
             </ModalDescription>
           </ModalHeader>
 
@@ -636,7 +637,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
             <ModalBody>
               <div className="flex flex-col gap-3">
                 <p className="text-sm text-brand-text">
-                  <span className="font-semibold text-brand-teal">{recurrenceResult.created} {ENTITY.sessions}</span> agendadas exitosamente.
+                  <Trans texto={t('<1>{created} {sesiones}</1> agendadas exitosamente.', { created: recurrenceResult.created })} partes={[<span className="font-semibold text-brand-teal" />]} />
                 </p>
                 {recurrenceResult.skipped.length > 0 && (
                   <div>
@@ -645,7 +646,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                     </p>
                     <ul className="text-xs text-brand-muted space-y-0.5 max-h-24 overflow-y-auto">
                       {recurrenceResult.skipped.map((d) => (
-                        <li key={d}>· {new Date(d + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</li>
+                        <li key={d}>· {new Date(d + 'T12:00:00').toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</li>
                       ))}
                     </ul>
                   </div>
@@ -657,7 +658,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                     </p>
                     <ul className="text-xs text-brand-orange space-y-0.5 max-h-24 overflow-y-auto">
                       {recurrenceResult.therapist_skipped.map((d) => (
-                        <li key={d}>· {new Date(d + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</li>
+                        <li key={d}>· {new Date(d + 'T12:00:00').toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</li>
                       ))}
                     </ul>
                   </div>
@@ -669,28 +670,28 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
             <ModalBody>
               <div className="flex flex-col gap-4">
                 <div className="rounded-lg border border-brand-red/40 bg-brand-red/5 p-4">
-                  <p className="text-xs uppercase tracking-wide text-brand-red font-semibold mb-3">Serie existente — se cancelará</p>
+                  <p className="text-xs uppercase tracking-wide text-brand-red font-semibold mb-3">{t('Serie existente — se cancelará')}</p>
                   <div className="text-sm space-y-1.5">
-                    <p><span className="text-brand-muted">Día y hora:</span> <strong>{DAY_NAMES[existingSeriesConflict.day_of_week]} {formatTimeOfDayMx(existingSeriesConflict.time_of_day)}</strong></p>
-                    <p><span className="text-brand-muted">{ENTITY.Therapist}:</span> <strong>{existingSeriesConflict.therapist_name || '—'}</strong></p>
-                    <p><span className="text-brand-muted">Frecuencia:</span> <strong>{existingSeriesConflict.interval_weeks === 1 ? 'Semanal' : 'Quincenal'}</strong></p>
-                    <p><span className="text-brand-muted">{ENTITY.Sessions} futuras a cancelar:</span> <strong className="text-brand-red">{existingSeriesConflict.future_sessions}</strong></p>
+                    <p><span className="text-brand-muted">{t('Día y hora:')}</span> <strong>{DAY_NAMES[existingSeriesConflict.day_of_week]} {formatTimeOfDayMx(existingSeriesConflict.time_of_day)}</strong></p>
+                    <p><span className="text-brand-muted">{t('{Profesional}')}:</span> <strong>{existingSeriesConflict.therapist_name || '—'}</strong></p>
+                    <p><span className="text-brand-muted">{t('Frecuencia:')}</span> <strong>{existingSeriesConflict.interval_weeks === 1 ? t('Semanal') : t('Quincenal')}</strong></p>
+                    <p><span className="text-brand-muted">{t('{Sesiones} futuras a cancelar:')}</span> <strong className="text-brand-red">{existingSeriesConflict.future_sessions}</strong></p>
                   </div>
                 </div>
                 <div className="rounded-lg border border-brand-teal/40 bg-brand-teal/5 p-4">
-                  <p className="text-xs uppercase tracking-wide text-brand-teal font-semibold mb-3">Nueva serie</p>
+                  <p className="text-xs uppercase tracking-wide text-brand-teal font-semibold mb-3">{t('Nueva serie')}</p>
                   <div className="text-sm space-y-1.5">
-                    <p><span className="text-brand-muted">Primera {ENTITY.session}:</span> <strong>
+                    <p><span className="text-brand-muted">{t('Primera {sesion}:')}</span> <strong>
                       {recurrenceForm.first_session_date
-                        ? new Date(`${recurrenceForm.first_session_date}T12:00:00`).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+                        ? new Date(`${recurrenceForm.first_session_date}T12:00:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
                         : '—'}
                       {recurrenceForm.first_session_time ? ` ${recurrenceForm.first_session_time}` : ''}
                     </strong></p>
-                    <p><span className="text-brand-muted">Frecuencia:</span> <strong>{recurrenceForm.interval_weeks === '1' ? 'Semanal' : 'Quincenal'}</strong></p>
-                    <p><span className="text-brand-muted">{ENTITY.Sessions} a crear (aprox.):</span> <strong className="text-brand-teal">{Math.floor(52 / Number(recurrenceForm.interval_weeks))}</strong></p>
+                    <p><span className="text-brand-muted">{t('Frecuencia:')}</span> <strong>{recurrenceForm.interval_weeks === '1' ? t('Semanal') : t('Quincenal')}</strong></p>
+                    <p><span className="text-brand-muted">{t('{Sesiones} a crear (aprox.):')}</span> <strong className="text-brand-teal">{Math.floor(52 / Number(recurrenceForm.interval_weeks))}</strong></p>
                   </div>
                 </div>
-                <p className="text-xs text-brand-muted">Al confirmar, la serie existente se cancela y la nueva se crea en una sola operación. Esta acción no se puede deshacer.</p>
+                <p className="text-xs text-brand-muted">{t('Al confirmar, la serie existente se cancela y la nueva se crea en una sola operación. Esta acción no se puede deshacer.')}</p>
               </div>
             </ModalBody>
           ) : (
@@ -703,22 +704,22 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
               ) : (
                 <>
                   <SelectField
-                    label={`${ENTITY.Patient} *`}
+                    label={t('{Persona} *')}
                     value={recurrenceForm.patient_id}
                     onValueChange={(v) => setRecurrenceForm((f) => ({ ...f, patient_id: v }))}
                     options={patients.map((p) => ({ value: p.id, label: `${p.preferred_name} (${p.full_name})` }))}
-                    placeholder={`Selecciona ${ENTITY.patient}…`}
+                    placeholder={t('Selecciona {persona}…')}
                   />
                   <SelectField
-                    label={`${ENTITY.Therapist} *`}
+                    label={t('{Profesional} *')}
                     value={recurrenceForm.therapist_id}
                     onValueChange={(v) => setRecurrenceForm((f) => ({ ...f, therapist_id: v }))}
-                    options={therapists.map((t) => ({ value: t.id, label: t.preferred_name || t.full_name }))}
-                    placeholder={SELECT.selectTherapist}
+                    options={therapists.map((item) => ({ value: item.id, label: item.preferred_name || item.full_name }))}
+                    placeholder={t(SELECT.selectTherapist)}
                   />
                   <div className="grid grid-cols-2 gap-3">
                     <Input
-                      label={`Primera ${ENTITY.session} *`}
+                      label={t('Primera {sesion} *')}
                       type="date"
                       value={recurrenceForm.first_session_date}
                       onChange={(e) => setRecurrenceForm((f) => ({
@@ -731,11 +732,11 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                     {loadingRecurrenceSlots ? (
                       <div className="flex items-end pb-2">
                         <Loader2 size={16} className="animate-spin text-brand-muted" />
-                        <span className="text-xs text-brand-muted ml-2">Cargando horarios…</span>
+                        <span className="text-xs text-brand-muted ml-2">{t('Cargando horarios…')}</span>
                       </div>
                     ) : (recurrenceSlots.length > 0 || recurrenceTherapistBusySlots.length > 0) ? (
                       <div className="flex flex-col gap-1">
-                        <span className="text-xs font-medium text-brand-muted">Hora disponible *</span>
+                        <span className="text-xs font-medium text-brand-muted">{t('Hora disponible *')}</span>
                         <div className="flex flex-wrap gap-1.5">
                           {recurrenceSlots.map((s) => (
                             <button key={s} type="button"
@@ -754,57 +755,57 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                                   ? 'bg-brand-orange/15 border-brand-orange text-brand-orange font-semibold'
                                   : 'border-brand-orange/40 text-brand-orange/70 hover:border-brand-orange'
                               }`}
-                              title={`${ENTITY.Therapist} con otra cita a esa hora: las instancias en conflicto se omiten de la serie`}
+                              title={t('{Profesional} con otra cita a esa hora: las instancias en conflicto se omiten de la serie')}
                             >{s} ⚠</button>
                           ))}
                         </div>
                         <p className="text-xs text-brand-muted mt-1">
-                          <span className="inline-block w-2.5 h-2.5 rounded-sm bg-brand-teal/20 border border-brand-teal mr-1" />libre·
-                          <span className="inline-block w-2.5 h-2.5 rounded-sm bg-brand-orange/20 border border-brand-orange mx-1" />{`${ENTITY.therapist} con otra cita en otro lugar (esas fechas se omiten)`}
+                          <span className="inline-block w-2.5 h-2.5 rounded-sm bg-brand-teal/20 border border-brand-teal mr-1" />{t('libre·')}
+                          <span className="inline-block w-2.5 h-2.5 rounded-sm bg-brand-orange/20 border border-brand-orange mx-1" />{t('{profesional} con otra cita en otro lugar (esas fechas se omiten)')}
                         </p>
                         {recurrenceTherapistBusySlots.includes(recurrenceForm.first_session_time) && (
                           <p className="text-xs text-brand-orange mt-0.5">
-                            {`${ENTITY.Therapist} con otra cita a esa hora: las fechas con conflicto se omitirán de la serie.`}
+                            {t('{Profesional} con otra cita a esa hora: las fechas con conflicto se omitirán de la serie.')}
                           </p>
                         )}
                       </div>
                     ) : recurrenceForm.first_session_date && !recurrenceForm.therapist_id && !recurrenceForm.room_id ? (
                       <Input
-                        label="Hora *"
+                        label={t('Hora *')}
                         type="time"
                         value={recurrenceForm.first_session_time}
                         onChange={(e) => setRecurrenceForm((f) => ({ ...f, first_session_time: e.target.value }))}
                       />
                     ) : recurrenceForm.first_session_date ? (
                       <div className="flex items-end pb-2">
-                        <p className="text-xs text-brand-orange">Sin horarios disponibles ese día.</p>
+                        <p className="text-xs text-brand-orange">{t('Sin horarios disponibles ese día.')}</p>
                       </div>
                     ) : null}
                   </div>
                   <SelectField
-                    label="Frecuencia"
+                    label={t('Frecuencia')}
                     value={recurrenceForm.interval_weeks}
                     onValueChange={(v) => setRecurrenceForm((f) => ({ ...f, interval_weeks: v }))}
                     options={FREQUENCY_OPTIONS}
                   />
                   <SelectField
-                    label="Duración"
+                    label={t('Duración')}
                     value={recurrenceForm.duration}
                     onValueChange={(v) => setRecurrenceForm((f) => ({ ...f, duration: v }))}
                     options={DURATION_OPTIONS}
                   />
                   <SelectField
-                    label={`${ENTITY.Room} (opcional)`}
+                    label={t('{Sala} (opcional)')}
                     value={recurrenceForm.room_id}
                     onValueChange={(v) => setRecurrenceForm((f) => ({ ...f, room_id: v }))}
-                    options={[{ value: '', label: SELECT.noRoom }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]}
+                    options={[{ value: '', label: t(SELECT.noRoom) }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]}
                   />
                   {recurrenceForm.first_session_date && recurrenceForm.first_session_time && (
                     <p className="text-xs text-brand-muted bg-brand-surface-2 rounded-md px-3 py-2">
                       Se generarán <strong>52</strong> {ENTITY.sessions} semanales hasta aprox. <strong>
                         {new Date(new Date(`${recurrenceForm.first_session_date}T12:00:00`).getTime()
                           + 52 * 7 * 86400000
-                        ).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })}
+                        ).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}
                       </strong>. Las fechas con conflicto se omiten y se listan al final.
                     </p>
                   )}
@@ -815,11 +816,11 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
 
           <ModalFooter>
             <Button variant="ghost" onClick={existingSeriesConflict ? () => setExistingSeriesConflict(null) : resetRecurrence}>
-              {recurrenceResult ? 'Cerrar' : existingSeriesConflict ? 'Volver' : 'Cancelar'}
+              {recurrenceResult ? t('Cerrar') : existingSeriesConflict ? t('Volver') : t('Cancelar')}
             </Button>
             {!recurrenceResult && !existingSeriesConflict && (
               <Button onClick={handleCreateRecurrence} loading={saving}>
-                Agendar serie
+                {t('Agendar serie')}
               </Button>
             )}
             {existingSeriesConflict && (
@@ -828,7 +829,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                 loading={saving}
                 className="bg-brand-red hover:bg-brand-red/90 text-white"
               >
-                Reemplazar y crear
+                {t('Reemplazar y crear')}
               </Button>
             )}
           </ModalFooter>
@@ -839,9 +840,9 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
       <Modal open={showSession} onOpenChange={(o) => !o && resetSession()}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Nueva {ENTITY.session} individual</ModalTitle>
+            <ModalTitle>{t('Nueva {sesion} individual')}</ModalTitle>
             <ModalDescription>
-              Crea una {ENTITY.session} única directamente en el sistema.
+              {t('Crea una {sesion} única directamente en el sistema.')}
             </ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
@@ -852,22 +853,22 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
             ) : (
               <>
                 <SelectField
-                  label={`${ENTITY.Patient} *`}
+                  label={t('{Persona} *')}
                   value={sessionForm.patient_id}
                   onValueChange={(v) => setSessionForm((f) => ({ ...f, patient_id: v }))}
                   options={patients.map((p) => ({ value: p.id, label: `${p.preferred_name} (${p.full_name})` }))}
-                  placeholder={`Selecciona ${ENTITY.patient}…`}
+                  placeholder={t('Selecciona {persona}…')}
                 />
                 <SelectField
-                  label={`${ENTITY.Therapist} *`}
+                  label={t('{Profesional} *')}
                   value={sessionForm.therapist_id}
                   onValueChange={(v) => setSessionForm((f) => ({ ...f, therapist_id: v }))}
-                  options={therapists.map((t) => ({ value: t.id, label: t.preferred_name || t.full_name }))}
-                  placeholder={SELECT.selectTherapist}
+                  options={therapists.map((item) => ({ value: item.id, label: item.preferred_name || item.full_name }))}
+                  placeholder={t(SELECT.selectTherapist)}
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <Input
-                    label="Fecha *"
+                    label={t('Fecha *')}
                     type="date"
                     value={sessionForm.date}
                     onChange={(e) => setSessionForm((f) => ({ ...f, date: e.target.value, time: '' }))}
@@ -875,11 +876,11 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                   {loadingSessionSlots ? (
                     <div className="flex items-end pb-2">
                       <Loader2 size={16} className="animate-spin text-brand-muted" />
-                      <span className="text-xs text-brand-muted ml-2">Cargando horarios…</span>
+                      <span className="text-xs text-brand-muted ml-2">{t('Cargando horarios…')}</span>
                     </div>
                   ) : (sessionSlots.length > 0 || sessionTherapistBusySlots.length > 0) ? (
                     <div className="flex flex-col gap-1">
-                      <span className="text-xs font-medium text-brand-muted">Hora disponible *</span>
+                      <span className="text-xs font-medium text-brand-muted">{t('Hora disponible *')}</span>
                       <div className="flex flex-wrap gap-1.5">
                         {sessionSlots.map((s) => (
                           <button key={s} type="button"
@@ -898,43 +899,43 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                                 ? 'bg-brand-orange/15 border-brand-orange text-brand-orange font-semibold'
                                 : 'border-brand-orange/40 text-brand-orange/70 hover:border-brand-orange'
                             }`}
-                            title={`${ENTITY.Therapist} con otra cita a esta hora: se pedirá confirmación`}
+                            title={t('{Profesional} con otra cita a esta hora: se pedirá confirmación')}
                           >{s} ⚠</button>
                         ))}
                       </div>
                     </div>
                   ) : sessionForm.date && !sessionForm.therapist_id && !sessionForm.room_id ? (
                     <Input
-                      label="Hora *"
+                      label={t('Hora *')}
                       type="time"
                       value={sessionForm.time}
                       onChange={(e) => setSessionForm((f) => ({ ...f, time: e.target.value }))}
                     />
                   ) : sessionForm.date ? (
                     <div className="flex items-end pb-2">
-                      <p className="text-xs text-brand-orange">Sin horarios disponibles ese día.</p>
+                      <p className="text-xs text-brand-orange">{t('Sin horarios disponibles ese día.')}</p>
                     </div>
                   ) : null}
                 </div>
                 <SelectField
-                  label="Duración"
+                  label={t('Duración')}
                   value={sessionForm.duration}
                   onValueChange={(v) => setSessionForm((f) => ({ ...f, duration: v }))}
                   options={DURATION_OPTIONS}
                 />
                 <SelectField
-                  label={`${ENTITY.Room} (opcional)`}
+                  label={t('{Sala} (opcional)')}
                   value={sessionForm.room_id}
                   onValueChange={(v) => setSessionForm((f) => ({ ...f, room_id: v }))}
-                  options={[{ value: '', label: SELECT.noRoom }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]}
+                  options={[{ value: '', label: t(SELECT.noRoom) }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]}
                 />
                 {therapistWarn && (
                   <div className="rounded-md bg-brand-orange/10 border border-brand-orange/30 px-3 py-2">
                     <p className="text-xs text-brand-orange font-medium">
-                      {`${ENTITY.Therapist} con otra cita a esa hora. ¿Confirmar de todas formas?`}
+                      {t('{Profesional} con otra cita a esa hora. ¿Confirmar de todas formas?')}
                     </p>
                     <p className="text-xs text-brand-muted mt-0.5">
-                      {`${ENTITY.Therapist} ya tiene otra ${ENTITY.session} a esa hora. Al crear esta, quedará con dos ${ENTITY.sessions} simultáneas.`}
+                      {t('{Profesional} ya tiene otra {sesion} a esa hora. Al crear esta, quedará con dos {sesiones} simultáneas.')}
                     </p>
                   </div>
                 )}
@@ -942,13 +943,13 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
             )}
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={resetSession}>Cancelar</Button>
+            <Button variant="ghost" onClick={resetSession}>{t('Cancelar')}</Button>
             <Button
               onClick={handleCreateSession}
               loading={saving}
               className={therapistWarn ? 'bg-brand-orange hover:bg-brand-orange/90 text-white' : ''}
             >
-              {therapistWarn ? 'Confirmar de todas formas' : `Crear ${ENTITY.session}`}
+              {therapistWarn ? t('Confirmar de todas formas') : t('Crear {sesion}')}
             </Button>
           </ModalFooter>
         </ModalContent>
@@ -958,36 +959,36 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
       <Modal open={showAdd} onOpenChange={(o) => { if (!o) { setShowAdd(false); setAvailableSlots([]) } }}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Nuevo evento</ModalTitle>
+            <ModalTitle>{t('Nuevo evento')}</ModalTitle>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-4">
-            <Input label="Título *" value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} />
-            <Textarea label="Descripción" value={form.description} rows={2} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} />
+            <Input label={t('Título *')} value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} />
+            <Textarea label={t('Descripción')} value={form.description} rows={2} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} />
 
             <div className="border-t border-brand-border pt-3">
-              <p className="text-xs text-brand-muted mb-2">{`${ENTITY.Room} (opcional, si se necesita un lugar específico)`}</p>
+              <p className="text-xs text-brand-muted mb-2">{t('{Sala} (opcional, si se necesita un lugar específico)')}</p>
               <SelectField
-                label={ENTITY.Room}
+                label={t('{Sala}')}
                 value={form.room_id}
                 onValueChange={(v) => setForm((p) => ({ ...p, room_id: v }))}
-                options={[{ value: '', label: SELECT.noRoomSpecific }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]}
+                options={[{ value: '', label: t(SELECT.noRoomSpecific) }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]}
               />
             </div>
 
             {form.room_id ? (
               <>
                 <SelectField
-                  label="Duración"
+                  label={t('Duración')}
                   value={form.duration}
                   onValueChange={(v) => setForm((p) => ({ ...p, duration: v, slot: '' }))}
                   options={DURATION_OPTIONS}
                 />
-                <Input type="date" label="Fecha *" value={form.date}
+                <Input type="date" label={t('Fecha *')} value={form.date}
                   onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))} />
                 <Button variant="outline" size="sm"
                   disabled={!form.room_id || !form.date || loadingSlots}
                   onClick={fetchSlots} loading={loadingSlots}>
-                  Ver horarios disponibles
+                  {t('Ver horarios disponibles')}
                 </Button>
                 {availableSlots.length > 0 && (
                   <div>
@@ -1011,7 +1012,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                 )}
               </>
             ) : (
-              <Input type="date" label="Fecha *" value={form.date}
+              <Input type="date" label={t('Fecha *')} value={form.date}
                 onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))} />
             )}
 
@@ -1019,14 +1020,14 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
               <input type="checkbox" checked={form.is_public}
                 onChange={(e) => setForm((p) => ({ ...p, is_public: e.target.checked }))}
                 className="rounded border-brand-border" />
-              <span>Mostrar en página web pública</span>
+              <span>{t('Mostrar en página web pública')}</span>
             </label>
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => { setShowAdd(false); setAvailableSlots([]) }}>Cancelar</Button>
+            <Button variant="ghost" onClick={() => { setShowAdd(false); setAvailableSlots([]) }}>{t('Cancelar')}</Button>
             <Button onClick={handleAddEvent} disabled={saving}
               leftIcon={saving ? <Loader2 size={16} className="animate-spin" /> : <CalendarPlus size={16} />}>
-              {saving ? 'Guardando…' : 'Agregar'}
+              {saving ? t('Guardando…') : t('Agregar')}
             </Button>
           </ModalFooter>
         </ModalContent>

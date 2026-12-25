@@ -4,13 +4,15 @@ import * as React from 'react'
 import { Download, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
+import { useT } from '@/lib/idiomas/cliente'
 
 interface Props {
   entity: 'patients' | 'therapists' | 'payments' | 'sessions' | 'calendar'
   label?: string
 }
 
-export function ExportButton({ entity, label = 'Exportar CSV' }: Props) {
+export function ExportButton({ entity, label = t('Exportar CSV') }: Props) {
+  const { t } = useT()
   const [loading, setLoading] = React.useState(false)
 
   const handleExport = async () => {
@@ -19,7 +21,7 @@ export function ExportButton({ entity, label = 'Exportar CSV' }: Props) {
       const res = await fetch(`/api/export?entity=${entity}`)
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        toast.error(j?.error || 'No se pudo exportar.')
+        toast.error(j?.error || t('No se pudo exportar.'))
         return
       }
       const blob = await res.blob()
@@ -32,7 +34,7 @@ export function ExportButton({ entity, label = 'Exportar CSV' }: Props) {
       a.click()
       URL.revokeObjectURL(url)
     } catch {
-      toast.error('Error al exportar.')
+      toast.error(t('Error al exportar.'))
     } finally {
       setLoading(false)
     }
@@ -46,7 +48,7 @@ export function ExportButton({ entity, label = 'Exportar CSV' }: Props) {
       disabled={loading}
       leftIcon={loading ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
     >
-      {loading ? 'Exportando…' : label}
+      {loading ? t('Exportando…') : label}
     </Button>
   )
 }

@@ -4,12 +4,14 @@ import * as React from 'react'
 import { usePathname } from 'next/navigation'
 import { HelpCircle, X } from 'lucide-react'
 import { getHelpArticle } from '@/lib/help-content'
+import { useT } from '@/lib/idiomas/cliente'
 
 interface Props {
   role: 'superadmin' | 'readonly' | 'admin'
 }
 
 export function HelpButton({ role }: Props) {
+  const { t } = useT()
   const pathname = usePathname()
   const [open, setOpen] = React.useState(false)
 
@@ -20,7 +22,7 @@ export function HelpButton({ role }: Props) {
     <>
       <button
         type="button"
-        aria-label="Ayuda"
+        aria-label={t('Ayuda')}
         onClick={() => setOpen(true)}
         className="fixed bottom-24 right-4 z-40 flex items-center justify-center w-10 h-10 rounded-full bg-brand-surface border border-brand-border shadow-lg text-brand-muted hover:text-brand-teal hover:border-brand-teal/40 transition-colors md:bottom-8 md:right-8"
       >
@@ -30,7 +32,7 @@ export function HelpButton({ role }: Props) {
       {open && (
         <div
           role="dialog"
-          aria-modal="true"
+          aria-modal={t('true')}
           aria-label={article.title}
           className="fixed inset-0 z-50 flex items-end justify-end p-4 md:p-8"
           onClick={() => setOpen(false)}
@@ -46,7 +48,7 @@ export function HelpButton({ role }: Props) {
               </div>
               <button
                 type="button"
-                aria-label="Cerrar ayuda"
+                aria-label={t('Cerrar ayuda')}
                 onClick={() => setOpen(false)}
                 className="text-brand-muted hover:text-brand-text transition-colors shrink-0"
               >

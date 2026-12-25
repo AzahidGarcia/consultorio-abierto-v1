@@ -4,15 +4,19 @@ import { Calendar, Clock, MapPin } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { ScrollReveal } from '@/components/ui/scroll-reveal'
 import { siteConfig } from '@/config/site'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = {
-  title: 'Próximos Eventos',
-  description: `Actividades, talleres y eventos de ${siteConfig.name}.`,
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return {
+  title: t('Próximos Eventos'),
+  description: t('Actividades, talleres y eventos de {nombre}.', { nombre: siteConfig.name }),
+}
 }
 export const dynamic = 'force-dynamic'
 
-const DATE_FMT = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
-const TIME_FMT = new Intl.DateTimeFormat('es-MX', { hour: '2-digit', minute: '2-digit' })
+const DATE_FMT = new Intl.DateTimeFormat(locale, { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
+const TIME_FMT = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' })
 
 const MONTH_COLORS = [
   'from-brand-teal/20 to-brand-teal/5 text-brand-teal border-brand-teal/30',
@@ -24,6 +28,7 @@ const MONTH_COLORS = [
 ]
 
 export default async function EventosPublicPage() {
+  const { t, locale } = await getT()
   const supabase = await createServerClient()
   const now = new Date()
 
@@ -52,10 +57,10 @@ export default async function EventosPublicPage() {
           <div className="mb-14 text-center">
             <Badge variant="teal" dot className="mb-4">{siteConfig.name}</Badge>
             <h1 className="font-titulos text-4xl md:text-5xl font-bold text-brand-text mb-4">
-              Próximos Eventos
+              {t('Próximos Eventos')}
             </h1>
             <p className="text-brand-muted text-lg max-w-xl mx-auto leading-relaxed">
-              Actividades, talleres y eventos de {siteConfig.name}.
+              {t('Actividades, talleres y eventos de {nombre}.', { nombre: siteConfig.name })}
             </p>
           </div>
         </ScrollReveal>
@@ -66,8 +71,8 @@ export default async function EventosPublicPage() {
               <div className="w-16 h-16 rounded-2xl bg-brand-teal/10 flex items-center justify-center mx-auto mb-5">
                 <Calendar size={28} className="text-brand-teal" />
               </div>
-              <p className="text-brand-text font-medium">Sin eventos próximos</p>
-              <p className="text-sm text-brand-muted mt-1">Vuelve a revisar pronto.</p>
+              <p className="text-brand-text font-medium">{t('Sin eventos próximos')}</p>
+              <p className="text-sm text-brand-muted mt-1">{t('Vuelve a revisar pronto.')}</p>
             </div>
           </ScrollReveal>
         ) : (
@@ -76,7 +81,7 @@ export default async function EventosPublicPage() {
               const date = new Date(ev.starts_at)
               const colorClass = MONTH_COLORS[i % MONTH_COLORS.length]
               return (
-                <ScrollReveal key={ev.id} delay={i * 55} direction="left">
+                <ScrollReveal key={ev.id} delay={i * 55} direction={t('left')}>
                   <article
                     className="group relative rounded-2xl border border-brand-border bg-brand-surface overflow-hidden card-lift hover:border-brand-teal/35"
                   >
@@ -93,7 +98,7 @@ export default async function EventosPublicPage() {
                       >
                         <span className="text-2xl leading-none">{date.getDate()}</span>
                         <span className="text-xs uppercase tracking-wide mt-0.5">
-                          {date.toLocaleDateString('es-MX', { month: 'short' })}
+                          {date.toLocaleDateString(locale, { month: 'short' })}
                         </span>
                       </div>
 

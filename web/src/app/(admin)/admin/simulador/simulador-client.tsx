@@ -1,13 +1,13 @@
 'use client'
 
-import { ENTITY } from '@/lib/labels'
 import * as React from 'react'
 import { Send, Trash2 } from 'lucide-react'
 import { Input, Textarea } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { toast } from '@/components/ui/toast'
-import { cn, formatDateTime } from '@/lib/utils'
+import { cn } from '@/lib/utils'
+import { useT } from '@/lib/idiomas/cliente'
 
 interface Message {
   id: string
@@ -22,6 +22,7 @@ interface Props {
 }
 
 export function SimuladorClient({ botUrl, defaultPhone }: Props) {
+  const { t, formatDateTime } = useT()
   const [phone, setPhone] = React.useState(defaultPhone)
   const [text, setText] = React.useState('')
   const [messages, setMessages] = React.useState<Message[]>([])
@@ -34,11 +35,11 @@ export function SimuladorClient({ botUrl, defaultPhone }: Props) {
 
   const send = async () => {
     if (!text.trim() || !phone.trim()) {
-      toast.error('Faltan datos.')
+      toast.error(t('Faltan datos.'))
       return
     }
     if (!botUrl) {
-      toast.error('Variable NEXT_PUBLIC_BOT_URL no configurada.')
+      toast.error(t('Variable NEXT_PUBLIC_BOT_URL no configurada.'))
       return
     }
     const out: Message = {
@@ -58,7 +59,7 @@ export function SimuladorClient({ botUrl, defaultPhone }: Props) {
       })
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        toast.error(j?.error || 'El bot no respondió.')
+        toast.error(j?.error || t('El bot no respondió.'))
         return
       }
       const json = await res.json()
@@ -73,7 +74,7 @@ export function SimuladorClient({ botUrl, defaultPhone }: Props) {
         },
       ])
     } catch {
-      toast.error('Error de red al simulador.')
+      toast.error(t('Error de red al simulador.'))
     } finally {
       setLoading(false)
     }
@@ -84,17 +85,17 @@ export function SimuladorClient({ botUrl, defaultPhone }: Props) {
       <Card className="card-lift border border-brand-border">
         <CardContent className="p-5 flex flex-col gap-3">
           <Input
-            label="Teléfono simulado"
+            label={t('Teléfono simulado')}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+525500000000"
           />
           <Textarea
-            label="Mensaje"
+            label={t('Mensaje')}
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={6}
-            placeholder={`Hola, quiero agendar una ${ENTITY.session}`}
+            placeholder={t('Hola, quiero agendar una {sesion}')}
           />
           <div className="flex gap-2">
             <Button
@@ -103,14 +104,14 @@ export function SimuladorClient({ botUrl, defaultPhone }: Props) {
               loading={loading}
               onClick={send}
             >
-              Enviar al bot
+              {t('Enviar al bot')}
             </Button>
             <Button
               variant="ghost"
               onClick={() => setMessages([])}
               leftIcon={<Trash2 size={16} />}
             >
-              Limpiar
+              {t('Limpiar')}
             </Button>
           </div>
           <p className="text-xs text-brand-muted">
@@ -124,7 +125,7 @@ export function SimuladorClient({ botUrl, defaultPhone }: Props) {
         <CardContent className="p-0">
           <div className="border-b border-brand-border px-5 py-3 flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-brand-green badge-dot-ping" />
-            <span className="text-sm font-medium">Chat con {phone}</span>
+            <span className="text-sm font-medium">{t('Chat con {phone}', { phone })}</span>
           </div>
           <div
             ref={scrollRef}
@@ -132,7 +133,7 @@ export function SimuladorClient({ botUrl, defaultPhone }: Props) {
           >
             {messages.length === 0 ? (
               <p className="text-center text-sm text-brand-muted mt-20">
-                Sin mensajes aún. Envía uno para empezar.
+                {t('Sin mensajes aún. Envía uno para empezar.')}
               </p>
             ) : (
               messages.map((m) => (

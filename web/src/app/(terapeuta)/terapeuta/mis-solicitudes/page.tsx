@@ -3,11 +3,16 @@ import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
 import { PageHeader } from '@/components/layout/header'
 import { MisSolicitudesClient } from './mis-solicitudes-client'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Mis Solicitudes' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Mis Solicitudes') }
+}
 export const dynamic = 'force-dynamic'
 
 export default async function MisSolicitudesPage() {
+  const { t } = await getT()
   const profile = await requireRole(['admin'])
   const supabase = await createServerClient()
 
@@ -42,8 +47,8 @@ export default async function MisSolicitudesPage() {
   return (
     <div>
       <PageHeader
-        title="Mis Solicitudes"
-        description="Estado de las solicitudes que has enviado."
+        title={t('Mis Solicitudes')}
+        description={t('Estado de las solicitudes que has enviado.')}
       />
       <MisSolicitudesClient
         initial={approvalsRes.data || []}

@@ -26,8 +26,9 @@ import {
   ModalFooter,
 } from '@/components/ui/modal'
 import { toast } from '@/components/ui/toast'
-import { formatDateTime } from '@/lib/utils'
 import { ROLE_LABEL, ACTION, ERROR } from '@/lib/labels'
+import { useT } from '@/lib/idiomas/cliente'
+import { Trans } from '@/lib/idiomas/trans'
 
 type Role = 'superadmin' | 'admin' | 'readonly' | 'calendar'
 
@@ -43,10 +44,10 @@ interface UserRow {
 }
 
 const ROLE_OPTIONS = [
-  { value: 'superadmin', label: ROLE_LABEL.superadmin },
-  { value: 'admin', label: ROLE_LABEL.admin_display },
-  { value: 'readonly', label: ROLE_LABEL.readonly },
-  { value: 'calendar', label: ROLE_LABEL.calendar },
+  { value: 'superadmin', label: t(ROLE_LABEL.superadmin) },
+  { value: 'admin', label: t(ROLE_LABEL.admin_display) },
+  { value: 'readonly', label: t(ROLE_LABEL.readonly) },
+  { value: 'calendar', label: t(ROLE_LABEL.calendar) },
 ]
 
 const ROLE_LABELS: Record<Role, string> = {
@@ -57,6 +58,7 @@ const ROLE_LABELS: Record<Role, string> = {
 }
 
 export function UsersClient({ initialUsers }: { initialUsers: UserRow[] }) {
+  const { t, formatDateTime } = useT()
   const [users, setUsers] = React.useState(initialUsers)
   const [addOpen, setAddOpen] = React.useState(false)
   const [editUser, setEditUser] = React.useState<UserRow | null>(null)
@@ -67,7 +69,7 @@ export function UsersClient({ initialUsers }: { initialUsers: UserRow[] }) {
   const handleToggleActive = async (u: UserRow) => {
     const next = !u.is_active
     const label = next ? 'activar' : 'desactivar'
-    if (!confirm(`¿${label.charAt(0).toUpperCase() + label.slice(1)} la cuenta de ${u.full_name}?`)) return
+    if (!confirm(t('¿{valor} la cuenta de {nombre}?', { valor: label.charAt(0).toUpperCase() + label.slice(1), nombre: u.full_name }))) return
     try {
       const res = await fetch(`/api/users/${u.user_id}`, {
         method: 'PATCH',
@@ -76,13 +78,13 @@ export function UsersClient({ initialUsers }: { initialUsers: UserRow[] }) {
       })
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        toast.error(j?.error || 'No se pudo actualizar.')
+        toast.error(j?.error || t('No se pudo actualizar.'))
         return
       }
       setUsers((prev) => prev.map((x) => x.user_id === u.user_id ? { ...x, is_active: next } : x))
-      toast.success(next ? 'Usuario activado.' : 'Usuario desactivado.')
+      toast.success(next ? t('Usuario activado.') : t('Usuario desactivado.'))
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     }
   }
 
@@ -106,25 +108,25 @@ export function UsersClient({ initialUsers }: { initialUsers: UserRow[] }) {
     <div className="flex flex-col gap-4">
       <div className="flex justify-end">
         <Button onClick={() => setAddOpen(true)} leftIcon={<UserPlus size={16} />}>
-          Añadir usuario
+          {t('Añadir usuario')}
         </Button>
       </div>
 
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Nombre</TableHead>
-            <TableHead>Usuario</TableHead>
-            <TableHead>Correo / Teléfono</TableHead>
-            <TableHead>Rol</TableHead>
-            <TableHead>Estado</TableHead>
-            <TableHead>Último acceso</TableHead>
+            <TableHead>{t('Nombre')}</TableHead>
+            <TableHead>{t('Usuario')}</TableHead>
+            <TableHead>{t('Correo / Teléfono')}</TableHead>
+            <TableHead>{t('Rol')}</TableHead>
+            <TableHead>{t('Estado')}</TableHead>
+            <TableHead>{t('Último acceso')}</TableHead>
             <TableHead />
           </TableRow>
         </TableHeader>
         <TableBody>
           {users.length === 0 ? (
-            <TableEmpty colSpan={7} message="No hay usuarios registrados." />
+            <TableEmpty colSpan={7} message={t('No hay usuarios registrados.')} />
           ) : (
             users.map((u) => (
               <TableRow key={u.user_id}>
@@ -141,11 +143,11 @@ export function UsersClient({ initialUsers }: { initialUsers: UserRow[] }) {
                   <button
                     onClick={() => handleToggleActive(u)}
                     className="transition-opacity hover:opacity-70"
-                    title={u.is_active ? 'Clic para desactivar' : 'Clic para activar'}
+                    title={u.is_active ? t('Clic para desactivar') : t('Clic para activar')}
                   >
                     {u.is_active
-                      ? <Badge variant="success">Activo</Badge>
-                      : <Badge variant="danger">Inactivo</Badge>
+                      ? <Badge variant="success">{t('Activo')}</Badge>
+                      : <Badge variant="danger">{t('Inactivo')}</Badge>
                     }
                   </button>
                 </TableCell>
@@ -158,7 +160,7 @@ export function UsersClient({ initialUsers }: { initialUsers: UserRow[] }) {
                       variant="ghost"
                       size="icon"
                       onClick={() => setEditUser(u)}
-                      title="Editar"
+                      title={t('Editar')}
                     >
                       <Pencil size={14} />
                     </Button>
@@ -166,7 +168,7 @@ export function UsersClient({ initialUsers }: { initialUsers: UserRow[] }) {
                       variant="ghost"
                       size="icon"
                       onClick={() => setPwUser(u)}
-                      title="Cambiar contraseña"
+                      title={t('Cambiar contraseña')}
                     >
                       <KeyRound size={14} />
                     </Button>
@@ -175,7 +177,7 @@ export function UsersClient({ initialUsers }: { initialUsers: UserRow[] }) {
                       size="icon"
                       className="text-brand-red hover:text-brand-red"
                       onClick={() => setDeleteUser(u)}
-                      title="Eliminar"
+                      title={t('Eliminar')}
                     >
                       <Trash2 size={14} />
                     </Button>
@@ -212,6 +214,7 @@ function AddUserModal({
   onClose: () => void
   onAdded: (u: UserRow) => void
 }) {
+  const { t } = useT()
   const [loading, setLoading] = React.useState(false)
   const [form, setForm] = React.useState({
     full_name: '',
@@ -234,7 +237,7 @@ function AddUserModal({
 
   const submit = async () => {
     if (!form.full_name || !form.username || !form.email || !form.phone || !form.password) {
-      toast.error('Todos los campos son obligatorios.')
+      toast.error(t('Todos los campos son obligatorios.'))
       return
     }
     setLoading(true)
@@ -245,7 +248,7 @@ function AddUserModal({
         body: JSON.stringify(form),
       })
       const j = await res.json().catch(() => ({}))
-      if (!res.ok) { toast.error(j?.error || 'No se pudo crear el usuario.'); return }
+      if (!res.ok) { toast.error(j?.error || t('No se pudo crear el usuario.')); return }
       onAdded({
         user_id: j.user_id,
         full_name: form.full_name,
@@ -256,9 +259,9 @@ function AddUserModal({
         is_active: form.is_active,
         last_seen_at: null,
       })
-      toast.success('Usuario creado correctamente.')
+      toast.success(t('Usuario creado correctamente.'))
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setLoading(false)
     }
@@ -268,44 +271,44 @@ function AddUserModal({
     <Modal open={open} onOpenChange={(o) => !o && onClose()}>
       <ModalContent>
         <ModalHeader>
-          <ModalTitle>Añadir usuario</ModalTitle>
-          <ModalDescription>Crea un nuevo perfil de acceso al sistema.</ModalDescription>
+          <ModalTitle>{t('Añadir usuario')}</ModalTitle>
+          <ModalDescription>{t('Crea un nuevo perfil de acceso al sistema.')}</ModalDescription>
         </ModalHeader>
         <ModalBody>
           <div className="flex flex-col gap-3">
-            <Input label="Nombre completo" value={form.full_name} onChange={(e) => set('full_name', e.target.value)} />
+            <Input label={t('Nombre completo')} value={form.full_name} onChange={(e) => set('full_name', e.target.value)} />
             <Input
-              label="Nombre de usuario"
+              label={t('Nombre de usuario')}
               value={form.username}
               onChange={(e) => set('username', normalizeUsername(e.target.value))}
-              placeholder="sin espacios ni mayúsculas (acentos se normalizan automáticamente)"
+              placeholder={t('sin espacios ni mayúsculas (acentos se normalizan automáticamente)')}
             />
-            <Input label="Correo electrónico" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
-            <Input label="Teléfono" type="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
+            <Input label={t('Correo electrónico')} type="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
+            <Input label={t('Teléfono')} type="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
             <Input
-              label="Contraseña temporal"
+              label={t('Contraseña temporal')}
               type="password"
               value={form.password}
               onChange={(e) => set('password', e.target.value)}
-              placeholder="mínimo 8 caracteres"
+              placeholder={t('mínimo 8 caracteres')}
             />
             <SelectField
-              label="Rol"
+              label={t('Rol')}
               value={form.role}
               onValueChange={(v) => set('role', v)}
               options={ROLE_OPTIONS}
             />
             <SelectField
-              label="Estado"
+              label={t('Estado')}
               value={form.is_active ? 'true' : 'false'}
               onValueChange={(v) => set('is_active', v === 'true')}
-              options={[{ value: 'true', label: 'Activo' }, { value: 'false', label: 'Inactivo' }]}
+              options={[{ value: 'true', label: t('Activo') }, { value: 'false', label: t('Inactivo') }]}
             />
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button variant="ghost" onClick={onClose} disabled={loading}>Cancelar</Button>
-          <Button onClick={submit} loading={loading}>Crear usuario</Button>
+          <Button variant="ghost" onClick={onClose} disabled={loading}>{t('Cancelar')}</Button>
+          <Button onClick={submit} loading={loading}>{t('Crear usuario')}</Button>
         </ModalFooter>
       </ModalContent>
     </Modal>
@@ -323,6 +326,7 @@ function EditUserModal({
   onClose: () => void
   onSaved: (updated: Partial<UserRow>) => void
 }) {
+  const { t } = useT()
   const [loading, setLoading] = React.useState(false)
   const [form, setForm] = React.useState({
     full_name: user.full_name,
@@ -350,13 +354,13 @@ function EditUserModal({
       })
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        toast.error(j?.error || 'No se pudo actualizar.')
+        toast.error(j?.error || t('No se pudo actualizar.'))
         return
       }
       onSaved({ user_id: user.user_id, full_name: form.full_name, email: form.email, phone: form.phone || null, role: form.role, is_active: form.is_active })
-      toast.success('Usuario actualizado.')
+      toast.success(t('Usuario actualizado.'))
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setLoading(false)
     }
@@ -366,31 +370,31 @@ function EditUserModal({
     <Modal open onOpenChange={(o) => !o && onClose()}>
       <ModalContent>
         <ModalHeader>
-          <ModalTitle>Editar usuario</ModalTitle>
+          <ModalTitle>{t('Editar usuario')}</ModalTitle>
           <ModalDescription>{user.full_name} — @{user.username}</ModalDescription>
         </ModalHeader>
         <ModalBody>
           <div className="flex flex-col gap-3">
-            <Input label="Nombre completo" type="text" value={form.full_name} onChange={(e) => set('full_name', e.target.value)} />
-            <Input label="Correo electrónico" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
-            <Input label="Teléfono" type="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
+            <Input label={t('Nombre completo')} type="text" value={form.full_name} onChange={(e) => set('full_name', e.target.value)} />
+            <Input label={t('Correo electrónico')} type="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
+            <Input label={t('Teléfono')} type="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
             <SelectField
-              label="Rol"
+              label={t('Rol')}
               value={form.role}
               onValueChange={(v) => set('role', v)}
               options={ROLE_OPTIONS}
             />
             <SelectField
-              label="Estado"
+              label={t('Estado')}
               value={form.is_active ? 'true' : 'false'}
               onValueChange={(v) => set('is_active', v === 'true')}
-              options={[{ value: 'true', label: 'Activo' }, { value: 'false', label: 'Inactivo' }]}
+              options={[{ value: 'true', label: t('Activo') }, { value: 'false', label: t('Inactivo') }]}
             />
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button variant="ghost" onClick={onClose} disabled={loading}>Cancelar</Button>
-          <Button onClick={submit} loading={loading}>Guardar cambios</Button>
+          <Button variant="ghost" onClick={onClose} disabled={loading}>{t('Cancelar')}</Button>
+          <Button onClick={submit} loading={loading}>{t('Guardar cambios')}</Button>
         </ModalFooter>
       </ModalContent>
     </Modal>
@@ -406,13 +410,14 @@ function ChangePasswordModal({
   user: UserRow
   onClose: () => void
 }) {
+  const { t } = useT()
   const [loading, setLoading] = React.useState(false)
   const [password, setPassword] = React.useState('')
   const [confirm, setConfirm] = React.useState('')
 
   const submit = async () => {
-    if (password.length < 8) { toast.error('Mínimo 8 caracteres.'); return }
-    if (password !== confirm) { toast.error('Las contraseñas no coinciden.'); return }
+    if (password.length < 8) { toast.error(t('Mínimo 8 caracteres.')); return }
+    if (password !== confirm) { toast.error(t('Las contraseñas no coinciden.')); return }
     setLoading(true)
     try {
       const res = await fetch(`/api/users/${user.user_id}/password`, {
@@ -422,13 +427,13 @@ function ChangePasswordModal({
       })
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        toast.error(j?.error || 'No se pudo cambiar la contraseña.')
+        toast.error(j?.error || t('No se pudo cambiar la contraseña.'))
         return
       }
-      toast.success('Contraseña actualizada. El usuario deberá cambiarla al ingresar.')
+      toast.success(t('Contraseña actualizada. El usuario deberá cambiarla al ingresar.'))
       onClose()
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setLoading(false)
     }
@@ -436,15 +441,15 @@ function ChangePasswordModal({
 
   // Para quien perdió el celular con su app autenticadora.
   const quitarDosPasos = async () => {
-    if (!window.confirm(`¿Quitar la verificación en dos pasos de ${user.full_name}? Podrá volver a activarla en Seguridad.`)) return
+    if (!window.confirm(t('¿Quitar la verificación en dos pasos de {nombre}? Podrá volver a activarla en Seguridad.', { nombre: user.full_name }))) return
     setLoading(true)
     try {
       const res = await fetch(`/api/users/${user.user_id}/mfa`, { method: 'DELETE' })
       const j = await res.json().catch(() => ({}))
-      if (!res.ok) { toast.error(j?.error || 'No se pudo quitar.'); return }
-      toast.success(j?.quitados ? 'Verificación en dos pasos quitada.' : 'Esta cuenta no tenía verificación en dos pasos.')
+      if (!res.ok) { toast.error(j?.error || t('No se pudo quitar.')); return }
+      toast.success(j?.quitados ? t('Verificación en dos pasos quitada.') : t('Esta cuenta no tenía verificación en dos pasos.'))
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setLoading(false)
     }
@@ -454,31 +459,31 @@ function ChangePasswordModal({
     <Modal open onOpenChange={(o) => !o && onClose()}>
       <ModalContent>
         <ModalHeader>
-          <ModalTitle>Cambiar contraseña</ModalTitle>
+          <ModalTitle>{t('Cambiar contraseña')}</ModalTitle>
           <ModalDescription>{user.full_name} — @{user.username}</ModalDescription>
         </ModalHeader>
         <ModalBody>
           <div className="flex flex-col gap-3">
             <Input
-              label="Nueva contraseña"
+              label={t('Nueva contraseña')}
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="mínimo 8 caracteres"
+              placeholder={t('mínimo 8 caracteres')}
             />
             <Input
-              label="Confirmar contraseña"
+              label={t('Confirmar contraseña')}
               type="password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              placeholder="repite la contraseña"
+              placeholder={t('repite la contraseña')}
             />
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button variant="outline" onClick={quitarDosPasos} disabled={loading}>Quitar verificación en dos pasos</Button>
-          <Button variant="ghost" onClick={onClose} disabled={loading}>Cancelar</Button>
-          <Button onClick={submit} loading={loading}>Cambiar contraseña</Button>
+          <Button variant="outline" onClick={quitarDosPasos} disabled={loading}>{t('Quitar verificación en dos pasos')}</Button>
+          <Button variant="ghost" onClick={onClose} disabled={loading}>{t('Cancelar')}</Button>
+          <Button onClick={submit} loading={loading}>{t('Cambiar contraseña')}</Button>
         </ModalFooter>
       </ModalContent>
     </Modal>
@@ -496,6 +501,7 @@ function DeleteUserModal({
   onClose: () => void
   onDeleted: (userId: string) => void
 }) {
+  const { t } = useT()
   const [loading, setLoading] = React.useState(false)
 
   const confirm = async () => {
@@ -504,13 +510,13 @@ function DeleteUserModal({
       const res = await fetch(`/api/users/${user.user_id}`, { method: 'DELETE' })
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        toast.error(j?.error || 'No se pudo eliminar el usuario.')
+        toast.error(j?.error || t('No se pudo eliminar el usuario.'))
         return
       }
       onDeleted(user.user_id)
-      toast.success('Usuario eliminado.')
+      toast.success(t('Usuario eliminado.'))
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setLoading(false)
     }
@@ -520,19 +526,18 @@ function DeleteUserModal({
     <Modal open onOpenChange={(o) => !o && onClose()}>
       <ModalContent>
         <ModalHeader>
-          <ModalTitle>Eliminar usuario</ModalTitle>
-          <ModalDescription>Esta acción no se puede deshacer.</ModalDescription>
+          <ModalTitle>{t('Eliminar usuario')}</ModalTitle>
+          <ModalDescription>{t('Esta acción no se puede deshacer.')}</ModalDescription>
         </ModalHeader>
         <ModalBody>
           <p className="text-sm text-brand-muted">
-            ¿Estás seguro de que deseas eliminar a <span className="font-medium text-brand-text">{user.full_name}</span> (@{user.username})?
-            Se borrarán sus datos de acceso permanentemente.
+            <Trans texto={t('¿Estás seguro de que deseas eliminar a <1>{nombre}</1> (@{username})? Se borrarán sus datos de acceso permanentemente.', { nombre: user.full_name, username: user.username })} partes={[<span className="font-medium text-brand-text" />]} />
           </p>
         </ModalBody>
         <ModalFooter>
-          <Button variant="ghost" onClick={onClose} disabled={loading}>Cancelar</Button>
+          <Button variant="ghost" onClick={onClose} disabled={loading}>{t('Cancelar')}</Button>
           <Button variant="danger" onClick={confirm} loading={loading} leftIcon={<Trash2 size={14} />}>
-            Eliminar usuario
+            {t('Eliminar usuario')}
           </Button>
         </ModalFooter>
       </ModalContent>

@@ -1,322 +1,303 @@
-// Fuente única de los textos visibles del sistema.
+// Fuente única de las etiquetas del sistema.
 //
 // Las palabras que cambian según el tipo de práctica (paciente, terapeuta,
-// sesión, consultorio...) salen del preset activo en src/config/nichos.ts
-// (variable NEXT_PUBLIC_NICHO). Aquí solo se arman las frases.
+// sesión, consultorio...) se escriben como variables: {persona}, {profesional},
+// {sesion}, {sala}, {organizacion}, {nota}, {expediente}, {servicio} y
+// {proceso} (con plural y Mayúscula: {personas}, {Persona}). Se llenan solas
+// con el preset activo de src/config/nichos.ts, ya en el idioma de la pantalla.
 //
-// Para no romper imports, los nombres de cada export y sus claves son los
-// mismos de siempre. Los valores que dependen del nicho ahora son `string`
-// (antes eran literales fijos con `as const`).
+// Todo va marcado con marca() porque estas listas se leen una sola vez al
+// arrancar: se traducen al pintarlas, con t(NAV_LABEL.patients). Si se te
+// olvida el t(), TypeScript no deja compilar.
 //
 // Regla de redacción: las frases evitan artículos junto a persona,
-// profesional, sala y expediente ("Selecciona paciente", no "Selecciona la
-// paciente"), para que funcionen con cualquier palabra del preset.
+// profesional, sala y expediente ("Selecciona {persona}", no "Selecciona la
+// {persona}"), para que funcionen con cualquier palabra del preset.
 
 import { NICHO, T } from '@/config/nichos'
-
-/** Pone en mayúscula la primera letra de un texto. */
-export function mayuscula(texto: string): string {
-  return texto.charAt(0).toUpperCase() + texto.slice(1)
-}
-
-// ── Términos de entidades ──────────────────────────────────────
-export const ENTITY = {
-  patient:    T.persona.singular,
-  Patient:    T.persona.Singular,
-  patients:   T.persona.plural,
-  Patients:   T.persona.Plural,
-  therapist:  T.profesional.singular,
-  Therapist:  T.profesional.Singular,
-  therapists: T.profesional.plural,
-  Therapists: T.tituloProfesionales,
-  session:  T.sesion.singular,
-  Session:  T.sesion.Singular,
-  sessions: T.sesion.plural,
-  Sessions: T.sesion.Plural,
-  room:  T.sala.singular,
-  Room:  T.sala.Singular,
-  rooms: T.sala.plural,
-  Rooms: T.sala.Plural,
-  // Nuevos: organización, nota de seguimiento y expediente
-  organization:  T.organizacion.singular,
-  Organization:  T.organizacion.Singular,
-  note:          T.nota.singular,
-  Note:          T.nota.Singular,
-  notes:         T.nota.plural,
-  Notes:         T.nota.Plural,
-  record:        T.expediente.singular,
-  Record:        T.expediente.Singular,
-  records:       T.expediente.plural,
-  Records:       T.expediente.Plural,
-}
+import { marca, marcaTexto, type Texto } from '@/lib/idiomas/nucleo'
 
 // ── Estados de la persona atendida ─────────────────────────────
 export const PATIENT_STATUS_LABEL = {
-  active:     NICHO.estados.active,
-  paused:     NICHO.estados.paused,
-  discharged: NICHO.estados.discharged,
-  archived:   NICHO.estados.archived,
+  active:     marca(NICHO.estados.active),
+  paused:     marca(NICHO.estados.paused),
+  discharged: marca(NICHO.estados.discharged),
+  archived:   marca(NICHO.estados.archived),
 }
 
 // ── Estados de la sesión (la palabra sesión siempre es femenina) ──
 export const SESSION_STATUS_LABEL = {
-  scheduled:        'Agendada',
-  confirmed:        'Confirmada',
-  attended:         'Asistió',
-  no_show:          'No asistió',
-  cancelled:        'Cancelada',
-  cancelled_free:   'Cancelada',
-  cancelled_billed: 'Cancelada · cobro',
-  rescheduled:      'Reagendada',
-} as const
+  scheduled:        marca('Agendada'),
+  confirmed:        marca('Confirmada'),
+  attended:         marca('Asistió'),
+  no_show:          marca('No asistió'),
+  cancelled:        marca('Cancelada'),
+  cancelled_free:   marca('Cancelada'),
+  cancelled_billed: marca('Cancelada · cobro'),
+  rescheduled:      marca('Reagendada'),
+}
 
 // ── Estados de aprobación ──────────────────────────────────────
 export const APPROVAL_STATUS_LABEL = {
-  pending:   'Pendiente',
-  approved:  'Aprobada',
-  rejected:  'Rechazada',
-  cancelled: 'Cancelada',
-} as const
+  pending:   marca('Pendiente'),
+  approved:  marca('Aprobada'),
+  rejected:  marca('Rechazada'),
+  cancelled: marca('Cancelada'),
+}
 
 // ── Tipos de aprobación ────────────────────────────────────────
 export const APPROVAL_TYPE_LABEL = {
-  reschedule_once:         'Reagendar única vez',
-  reschedule_permanent:    'Reagendar permanente',
-  patient_discharge:       NICHO.estados.solicitudAlta,
-  fee_change:              'Cambio de cuota',
-  cancellation:            'Cancelación',
-  new_patient:             `Registro de ${T.persona.singular}`,
-  room_reservation:        `Reserva de ${T.sala.singular}`,
-  patient_edit:            `Edición de ${T.expediente.singular}`,
-  private_session_request: `${T.sesion.Singular} privada`,
-  session_request:         `${T.sesion.Singular} individual`,
-  recurrence_request:      'Serie semanal',
-  payment_request:         'Registro de pago',
-  therapist_change:        `Cambio de ${T.profesional.singular}`,
-  calendar_event_request:  'Solicitud de evento',
+  reschedule_once:         marca('Reagendar única vez'),
+  reschedule_permanent:    marca('Reagendar permanente'),
+  patient_discharge:       marca(NICHO.estados.solicitudAlta),
+  fee_change:              marca('Cambio de cuota'),
+  cancellation:            marca('Cancelación'),
+  new_patient:             marca('Registro de {persona}'),
+  room_reservation:        marca('Reserva de {sala}'),
+  patient_edit:            marca('Edición de {expediente}'),
+  private_session_request: marca('{Sesion} privada'),
+  session_request:         marca('{Sesion} individual'),
+  recurrence_request:      marca('Serie semanal'),
+  payment_request:         marca('Registro de pago'),
+  therapist_change:        marca('Cambio de {profesional}'),
+  calendar_event_request:  marca('Solicitud de evento'),
 }
 
 // ── Política de saldo ──────────────────────────────────────────
 export const BALANCE_POLICY_LABEL = {
-  arrastrar: 'Arrastrar saldo',
-  liquidar:  'Liquidar semanalmente',
-} as const
+  arrastrar: marca('Arrastrar saldo'),
+  liquidar:  marca('Liquidar semanalmente'),
+}
 
 // ── Frecuencia de sesiones ─────────────────────────────────────
 export const FREQ_LABEL = {
-  weekly:      'Semanal',
-  biweekly:    'Quincenal',
-  twice_weekly: 'Dos veces/sem.',
-  monthly:     'Mensual',
-  custom:      'Personalizada',
-} as const
+  weekly:      marca('Semanal'),
+  biweekly:    marca('Quincenal'),
+  twice_weekly: marca('Dos veces/sem.'),
+  monthly:     marca('Mensual'),
+  custom:      marca('Personalizada'),
+}
 
 // ── Roles ──────────────────────────────────────────────────────
 export const ROLE_LABEL = {
-  superadmin:    'Superadmin',
-  admin:         T.profesional.Singular,
-  readonly:      'Sólo lectura',
-  calendar:      'Solo calendario',
-  admin_display: `${T.profesional.Singular} (admin)`,
+  superadmin:    marca('Superadmin'),
+  admin:         marca('{Profesional}'),
+  readonly:      marca('Sólo lectura'),
+  calendar:      marca('Solo calendario'),
+  admin_display: marca('{Profesional} (admin)'),
 }
 
 // ── Encabezados de secciones del menú ──────────────────────────
 export const NAV_SECTION = {
-  clinical:  'Atención',
-  operation: 'Operación',
-  system:    'Sistema',
-  config:    'Configuración',
-} as const
+  clinical:  marca('Atención'),
+  operation: marca('Operación'),
+  system:    marca('Sistema'),
+  config:    marca('Configuración'),
+}
 
 // ── Opciones del menú ──────────────────────────────────────────
 export const NAV_LABEL = {
-  dashboard:    'Dashboard',
-  calendar:     'Calendario',
-  patients:     T.persona.Plural,
-  therapists:   T.tituloProfesionales,
-  rooms:        T.sala.Plural,
-  roomsEvents:  `${T.sala.Plural} y Eventos`,
-  payments:     'Pagos',
-  reminders:    'Recordatorios',
-  approvals:    'Aprobaciones',
-  users:        'Cuentas del sistema',
-  reports:      'Reportes',
-  bot:          'Simulador Bot',
-  configSystem: 'Parámetros del sistema',
-  appearance: 'Apariencia',
-  myAgenda:     'Mi Agenda',
-  myPatients:   `Mis ${T.persona.Plural}`,
-  confirmToday: 'Confirmar Hoy',
-  events:       'Eventos',
-  myPayments:   'Mis Pagos',
-  myRequests:   'Mis Solicitudes',
-  documents:    'Documentos',
-  myStats:      'Mi Estadística',
-  help:         'Ayuda',
+  dashboard:    marca('Dashboard'),
+  calendar:     marca('Calendario'),
+  patients:     marca('{Personas}'),
+  therapists:   marca(T.tituloProfesionales),
+  rooms:        marca('{Salas}'),
+  roomsEvents:  marca('{Salas} y Eventos'),
+  payments:     marca('Pagos'),
+  reminders:    marca('Recordatorios'),
+  approvals:    marca('Aprobaciones'),
+  users:        marca('Cuentas del sistema'),
+  reports:      marca('Reportes'),
+  bot:          marca('Simulador Bot'),
+  configSystem: marca('Parámetros del sistema'),
+  appearance: marca('Apariencia'),
+  myAgenda:     marca('Mi Agenda'),
+  myPatients:   marca('Mis {Personas}'),
+  confirmToday: marca('Confirmar Hoy'),
+  events:       marca('Eventos'),
+  myPayments:   marca('Mis Pagos'),
+  myRequests:   marca('Mis Solicitudes'),
+  documents:    marca('Documentos'),
+  myStats:      marca('Mi Estadística'),
+  help:         marca('Ayuda'),
 }
 
 // ── Etiquetas de campos de formulario ──────────────────────────
 export const FORM_LABEL = {
-  search:           'Buscar',
-  legalName:        'Nombre legal',
-  preferredName:    'Nombre preferido',
-  phone:            'Teléfono',
-  email:            'Email',
-  age:              'Edad',
-  sessionFee:       `Cuota de ${T.sesion.singular} (MXN)`,
-  emergencyName:    'Contacto emergencia (nombre)',
-  emergencyPhone:   'Contacto emergencia (tel)',
-  therapistAssigned: `${T.profesional.Singular} a cargo`,
-  consultationReason: T.motivo,
-  coordinatorNotes: 'Notas de coordinación',
-  specialties:      'Especialidades (separadas por coma)',
-  cedula:           T.credencial,
-  workDays:         'Días de atención',
-  therapistFilter:  T.profesional.Singular,
-  statusFilter:     'Estado',
-  feeFilter:        'Cuota',
-  onboardingFilter: 'Onboarding',
-  reviewerNotes:    'Notas de revisión',
-  requesterNotes:   'Notas',
-  balancePolicy:    'Política de saldo',
+  search:           marca('Buscar'),
+  legalName:        marca('Nombre legal'),
+  preferredName:    marca('Nombre preferido'),
+  phone:            marca('Teléfono'),
+  email:            marca('Email'),
+  age:              marca('Edad'),
+  sessionFee:       marca('Cuota de {sesion} (MXN)'),
+  emergencyName:    marca('Contacto emergencia (nombre)'),
+  emergencyPhone:   marca('Contacto emergencia (tel)'),
+  therapistAssigned: marca('{Profesional} a cargo'),
+  consultationReason: marca(T.motivo),
+  coordinatorNotes: marca('Notas de coordinación'),
+  specialties:      marca('Especialidades (separadas por coma)'),
+  cedula:           marca(T.credencial),
+  workDays:         marca('Días de atención'),
+  therapistFilter:  marca('{Profesional}'),
+  statusFilter:     marca('Estado'),
+  feeFilter:        marca('Cuota'),
+  onboardingFilter: marca('Onboarding'),
+  reviewerNotes:    marca('Notas de revisión'),
+  requesterNotes:   marca('Notas'),
+  balancePolicy:    marca('Política de saldo'),
 }
 
 // ── Opciones de selects y filtros ──────────────────────────────
 export const SELECT = {
-  allInclusive:       T.todas,
-  all:                'Todos',
-  allFem:             'Todas',
-  selectTherapist:    `Selecciona ${T.profesional.singular}…`,
-  selectRoom:         `Selecciona ${T.sala.singular}…`,
-  selectDate:         'Selecciona fecha…',
-  noRoom:             `Sin ${T.sala.singular}`,
-  noRoomSpecific:     `Cualquier ${T.sala.singular}`,
-  statusActive:       NICHO.estados.active,
-  statusPaused:       NICHO.estados.paused,
-  statusDischarged:   NICHO.estados.discharged,
-  statusArchived:     NICHO.estados.archived,
-  feeFree:            'Sin cuota',
-  feePaid:            'Con cuota',
-  onboardingComplete: 'Completo',
-  onboardingIncomplete: 'Incompleto',
-  freeRoom:           `${T.sala.Singular} sin costo`,
+  allInclusive:       marca(T.todas),
+  all:                marca('Todos'),
+  allFem:             marca('Todas'),
+  selectTherapist:    marca('Selecciona {profesional}…'),
+  selectRoom:         marca('Selecciona {sala}…'),
+  selectDate:         marca('Selecciona fecha…'),
+  noRoom:             marca('Sin {sala}'),
+  noRoomSpecific:     marca('Cualquier {sala}'),
+  statusActive:       marca(NICHO.estados.active),
+  statusPaused:       marca(NICHO.estados.paused),
+  statusDischarged:   marca(NICHO.estados.discharged),
+  statusArchived:     marca(NICHO.estados.archived),
+  feeFree:            marca('Sin cuota'),
+  feePaid:            marca('Con cuota'),
+  onboardingComplete: marca('Completo'),
+  onboardingIncomplete: marca('Incompleto'),
+  freeRoom:           marca('{Sala} sin costo'),
 }
 
 // ── Botones y acciones ─────────────────────────────────────────
 export const ACTION = {
-  cancel:            'Cancelar',
-  save:              'Guardar',
-  saving:            'Guardando…',
-  creating:          'Creando…',
-  newPatient:        `Agregar ${T.persona.singular}`,
-  newTherapist:      `Agregar ${T.profesional.singular}`,
-  createPatient:     `Registrar ${T.persona.singular}`,
-  createTherapist:   `Registrar ${T.profesional.singular}`,
-  edit:              'Editar',
-  delete:            'Eliminar',
-  approve:           'Aprobar',
-  reject:            'Rechazar',
-  confirm:           'Confirmar',
-  reserveRoom:       `Reservar ${T.sala.singular}`,
-  requestReserve:    'Solicitar reserva',
-  requestReserveRoom: `Solicitar reserva de ${T.sala.singular}`,
-  send:              'Enviar',
-  registerPayment:   'Registrar pago',
-  sendPaymentRequest: 'Enviar solicitud de pago',
+  cancel:            marca('Cancelar'),
+  save:              marca('Guardar'),
+  saving:            marca('Guardando…'),
+  creating:          marca('Creando…'),
+  newPatient:        marca('Agregar {persona}'),
+  newTherapist:      marca('Agregar {profesional}'),
+  createPatient:     marca('Registrar {persona}'),
+  createTherapist:   marca('Registrar {profesional}'),
+  edit:              marca('Editar'),
+  delete:            marca('Eliminar'),
+  approve:           marca('Aprobar'),
+  reject:            marca('Rechazar'),
+  confirm:           marca('Confirmar'),
+  reserveRoom:       marca('Reservar {sala}'),
+  requestReserve:    marca('Solicitar reserva'),
+  requestReserveRoom: marca('Solicitar reserva de {sala}'),
+  send:              marca('Enviar'),
+  registerPayment:   marca('Registrar pago'),
+  sendPaymentRequest: marca('Enviar solicitud de pago'),
 }
 
 // ── Mensajes de éxito ──────────────────────────────────────────
 export const SUCCESS = {
-  patientCreated:        `Registro de ${T.persona.singular} creado.`,
-  therapistCreated:      `Registro de ${T.profesional.singular} creado.`,
-  therapistUpdated:      'Datos actualizados.',
-  therapistActivated:    'Cuenta activada.',
-  therapistDeactivated:  'Cuenta inactivada.',
-  sessionCancelled:      `${T.sesion.Singular} cancelada.`,
-  roomReserved:          'Reserva registrada.',
-  newTransfer:           'Nueva transferencia pendiente de verificación',
-  newIntake:             'Nueva solicitud de ingreso recibida',
-  paymentRequestSent:    'Solicitud de pago enviada a coordinación.',
-  policyUpdated:         'Política de saldo actualizada.',
+  patientCreated:        marca('Registro de {persona} creado.'),
+  therapistCreated:      marca('Registro de {profesional} creado.'),
+  therapistUpdated:      marca('Datos actualizados.'),
+  therapistActivated:    marca('Cuenta activada.'),
+  therapistDeactivated:  marca('Cuenta inactivada.'),
+  sessionCancelled:      marca('{Sesion} cancelada.'),
+  roomReserved:          marca('Reserva registrada.'),
+  newTransfer:           marca('Nueva transferencia pendiente de verificación'),
+  newIntake:             marca('Nueva solicitud de ingreso recibida'),
+  paymentRequestSent:    marca('Solicitud de pago enviada a coordinación.'),
+  policyUpdated:         marca('Política de saldo actualizada.'),
 }
 
 // ── Mensajes de error y validación ─────────────────────────────
 export const ERROR = {
-  network:          'Error de red.',
-  generic:          'No se pudo procesar la solicitud.',
-  updateFail:       'No se pudo actualizar.',
-  patientRequired:  `Nombre, teléfono y ${T.profesional.singular} son obligatorios.`,
-  emergencyRequired: 'El contacto de emergencia es obligatorio.',
-  patientCreateFail: `No se pudo crear el registro de ${T.persona.singular}.`,
-  therapistCreateFail: `No se pudo crear el registro de ${T.profesional.singular}.`,
-  therapistLegalNameRequired: 'El nombre legal es requerido.',
-  selectPatient:    `Selecciona ${T.persona.singular}.`,
-  selectRoomDate:   `Selecciona ${T.sala.singular} y fecha primero.`,
-  noSlots:          `No hay horarios disponibles ese día con esa elección de ${T.sala.singular}.`,
-  sessionRequired:  `${T.persona.Singular}, ${T.profesional.singular}, fecha y hora son obligatorios.`,
-  invalidData:      'Datos inválidos.',
+  network:          marca('Error de red.'),
+  generic:          marca('No se pudo procesar la solicitud.'),
+  updateFail:       marca('No se pudo actualizar.'),
+  patientRequired:  marca('Nombre, teléfono y {profesional} son obligatorios.'),
+  emergencyRequired: marca('El contacto de emergencia es obligatorio.'),
+  patientCreateFail: marca('No se pudo crear el registro de {persona}.'),
+  therapistCreateFail: marca('No se pudo crear el registro de {profesional}.'),
+  therapistLegalNameRequired: marca('El nombre legal es requerido.'),
+  selectPatient:    marca('Selecciona {persona}.'),
+  selectRoomDate:   marca('Selecciona {sala} y fecha primero.'),
+  noSlots:          marca('No hay horarios disponibles ese día con esa elección de {sala}.'),
+  sessionRequired:  marca('{Persona}, {profesional}, fecha y hora son obligatorios.'),
+  invalidData:      marca('Datos inválidos.'),
   // Nuevo: cuenta de profesional sin registro vinculado
-  profileNotLinked: `Tu cuenta aún no está vinculada a un registro de ${T.profesional.singular}. Contacta a coordinación.`,
+  profileNotLinked: marca('Tu cuenta aún no está vinculada a un registro de {profesional}. Contacta a coordinación.'),
 }
+
+// ── Días de la semana abreviados (0 = domingo) ─────────────────
+export const DIA_CORTO: Record<number, Texto> = {
+  0: marca('dom'), 1: marca('lun'), 2: marca('mar'), 3: marca('mié'), 4: marca('jue'), 5: marca('vie'), 6: marca('sáb'),
+}
+
+// ── Notas que escribe el sistema al resolver una solicitud ─────
+// Se GUARDAN en la base en español (no cambies el texto: las ya guardadas
+// dejarían de reconocerse). Al pintarlas: traducirSiEsDeFabrica(t, nota, LISTA_NOTAS_AUTOMATICAS).
+export const NOTAS_AUTOMATICAS = {
+  salaOcupada: marcaTexto('El espacio ya fue asignado a otra solicitud aprobada al mismo tiempo.'),
+  cambioDeProfesional: marcaTexto('Rechazado automáticamente: el/la usuarix fue reasignadx a otro/a terapeutx (therapist_change aprobado). Si es necesario, el/la terapeutx nuevx puede recrear la solicitud.'),
+}
+export const LISTA_NOTAS_AUTOMATICAS = Object.values(NOTAS_AUTOMATICAS)
 
 // ── Glosario (tooltips y Centro de ayuda) ──────────────────────
 // Los términos deben coincidir con las etiquetas *_LABEL de arriba.
-type GlossaryEntry = { term: string; definition: string }
+type GlossaryEntry = { term: Texto; definition: Texto }
 export const GLOSSARY: Record<string, GlossaryEntry[]> = {
   patientStatus: [
-    { term: PATIENT_STATUS_LABEL.active,     definition: `${T.persona.Singular} con ${T.sesion.plural} en curso actualmente.` },
-    { term: PATIENT_STATUS_LABEL.paused,     definition: `${mayuscula(T.proceso)} en pausa temporal (vacaciones, imprevistos).` },
-    { term: PATIENT_STATUS_LABEL.discharged, definition: `${T.persona.Singular} que completó o cerró su ${T.proceso}.` },
-    { term: PATIENT_STATUS_LABEL.archived,   definition: `${T.expediente.Singular} sin actividad reciente; queda en el archivo.` },
+    { term: PATIENT_STATUS_LABEL.active,     definition: marca('{Persona} con {sesiones} en curso actualmente.') },
+    { term: PATIENT_STATUS_LABEL.paused,     definition: marca('{Proceso} en pausa temporal (vacaciones, imprevistos).') },
+    { term: PATIENT_STATUS_LABEL.discharged, definition: marca('{Persona} que completó o cerró su {proceso}.') },
+    { term: PATIENT_STATUS_LABEL.archived,   definition: marca('{Expediente} sin actividad reciente; queda en el archivo.') },
   ],
   sessionStatus: [
-    { term: SESSION_STATUS_LABEL.scheduled,  definition: `Cita creada, aún sin confirmación de ${T.profesional.singular}.` },
-    { term: SESSION_STATUS_LABEL.confirmed,  definition: `${T.profesional.Singular} confirmó asistencia para esa fecha.` },
-    { term: SESSION_STATUS_LABEL.attended,   definition: `La ${T.sesion.singular} se realizó con éxito.` },
-    { term: SESSION_STATUS_LABEL.no_show,    definition: `${T.persona.Singular} no se presentó (no-show).` },
-    { term: SESSION_STATUS_LABEL.cancelled,  definition: 'La cita fue cancelada antes de realizarse.' },
-    { term: SESSION_STATUS_LABEL.rescheduled, definition: 'Se cambió la fecha/hora de esta cita.' },
+    { term: SESSION_STATUS_LABEL.scheduled,  definition: marca('Cita creada, aún sin confirmación de {profesional}.') },
+    { term: SESSION_STATUS_LABEL.confirmed,  definition: marca('{Profesional} confirmó asistencia para esa fecha.') },
+    { term: SESSION_STATUS_LABEL.attended,   definition: marca('La {sesion} se realizó con éxito.') },
+    { term: SESSION_STATUS_LABEL.no_show,    definition: marca('{Persona} no se presentó (no-show).') },
+    { term: SESSION_STATUS_LABEL.cancelled,  definition: marca('La cita fue cancelada antes de realizarse.') },
+    { term: SESSION_STATUS_LABEL.rescheduled, definition: marca('Se cambió la fecha/hora de esta cita.') },
   ],
   approvalStatus: [
-    { term: APPROVAL_STATUS_LABEL.pending,   definition: 'Esperando revisión y respuesta de coordinación.' },
-    { term: APPROVAL_STATUS_LABEL.approved,  definition: 'Coordinación autorizó el cambio solicitado.' },
-    { term: APPROVAL_STATUS_LABEL.rejected,  definition: 'Coordinación no pudo aprobar la solicitud en este momento.' },
-    { term: APPROVAL_STATUS_LABEL.cancelled, definition: `Solicitud retirada o descartada automáticamente por conflicto de ${T.sala.singular}.` },
+    { term: APPROVAL_STATUS_LABEL.pending,   definition: marca('Esperando revisión y respuesta de coordinación.') },
+    { term: APPROVAL_STATUS_LABEL.approved,  definition: marca('Coordinación autorizó el cambio solicitado.') },
+    { term: APPROVAL_STATUS_LABEL.rejected,  definition: marca('Coordinación no pudo aprobar la solicitud en este momento.') },
+    { term: APPROVAL_STATUS_LABEL.cancelled, definition: marca('Solicitud retirada o descartada automáticamente por conflicto de {sala}.') },
   ],
   approvalType: [
-    { term: APPROVAL_TYPE_LABEL.reschedule_once,         definition: `Cambiar fecha/hora de una ${T.sesion.singular} específica.` },
-    { term: APPROVAL_TYPE_LABEL.reschedule_permanent,    definition: `Cambiar el día/horario recurrente de ${T.persona.singular}.` },
-    { term: APPROVAL_TYPE_LABEL.patient_discharge,       definition: `Solicitar el cierre formal de un ${T.proceso}.` },
-    { term: APPROVAL_TYPE_LABEL.fee_change,              definition: `Modificar la cuota de ${T.sesion.singular} de ${T.persona.singular}.` },
-    { term: APPROVAL_TYPE_LABEL.cancellation,            definition: `Cancelar una ${T.sesion.singular} o un ${T.proceso}.` },
-    { term: APPROVAL_TYPE_LABEL.room_reservation,        definition: `Apartar ${T.sala.singular} fuera del horario habitual de ${T.sesion.plural}.` },
-    { term: APPROVAL_TYPE_LABEL.patient_edit,            definition: `Propuesta de ${T.profesional.singular} para modificar datos de ${T.persona.singular}. Requiere aprobación.` },
-    { term: APPROVAL_TYPE_LABEL.private_session_request, definition: `Solicitud para registrar una ${T.sesion.singular} privada de ${T.profesional.singular}, fuera de la ${T.organizacion.singular}.` },
-    { term: APPROVAL_TYPE_LABEL.session_request,         definition: `Solicitud de ${T.profesional.singular} para crear una ${T.sesion.singular} individual (pasa por aprobación de coordinación).` },
-    { term: APPROVAL_TYPE_LABEL.recurrence_request,      definition: `Solicitud de ${T.profesional.singular} para crear una serie semanal (se materializa al aprobar).` },
-    { term: APPROVAL_TYPE_LABEL.payment_request,         definition: `Solicitud de ${T.profesional.singular} para registrar un pago recibido (crea el registro al aprobar).` },
+    { term: APPROVAL_TYPE_LABEL.reschedule_once,         definition: marca('Cambiar fecha/hora de una {sesion} específica.') },
+    { term: APPROVAL_TYPE_LABEL.reschedule_permanent,    definition: marca('Cambiar el día/horario recurrente de {persona}.') },
+    { term: APPROVAL_TYPE_LABEL.patient_discharge,       definition: marca('Solicitar el cierre formal de un {proceso}.') },
+    { term: APPROVAL_TYPE_LABEL.fee_change,              definition: marca('Modificar la cuota de {sesion} de {persona}.') },
+    { term: APPROVAL_TYPE_LABEL.cancellation,            definition: marca('Cancelar una {sesion} o un {proceso}.') },
+    { term: APPROVAL_TYPE_LABEL.room_reservation,        definition: marca('Apartar {sala} fuera del horario habitual de {sesiones}.') },
+    { term: APPROVAL_TYPE_LABEL.patient_edit,            definition: marca('Propuesta de {profesional} para modificar datos de {persona}. Requiere aprobación.') },
+    { term: APPROVAL_TYPE_LABEL.private_session_request, definition: marca('Solicitud para registrar una {sesion} privada de {profesional}, fuera de la {organizacion}.') },
+    { term: APPROVAL_TYPE_LABEL.session_request,         definition: marca('Solicitud de {profesional} para crear una {sesion} individual (pasa por aprobación de coordinación).') },
+    { term: APPROVAL_TYPE_LABEL.recurrence_request,      definition: marca('Solicitud de {profesional} para crear una serie semanal (se materializa al aprobar).') },
+    { term: APPROVAL_TYPE_LABEL.payment_request,         definition: marca('Solicitud de {profesional} para registrar un pago recibido (crea el registro al aprobar).') },
   ],
   rooms: [
-    { term: T.sesion.Singular, definition: `${T.sala.Singular} en uso por una cita ya asignada.` },
-    { term: 'Reserva', definition: `${T.sala.Singular} en reserva para otro uso (reunión, supervisión, etc.).` },
-    { term: 'Ocupado', definition: 'Sin disponibilidad en ese horario.' },
+    { term: marca('{Sesion}'), definition: marca('{Sala} en uso por una cita ya asignada.') },
+    { term: marca('Reserva'), definition: marca('{Sala} en reserva para otro uso (reunión, supervisión, etc.).') },
+    { term: marca('Ocupado'), definition: marca('Sin disponibilidad en ese horario.') },
   ],
   paymentStatus: [
-    { term: 'Verificado', definition: 'Coordinación confirmó la recepción del pago.' },
-    { term: 'Pendiente',  definition: 'El comprobante aún no ha sido revisado por coordinación.' },
-    { term: 'En disputa', definition: 'Hay una inconsistencia en el pago que requiere revisión.' },
+    { term: marca('Verificado'), definition: marca('Coordinación confirmó la recepción del pago.') },
+    { term: marca('Pendiente'),  definition: marca('El comprobante aún no ha sido revisado por coordinación.') },
+    { term: marca('En disputa'), definition: marca('Hay una inconsistencia en el pago que requiere revisión.') },
   ],
   operations: [
-    { term: 'Corte semanal',     definition: `Resumen de lunes a sábado de ${T.sesion.plural}, pagos y distribución por ${T.profesional.singular}.` },
-    { term: 'Adeudo de efectivo', definition: `Monto en efectivo que cada ${T.profesional.singular} recibió y debe depositar a la ${T.organizacion.singular} (su parte en pagos en efectivo, según el porcentaje y el umbral de cuota definidos en Configuración).` },
-    { term: 'Arrastrar saldo',   definition: 'El adeudo pendiente se descuenta automáticamente de los cortes siguientes hasta saldarse.' },
-    { term: 'Liquidar',          definition: `Cada ${T.profesional.singular} deposita el adeudo dentro de esa misma semana. Si no deposita, el saldo se arrastra y queda marcado como vencido.` },
-    { term: 'Serie semanal',     definition: `Hasta 52 ${T.sesion.plural} creadas automáticamente cada 7 días a partir de una primera fecha. Las fechas con conflicto se omiten.` },
-    { term: `${T.sesion.Singular} individual`, definition: `${T.sesion.Singular} única creada directamente por coordinación o solicitada por ${T.profesional.singular} vía aprobación.` },
-    { term: 'Quincenal (una a una)', definition: `Las ${T.sesion.plural} quincenales se registran manualmente una por una, sujetas a disponibilidad de quienes tienen horario fijo.` },
-    { term: 'Aprobación',        definition: 'Solicitud de cambio que coordinación debe revisar antes de aplicarse. Expira si no se atiende en el plazo configurado.' },
-    { term: T.sala.Singular,     definition: `Cualquier lugar físico o virtual donde se dan ${T.sesion.plural}. Solo coordinación lo asigna.` },
-    { term: 'Saldo acumulado',   definition: `Suma histórica de adeudos de efectivo no liquidados de cada ${T.profesional.singular}.` },
-    { term: 'ID corto',          definition: `Identificador legible de cada ${T.persona.singular} (U-001…) y de cada ${T.profesional.singular} (T-001…). Estable y nunca se reasigna.` },
+    { term: marca('Corte semanal'),     definition: marca('Resumen de lunes a sábado de {sesiones}, pagos y distribución por {profesional}.') },
+    { term: marca('Adeudo de efectivo'), definition: marca('Monto en efectivo que cada {profesional} recibió y debe depositar a la {organizacion} (su parte en pagos en efectivo, según el porcentaje y el umbral de cuota definidos en Configuración).') },
+    { term: marca('Arrastrar saldo'),   definition: marca('El adeudo pendiente se descuenta automáticamente de los cortes siguientes hasta saldarse.') },
+    { term: marca('Liquidar'),          definition: marca('Cada {profesional} deposita el adeudo dentro de esa misma semana. Si no deposita, el saldo se arrastra y queda marcado como vencido.') },
+    { term: marca('Serie semanal'),     definition: marca('Hasta 52 {sesiones} creadas automáticamente cada 7 días a partir de una primera fecha. Las fechas con conflicto se omiten.') },
+    { term: marca('{Sesion} individual'), definition: marca('{Sesion} única creada directamente por coordinación o solicitada por {profesional} vía aprobación.') },
+    { term: marca('Quincenal (una a una)'), definition: marca('Las {sesiones} quincenales se registran manualmente una por una, sujetas a disponibilidad de quienes tienen horario fijo.') },
+    { term: marca('Aprobación'),        definition: marca('Solicitud de cambio que coordinación debe revisar antes de aplicarse. Expira si no se atiende en el plazo configurado.') },
+    { term: marca('{Sala}'),     definition: marca('Cualquier lugar físico o virtual donde se dan {sesiones}. Solo coordinación lo asigna.') },
+    { term: marca('Saldo acumulado'),   definition: marca('Suma histórica de adeudos de efectivo no liquidados de cada {profesional}.') },
+    { term: marca('ID corto'),          definition: marca('Identificador legible de cada {persona} (U-001…) y de cada {profesional} (T-001…). Estable y nunca se reasigna.') },
   ],
 }

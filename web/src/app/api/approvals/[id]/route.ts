@@ -1,4 +1,4 @@
-import { ENTITY } from '@/lib/labels'
+import { DIA_CORTO, NOTAS_AUTOMATICAS } from '@/lib/labels'
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
@@ -10,8 +10,10 @@ import { registrarPago } from '@/lib/domain/pagos'
 import { diaDeLaSemanaCDMX } from '@/lib/domain/tiempo'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { safeDbError } from '@/lib/log'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 // P0-ter: after approving a room booking, cancel all other pending approvals that
 // conflict with the same room. Only room conflicts trigger auto-discard; therapist
@@ -24,6 +26,7 @@ async function discardCompetingRoomApprovals(
   durationMinutes?: number,
   endIso?: string,
 ) {
+  const { t } = await getT()
   const start = new Date(startIso)
   const end = endIso
     ? new Date(endIso)
@@ -65,7 +68,7 @@ async function discardCompetingRoomApprovals(
     .from('pending_approvals')
     .update({
       status: 'cancelled',
-      reviewer_notes: 'El espacio ya fue asignado a otra solicitud aprobada al mismo tiempo.',
+      reviewer_notes: NOTAS_AUTOMATICAS.salaOcupada,
       reviewed_at: new Date().toISOString(),
     })
     .in('id', toCancel)
@@ -87,23 +90,24 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { t, locale } = await getT()
   const { id } = await params
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   if (profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
   let body: unknown
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = patchSchema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
 
   const supabase = await createServerClient()
@@ -113,15 +117,15 @@ export async function PATCH(
     .eq('id', id)
     .single()
   if (!approval) {
-    return NextResponse.json({ error: 'No encontrado.' }, { status: 404 })
+    return NextResponse.json({ error: t('No encontrado.') }, { status: 404 })
   }
   if (approval.status !== 'pending') {
     const resolvedDate = approval.reviewed_at
-      ? new Date(approval.reviewed_at).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-      : 'fecha desconocida'
-    const statusLabel: Record<string, string> = { approved: 'aprobada', rejected: 'rechazada', cancelled: 'cancelada' }
+      ? new Date(approval.reviewed_at).toLocaleDateString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+      : t('fecha desconocida')
+    const statusLabel: Record<string, string> = { approved: t('aprobada'), rejected: t('rechazada'), cancelled: t('cancelada') }
     return NextResponse.json(
-      { error: `Esta solicitud ya fue ${statusLabel[approval.status] ?? approval.status} el ${resolvedDate}. Revisa el historial para ver el resultado.` },
+      { error: t('Esta solicitud ya fue {estado} el {fecha}. Revisa el historial para ver el resultado.', { estado: statusLabel[approval.status] ?? approval.status, fecha: resolvedDate }) },
       { status: 409 },
     )
   }
@@ -138,14 +142,13 @@ export async function PATCH(
         .maybeSingle()
       if (existingS?.series_status === 'active') {
         if (!parsed.data.replace) {
-          const DN = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
           const { data: existingTh } = await supabase.from('therapists').select('preferred_name').eq('id', existingS.therapist_id).maybeSingle()
           const { count: futureCount } = await supabase.from('sessions')
             .select('id', { count: 'exact', head: true })
             .eq('recurrence_group_id', existingS.id).eq('status', 'scheduled').gt('scheduled_at', new Date().toISOString())
           return NextResponse.json(
             {
-              error: `Este registro de ${ENTITY.patient} ya tiene una serie activa (${DN[existingS.day_of_week as number] ?? ''} ${String(existingS.time_of_day).slice(0, 5)}). Aprueba con "Reemplazar" para cancelarla automáticamente.`,
+              error: t('Este registro de {persona} ya tiene una serie activa ({dia} {hora}). Aprueba con "Reemplazar" para cancelarla automáticamente.', { dia: t(DIA_CORTO[existingS.day_of_week as number] ?? ''), hora: String(existingS.time_of_day).slice(0, 5) }),
               conflict: 'active_series',
               existing_series: {
                 id: existingS.id, day_of_week: existingS.day_of_week, time_of_day: existingS.time_of_day,
@@ -216,13 +219,13 @@ export async function PATCH(
 
         if (roomConflict) {
           return NextResponse.json(
-            { error: `${ENTITY.Room}: ya hay otra reserva en ese horario. No se puede aprobar.` },
+            { error: t('{Sala}: ya hay otra reserva en ese horario. No se puede aprobar.') },
             { status: 409 },
           )
         }
         if (therapistConflict) {
           return NextResponse.json(
-            { error: `${ENTITY.Therapist} ya tiene otra ${ENTITY.session} en ese horario. No se puede aprobar.` },
+            { error: t('{Profesional} ya tiene otra {sesion} en ese horario. No se puede aprobar.') },
             { status: 409 },
           )
         }
@@ -242,7 +245,7 @@ export async function PATCH(
       })
       .eq('id', id)
     if (cancelErr) {
-      return NextResponse.json({ error: GENERIC }, { status: 500 })
+      return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
     }
     const { ip, userAgent } = extractRequestMeta(request)
     await logAction({
@@ -271,7 +274,7 @@ export async function PATCH(
   if (parsed.data.decision === 'approve' && !HANDLED_APPROVE_TYPES.has(approval.type)) {
     console.error(`[approvals] unhandled approval type "${approval.type}" id=${id} — leaving pending`)
     return NextResponse.json(
-      { error: `El tipo "${approval.type}" no tiene implementación de aprobación. La solicitud permanece pendiente. Contacta al equipo de desarrollo.` },
+      { error: t('El tipo "{tipo}" no tiene implementación de aprobación. La solicitud permanece pendiente. Contacta al equipo de desarrollo.', { tipo: approval.type }) },
       { status: 422 },
     )
   }
@@ -291,7 +294,7 @@ export async function PATCH(
     if (unknown.length > 0) {
       console.error(`[patient_edit] unknown fields in approval ${id}: ${unknown.join(', ')}`)
       return NextResponse.json(
-        { error: `La solicitud contiene campos no permitidos: ${unknown.join(', ')}. La solicitud permanece pendiente — rechaza y solicita una nueva con solo los campos permitidos.` },
+        { error: t('La solicitud contiene campos no permitidos: {campos}. La solicitud permanece pendiente — rechaza y solicita una nueva con solo los campos permitidos.', { campos: unknown.join(', ') }) },
         { status: 422 },
       )
     }
@@ -316,7 +319,7 @@ export async function PATCH(
     .single()
   if (upErr || !updated) {
     if (upErr) console.error('[approvals] update:', upErr.message)
-    return NextResponse.json({ error: GENERIC }, { status: upErr ? 500 : 409 })
+    return NextResponse.json({ error: t(GENERIC) }, { status: upErr ? 500 : 409 })
   }
   let result: unknown = updated
 
@@ -461,7 +464,7 @@ export async function PATCH(
         ])
         if ((sessConflict?.length ?? 0) > 0 || (resConflict?.length ?? 0) > 0) {
           return NextResponse.json(
-            { error: `${ENTITY.Room}: ya hay otra reserva en ese horario. No se puede aprobar.` },
+            { error: t('{Sala}: ya hay otra reserva en ese horario. No se puede aprobar.') },
             { status: 409 },
           )
         }
@@ -478,7 +481,7 @@ export async function PATCH(
       if (evErr) {
         console.error('[calendar_event_request] event insert error:', JSON.stringify(evErr))
         return NextResponse.json(
-          { error: 'No se pudo crear el evento al aprobar la solicitud.' },
+          { error: t('No se pudo crear el evento al aprobar la solicitud.') },
           { status: 500 },
         )
       }
@@ -543,13 +546,13 @@ export async function PATCH(
       })
       if (roomConflict) {
         return NextResponse.json(
-          { error: `${ENTITY.Room}: ya hay otra reserva en ese horario. No se puede aprobar.` },
+          { error: t('{Sala}: ya hay otra reserva en ese horario. No se puede aprobar.') },
           { status: 409 },
         )
       }
       if (therapistConflict) {
         return NextResponse.json(
-          { error: `${ENTITY.Therapist} ya tiene una ${ENTITY.session} en ese horario. No se puede aprobar.` },
+          { error: t('{Profesional} ya tiene una {sesion} en ese horario. No se puede aprobar.') },
           { status: 409 },
         )
       }
@@ -607,7 +610,7 @@ export async function PATCH(
         .single()
 
       if (seriesError || !series) {
-        return NextResponse.json({ error: 'No se pudo crear la serie.' }, { status: 500 })
+        return NextResponse.json({ error: t('No se pudo crear la serie.') }, { status: 500 })
       }
 
       const seriesEnd = new Date(
@@ -723,6 +726,8 @@ export async function PATCH(
       const newTherapistId = payload.new_therapist_id
       const now = new Date().toISOString()
       const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
+      // Este resumen se guarda en la base (reviewer_notes): va siempre en español,
+      // nunca en el idioma de quien aprueba.
       const summaryParts: string[] = []
 
       const { data: patientData } = await supabase
@@ -875,7 +880,7 @@ export async function PATCH(
         if (toReject.length > 0) {
           await supabase.from('pending_approvals').update({
             status: 'rejected',
-            reviewer_notes: 'Rechazado automáticamente: el/la usuarix fue reasignadx a otro/a terapeutx (therapist_change aprobado). Si es necesario, el/la terapeutx nuevx puede recrear la solicitud.',
+            reviewer_notes: NOTAS_AUTOMATICAS.cambioDeProfesional,
             reviewed_by_user_id: profile.user_id,
             reviewed_at: now,
           }).in('id', toReject)

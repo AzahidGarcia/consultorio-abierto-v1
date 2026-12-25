@@ -1,6 +1,6 @@
 'use client'
 
-import { ENTITY, ERROR, SELECT } from '@/lib/labels'
+import { ERROR, SELECT } from '@/lib/labels'
 import * as React from 'react'
 import { CalendarPlus, Trash2, Loader2, Calendar } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
@@ -11,24 +11,27 @@ import { SelectField } from '@/components/ui/select'
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalBody, ModalFooter } from '@/components/ui/modal'
 import { toast } from '@/components/ui/toast'
 import type { CalendarEvent } from '@/types/database'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const DATE_FMT = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', timeZone: 'America/Mexico_City' })
-const TIME_FMT = new Intl.DateTimeFormat('es-MX', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' })
+const DATE_FMT = new Intl.DateTimeFormat(locale, { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', timeZone: 'America/Mexico_City' })
+const TIME_FMT = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' })
 
 interface Room { id: string; name: string; type: string }
 interface Props { events: CalendarEvent[]; rooms: Room[]; isSuperadmin: boolean }
 
 const DURATION_OPTIONS = [
-  { value: '60', label: '60 min' },
-  { value: '90', label: '90 min' },
-  { value: '120', label: '2 horas' },
-  { value: '180', label: '3 horas' },
-  { value: '240', label: '4 horas' },
-  { value: '360', label: '6 horas' },
-  { value: '480', label: '8 horas' },
+  { value: '60', label: marca('60 min') },
+  { value: '90', label: marca('90 min') },
+  { value: '120', label: marca('2 horas') },
+  { value: '180', label: marca('3 horas') },
+  { value: '240', label: marca('4 horas') },
+  { value: '360', label: marca('6 horas') },
+  { value: '480', label: marca('8 horas') },
 ]
 
 export function EventosClient({ events: initial, rooms, isSuperadmin }: Props) {
+  const { t } = useT()
   const canCreate = isSuperadmin
   const [events, setEvents] = React.useState(initial)
   const [showAdd, setShowAdd] = React.useState(false)
@@ -50,22 +53,22 @@ export function EventosClient({ events: initial, rooms, isSuperadmin }: Props) {
   const past = events.filter((e) => e.ends_at && new Date(e.ends_at) < new Date())
 
   const fetchSlots = async () => {
-    if (!form.room_id || !form.date) { toast.error(ERROR.selectRoomDate); return }
+    if (!form.room_id || !form.date) { toast.error(t(ERROR.selectRoomDate)); return }
     setLoadingSlots(true)
     try {
       const res = await fetch(`/api/rooms/${form.room_id}/availability?date=${form.date}&duration=${form.duration}`)
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'Error al consultar disponibilidad.'); return }
+      if (!res.ok) { toast.error(json?.error || t('Error al consultar disponibilidad.')); return }
       setAvailableSlots(json.available || [])
-      if (!json.available?.length) toast.error('No hay horarios disponibles ese día.')
-    } catch { toast.error('Error de red.')
+      if (!json.available?.length) toast.error(t('No hay horarios disponibles ese día.'))
+    } catch { toast.error(t('Error de red.'))
     } finally { setLoadingSlots(false) }
   }
 
   const handleAdd = async () => {
-    if (!form.title) { toast.error('El título es obligatorio.'); return }
-    if (!form.date) { toast.error('La fecha es obligatoria.'); return }
-    if (form.room_id && !form.slot) { toast.error('Selecciona un horario disponible.'); return }
+    if (!form.title) { toast.error(t('El título es obligatorio.')); return }
+    if (!form.date) { toast.error(t('La fecha es obligatoria.')); return }
+    if (form.room_id && !form.slot) { toast.error(t('Selecciona un horario disponible.')); return }
 
     const starts_at = form.room_id && form.slot
       ? new Date(`${form.date}T${form.slot}:00`).toISOString()
@@ -81,7 +84,7 @@ export function EventosClient({ events: initial, rooms, isSuperadmin }: Props) {
         body: JSON.stringify({ title: form.title, description: form.description, starts_at, ends_at, is_public: form.is_public }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'Error al crear.'); return }
+      if (!res.ok) { toast.error(json?.error || t('Error al crear.')); return }
 
       if (form.room_id && starts_at && ends_at) {
         await fetch('/api/room-reservations', {
@@ -91,22 +94,22 @@ export function EventosClient({ events: initial, rooms, isSuperadmin }: Props) {
       }
 
       setEvents((prev) => [...prev, json as CalendarEvent].sort((a, b) => a.starts_at.localeCompare(b.starts_at)))
-      toast.success('Evento creado.')
+      toast.success(t('Evento creado.'))
       setShowAdd(false)
       setForm({ title: '', description: '', is_public: true, room_id: '', date: '', slot: '', duration: '120' })
       setAvailableSlots([])
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setSaving(false) }
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('¿Eliminar este evento?')) return
+    if (!confirm(t('¿Eliminar este evento?'))) return
     setDeleting(id)
     try {
       await fetch(`/api/events/${id}`, { method: 'DELETE' })
       setEvents((prev) => prev.filter((e) => e.id !== id))
-      toast.success('Eliminado.')
-    } catch { toast.error('Error de red.')
+      toast.success(t('Eliminado.'))
+    } catch { toast.error(t('Error de red.'))
     } finally { setDeleting(null) }
   }
 
@@ -123,7 +126,7 @@ export function EventosClient({ events: initial, rooms, isSuperadmin }: Props) {
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="font-titulos font-semibold text-brand-text">{ev.title}</h3>
-                {ev.is_public && <Badge variant="info" className="text-xs">Público</Badge>}
+                {ev.is_public && <Badge variant="info" className="text-xs">{t('Público')}</Badge>}
               </div>
               <p className="text-sm text-brand-muted capitalize mt-0.5">
                 {DATE_FMT.format(new Date(ev.starts_at))} · {TIME_FMT.format(new Date(ev.starts_at))}
@@ -147,23 +150,23 @@ export function EventosClient({ events: initial, rooms, isSuperadmin }: Props) {
     <div>
       {canCreate && (
         <div className="flex justify-end mb-4">
-          <Button onClick={() => setShowAdd(true)} leftIcon={<CalendarPlus size={16} />}>Nuevo evento</Button>
+          <Button onClick={() => setShowAdd(true)} leftIcon={<CalendarPlus size={16} />}>{t('Nuevo evento')}</Button>
         </div>
       )}
 
       {events.length === 0 ? (
-        <Card><CardContent className="py-12 text-center text-brand-muted">No hay eventos registrados.</CardContent></Card>
+        <Card><CardContent className="py-12 text-center text-brand-muted">{t('No hay eventos registrados.')}</CardContent></Card>
       ) : (
         <div className="flex flex-col gap-6">
           {upcoming.length > 0 && (
             <div>
-              <h2 className="text-sm font-semibold text-brand-muted uppercase tracking-wide mb-3">Próximos</h2>
+              <h2 className="text-sm font-semibold text-brand-muted uppercase tracking-wide mb-3">{t('Próximos')}</h2>
               <div className="flex flex-col gap-3 stagger-list">{upcoming.map((ev) => <EventCard key={ev.id} ev={ev} />)}</div>
             </div>
           )}
           {past.length > 0 && (
             <div>
-              <h2 className="text-sm font-semibold text-brand-muted uppercase tracking-wide mb-3">Anteriores</h2>
+              <h2 className="text-sm font-semibold text-brand-muted uppercase tracking-wide mb-3">{t('Anteriores')}</h2>
               <div className="flex flex-col gap-3 opacity-60 stagger-list">{past.map((ev) => <EventCard key={ev.id} ev={ev} />)}</div>
             </div>
           )}
@@ -172,35 +175,35 @@ export function EventosClient({ events: initial, rooms, isSuperadmin }: Props) {
 
       <Modal open={showAdd} onOpenChange={(o) => { if (!o) { setShowAdd(false); setAvailableSlots([]) } }}>
         <ModalContent>
-          <ModalHeader><ModalTitle>Nuevo evento</ModalTitle></ModalHeader>
+          <ModalHeader><ModalTitle>{t('Nuevo evento')}</ModalTitle></ModalHeader>
           <ModalBody className="flex flex-col gap-4">
-            <Input label="Título *" value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} />
-            <Textarea label="Descripción" value={form.description} rows={2} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} />
+            <Input label={t('Título *')} value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} />
+            <Textarea label={t('Descripción')} value={form.description} rows={2} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} />
 
             <div className="border-t border-brand-border pt-3">
-              <p className="text-xs text-brand-muted mb-2">{`${ENTITY.Room} (opcional, si se necesita un lugar específico)`}</p>
+              <p className="text-xs text-brand-muted mb-2">{t('{Sala} (opcional, si se necesita un lugar específico)')}</p>
               <SelectField
-                label={ENTITY.Room}
+                label={t('{Sala}')}
                 value={form.room_id}
                 onValueChange={(v) => setForm((p) => ({ ...p, room_id: v }))}
-                options={[{ value: '', label: SELECT.noRoomSpecific }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]}
+                options={[{ value: '', label: t(SELECT.noRoomSpecific) }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]}
               />
             </div>
 
             {form.room_id ? (
               <>
                 <SelectField
-                  label="Duración"
+                  label={t('Duración')}
                   value={form.duration}
                   onValueChange={(v) => setForm((p) => ({ ...p, duration: v, slot: '' }))}
                   options={DURATION_OPTIONS}
                 />
-                <Input type="date" label="Fecha *" value={form.date}
+                <Input type="date" label={t('Fecha *')} value={form.date}
                   onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))} />
                 <Button variant="outline" size="sm"
                   disabled={!form.room_id || !form.date || loadingSlots}
                   onClick={fetchSlots} loading={loadingSlots}>
-                  Ver horarios disponibles
+                  {t('Ver horarios disponibles')}
                 </Button>
                 {availableSlots.length > 0 && (
                   <div>
@@ -224,7 +227,7 @@ export function EventosClient({ events: initial, rooms, isSuperadmin }: Props) {
                 )}
               </>
             ) : (
-              <Input type="date" label="Fecha *" value={form.date}
+              <Input type="date" label={t('Fecha *')} value={form.date}
                 onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))} />
             )}
 
@@ -232,14 +235,14 @@ export function EventosClient({ events: initial, rooms, isSuperadmin }: Props) {
               <input type="checkbox" checked={form.is_public}
                 onChange={(e) => setForm((p) => ({ ...p, is_public: e.target.checked }))}
                 className="rounded" />
-              <span>Mostrar en página web pública</span>
+              <span>{t('Mostrar en página web pública')}</span>
             </label>
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => { setShowAdd(false); setAvailableSlots([]) }}>Cancelar</Button>
+            <Button variant="ghost" onClick={() => { setShowAdd(false); setAvailableSlots([]) }}>{t('Cancelar')}</Button>
             <Button onClick={handleAdd} disabled={saving}
               leftIcon={saving ? <Loader2 size={16} className="animate-spin" /> : <CalendarPlus size={16} />}>
-              {saving ? 'Creando…' : 'Crear evento'}
+              {saving ? t('Creando…') : t('Crear evento')}
             </Button>
           </ModalFooter>
         </ModalContent>

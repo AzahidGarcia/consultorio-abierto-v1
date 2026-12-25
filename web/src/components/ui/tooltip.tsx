@@ -4,6 +4,7 @@ import * as React from 'react'
 import * as RTooltip from '@radix-ui/react-tooltip'
 import { HelpCircle } from 'lucide-react'
 import { GLOSSARY } from '@/lib/labels'
+import { useT } from '@/lib/idiomas/cliente'
 
 interface GlossaryItem {
   term: string
@@ -17,13 +18,14 @@ interface HelpTooltipProps {
 }
 
 export function HelpTooltip({ items, title, side = 'top' }: HelpTooltipProps) {
+  const { t } = useT()
   return (
     <RTooltip.Provider delayDuration={300}>
       <RTooltip.Root>
         <RTooltip.Trigger asChild>
           <button
             type="button"
-            aria-label="Ayuda"
+            aria-label={t('Ayuda')}
             className="inline-flex items-center justify-center rounded-full text-brand-muted hover:text-brand-teal transition-colors focus:outline-none focus:ring-1 focus:ring-brand-teal"
           >
             <HelpCircle size={14} />

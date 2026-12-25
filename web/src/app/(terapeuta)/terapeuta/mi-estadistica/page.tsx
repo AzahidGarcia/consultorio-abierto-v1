@@ -1,14 +1,17 @@
-import { ENTITY, PATIENT_STATUS_LABEL } from '@/lib/labels'
+import { PATIENT_STATUS_LABEL } from '@/lib/labels'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
 import { PageHeader } from '@/components/layout/header'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { formatMxn } from '@/lib/utils'
 import { siteConfig } from '@/config/site'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Mi Estadística' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Mi Estadística') }
+}
 export const dynamic = 'force-dynamic'
 
 function startOfMonth(date: Date) {
@@ -49,6 +52,7 @@ function StatCard({
 }
 
 export default async function MiEstadisticaPage() {
+  const { t, locale, formatMxn } = await getT()
   const profile = await requireRole(['admin'])
 
   if (!profile.therapist_id) {
@@ -122,7 +126,7 @@ export default async function MiEstadisticaPage() {
     { total: 0, therapist: 0, assoc: 0 },
   )
 
-  const monthName = now.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })
+  const monthName = now.toLocaleDateString(locale, { month: 'long', year: 'numeric' })
   const yearLabel = now.getFullYear().toString()
 
   type SessionRow = { id: string; scheduled_at: string; status: string; duration_minutes: number; patient: { preferred_name?: string; full_name?: string } | null }
@@ -132,45 +136,45 @@ export default async function MiEstadisticaPage() {
   const recentPayments = (recentPaymentsRes.data as PaymentDetailRow[] || [])
 
   const STATUS_LABEL: Record<string, string> = {
-    scheduled: 'Agendada', confirmed: 'Confirmada', attended: 'Realizada',
-    cancelled: 'Cancelada', cancelled_free: 'Cancelada', cancelled_billed: 'Cancelada · cobro', no_show: 'No asistió',
+    scheduled: t('Agendada'), confirmed: t('Confirmada'), attended: t('Realizada'),
+    cancelled: t('Cancelada'), cancelled_free: t('Cancelada'), cancelled_billed: t('Cancelada · cobro'), no_show: t('No asistió'),
   }
 
   return (
     <div>
       <PageHeader
-        title="Mi Estadística"
-        description={`Resumen de tu actividad, ingresos y contribución a ${siteConfig.name}.`}
+        title={t('Mi Estadística')}
+        description={t('Resumen de tu actividad, ingresos y contribución a {nombre}.', { nombre: siteConfig.name })}
       />
 
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3">Este mes — {monthName}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3">{t('Este mes — {monthName}', { monthName })}</p>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6 stagger-list">
-        <StatCard label={`${ENTITY.Sessions} realizadas`} value={String(sessionsMonthRes.count ?? 0)} sub="con estatus 'Realizada'" accent="blue" />
-        <StatCard label="Ingresos totales" value={formatMxn(sumMonth.total)} sub="suma de cobros del mes" accent="green" />
-        <StatCard label="Tu parte" value={formatMxn(sumMonth.therapist)} sub="ingresos que te corresponden" accent="teal" />
-        <StatCard label="Aporte a la organización" value={formatMxn(sumMonth.assoc)} sub="contribución del mes" accent="purple" />
+        <StatCard label={t('{Sesiones} realizadas')} value={String(sessionsMonthRes.count ?? 0)} sub={t('con estatus \'Realizada\'')} accent={t('blue')} />
+        <StatCard label={t('Ingresos totales')} value={formatMxn(sumMonth.total)} sub={t('suma de cobros del mes')} accent={t('green')} />
+        <StatCard label={t('Tu parte')} value={formatMxn(sumMonth.therapist)} sub={t('ingresos que te corresponden')} accent={t('teal')} />
+        <StatCard label={t('Aporte a la organización')} value={formatMxn(sumMonth.assoc)} sub={t('contribución del mes')} accent={t('purple')} />
       </div>
 
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3">Acumulado {yearLabel}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3">{t('Acumulado {yearLabel}', { yearLabel })}</p>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8 stagger-list">
-        <StatCard label={`${ENTITY.Sessions} realizadas`} value={String(sessionsYearRes.count ?? 0)} accent="blue" />
-        <StatCard label="Ingresos totales" value={formatMxn(sumYear.total)} accent="green" />
-        <StatCard label="Tu parte" value={formatMxn(sumYear.therapist)} accent="teal" />
-        <StatCard label="Aporte a la organización" value={formatMxn(sumYear.assoc)} accent="purple" />
+        <StatCard label={t('{Sesiones} realizadas')} value={String(sessionsYearRes.count ?? 0)} accent={t('blue')} />
+        <StatCard label={t('Ingresos totales')} value={formatMxn(sumYear.total)} accent={t('green')} />
+        <StatCard label={t('Tu parte')} value={formatMxn(sumYear.therapist)} accent={t('teal')} />
+        <StatCard label={t('Aporte a la organización')} value={formatMxn(sumYear.assoc)} accent={t('purple')} />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8">
-        <StatCard label={`${ENTITY.Patients} en atención`} value={String(patientsRes.count ?? 0)} sub={`${PATIENT_STATUS_LABEL.active} o ${PATIENT_STATUS_LABEL.paused.toLowerCase()}`} accent="teal" />
+        <StatCard label={t('{Personas} en atención')} value={String(patientsRes.count ?? 0)} sub={`${PATIENT_STATUS_LABEL.active} o ${PATIENT_STATUS_LABEL.paused.toLowerCase()}`} accent={t('teal')} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Últimas {ENTITY.sessions}</CardTitle>
+            <CardTitle className="text-sm">{t('Últimas {sesiones}')}</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             {recentSessions.length === 0 ? (
-              <p className="px-5 pb-4 text-xs text-brand-muted">Sin {ENTITY.sessions} registradas.</p>
+              <p className="px-5 pb-4 text-xs text-brand-muted">{t('Sin {sesiones} registradas.')}</p>
             ) : (
               <ul className="divide-y divide-brand-border">
                 {recentSessions.map((s) => (
@@ -180,7 +184,7 @@ export default async function MiEstadisticaPage() {
                         {s.patient?.preferred_name || s.patient?.full_name || '—'}
                       </p>
                       <p className="text-xs text-brand-muted">
-                        {new Date(s.scheduled_at).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' })}
+                        {new Date(s.scheduled_at).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })}
                         {' · '}{s.duration_minutes} min
                       </p>
                     </div>
@@ -200,11 +204,11 @@ export default async function MiEstadisticaPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Últimos pagos</CardTitle>
+            <CardTitle className="text-sm">{t('Últimos pagos')}</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             {recentPayments.length === 0 ? (
-              <p className="px-5 pb-4 text-xs text-brand-muted">Sin pagos registrados.</p>
+              <p className="px-5 pb-4 text-xs text-brand-muted">{t('Sin pagos registrados.')}</p>
             ) : (
               <ul className="divide-y divide-brand-border">
                 {recentPayments.map((p) => (
@@ -213,12 +217,12 @@ export default async function MiEstadisticaPage() {
                       <p className="text-sm font-medium text-brand-text">{formatMxn(p.amount)}</p>
                       <p className="text-xs text-brand-muted">
                         {p.patient?.preferred_name || p.patient?.full_name || '—'}
-                        {' · '}{new Date(p.created_at).toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })}
+                        {' · '}{new Date(p.created_at).toLocaleDateString(locale, { day: '2-digit', month: 'short' })}
                       </p>
                     </div>
                     <div className="text-right">
                       <p className="text-xs text-brand-teal font-medium">+{formatMxn(p.therapist_share)}</p>
-                      <p className="text-xs text-brand-muted">{formatMxn(p.association_share)} organización</p>
+                      <p className="text-xs text-brand-muted">{t('{monto} organización', { monto: formatMxn(p.association_share) })}</p>
                     </div>
                   </li>
                 ))}

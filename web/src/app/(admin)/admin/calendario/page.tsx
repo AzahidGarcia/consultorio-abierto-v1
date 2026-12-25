@@ -1,4 +1,3 @@
-import { ENTITY } from '@/lib/labels'
 import type { Metadata } from 'next'
 import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
@@ -7,11 +6,16 @@ import { CalendarioClient } from './calendario-client'
 import { ExportButton } from '@/components/shared/export-button'
 import { getSystemConfig } from '@/lib/system-config'
 import { lunesDeLaSemanaCDMX } from '@/lib/domain/tiempo'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Calendario' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Calendario') }
+}
 export const dynamic = 'force-dynamic'
 
 export default async function CalendarioPage() {
+  const { t } = await getT()
   const profile = await requireRole(['superadmin', 'readonly'])
   const supabase = await createServerClient()
 
@@ -41,9 +45,9 @@ export default async function CalendarioPage() {
   return (
     <div>
       <PageHeader
-        title="Calendario"
-        description={`${ENTITY.Sessions} y eventos de la semana pasada, esta semana y las dos siguientes.`}
-        actions={profile.role === 'superadmin' ? <ExportButton entity="sessions" label={`Exportar ${ENTITY.sessions}`} /> : undefined}
+        title={t('Calendario')}
+        description={t('{Sesiones} y eventos de la semana pasada, esta semana y las dos siguientes.')}
+        actions={profile.role === 'superadmin' ? <ExportButton entity={t('sessions')} label={t('Exportar {sesiones}')} /> : undefined}
       />
       <CalendarioClient
         sessions={(sessionsRes.data || []) as never[]}

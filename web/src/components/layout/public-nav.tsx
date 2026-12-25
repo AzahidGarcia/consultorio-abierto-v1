@@ -8,18 +8,21 @@ import { Logo } from './logo'
 import { cn } from '@/lib/utils'
 import { siteConfig } from '@/config/site'
 import { T } from '@/config/nichos'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
 
 // La entrada "Donantes" solo aparece si los donativos están encendidos
 // (NEXT_PUBLIC_DONATIVOS_ACTIVOS o el preset del nicho).
 const LINKS = [
-  { href: '/terapeutas', label: T.tituloProfesionales },
-  { href: '/eventos', label: 'Eventos' },
-  { href: '/como-agendar', label: 'Cómo Agendar' },
-  ...(siteConfig.donations.enabled ? [{ href: '/donantes', label: 'Donantes' }] : []),
-  { href: '/contacto', label: 'Contacto' },
+  { href: '/terapeutas', label: t(T.tituloProfesionales) },
+  { href: '/eventos', label: marca('Eventos') },
+  { href: '/como-agendar', label: marca('Cómo Agendar') },
+  ...(siteConfig.donations.enabled ? [{ href: '/donantes', label: marca('Donantes') }] : []),
+  { href: '/contacto', label: marca('Contacto') },
 ]
 
 export function PublicNav() {
+  const { t } = useT()
   const pathname = usePathname()
   const [open, setOpen] = React.useState(false)
   const [scrolled, setScrolled] = React.useState(false)
@@ -45,7 +48,7 @@ export function PublicNav() {
         <Logo size="md" />
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-1" aria-label="Navegación principal">
+        <nav className="hidden md:flex items-center gap-1" aria-label={t('Navegación principal')}>
           {LINKS.map((l) => {
             const active = pathname === l.href
             return (
@@ -70,11 +73,11 @@ export function PublicNav() {
             href={siteConfig.social.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Instagram de ${siteConfig.name}`}
+            aria-label={t('Instagram de {nombre}', { nombre: siteConfig.name })}
             className="p-2 rounded-lg text-brand-muted hover:text-brand-text hover:bg-brand-surface-2 transition-colors duration-200"
           >
             <svg
-              xmlns="http://www.w3.org/2000/svg"
+              xmlns={t('http://www.w3.org/2000/svg')}
               width="18"
               height="18"
               viewBox="0 0 24 24"
@@ -96,13 +99,13 @@ export function PublicNav() {
             href="/login"
             className="ml-1 inline-flex items-center justify-center h-9 px-4 rounded-lg border border-brand-teal/40 bg-brand-teal/10 text-sm font-medium text-brand-teal hover:bg-brand-teal/20 hover:border-brand-teal/60 transition-all duration-200 active:scale-[0.97]"
           >
-            Iniciar sesión
+            {t('Iniciar sesión')}
           </Link>
         </nav>
 
         {/* Mobile hamburger */}
         <button
-          aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+          aria-label={open ? t('Cerrar menú') : t('Abrir menú')}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
           className="md:hidden p-2 rounded-lg hover:bg-brand-surface-2 text-brand-text transition-colors duration-150"
@@ -127,7 +130,7 @@ export function PublicNav() {
           open ? 'max-h-[400px] opacity-100' : 'max-h-0 opacity-0',
         )}
       >
-        <nav className="px-4 py-3 flex flex-col gap-1" aria-label="Menú móvil">
+        <nav className="px-4 py-3 flex flex-col gap-1" aria-label={t('Menú móvil')}>
           {LINKS.map((l, i) => {
             const active = pathname === l.href
             return (
@@ -156,7 +159,7 @@ export function PublicNav() {
             onClick={() => setOpen(false)}
             className="mt-1 px-3 py-2.5 text-sm font-medium text-brand-teal rounded-lg border border-brand-teal/30 bg-brand-teal/8 hover:bg-brand-teal/15 transition-colors duration-150"
           >
-            Iniciar sesión
+            {t('Iniciar sesión')}
           </Link>
         </nav>
       </div>

@@ -6,55 +6,61 @@ import { Badge } from '@/components/ui/badge'
 import { ScrollReveal } from '@/components/ui/scroll-reveal'
 import { siteConfig } from '@/config/site'
 import { NICHO, T } from '@/config/nichos'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-export const metadata: Metadata = {
-  title: 'Cómo agendar',
-  description: `Pasos para agendar tu ${T.sesion.singular} en ${siteConfig.name}.`,
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return {
+  title: t('Cómo agendar'),
+  description: t('Pasos para agendar tu {sesion} en {nombre}.', { nombre: siteConfig.name }),
+}
 }
 
 const STEPS = [
   {
     n: '01',
     color: 'brand-teal',
-    gradient: 'from-brand-teal/20 to-brand-teal/5',
+    gradient: marca('from-brand-teal/20 to-brand-teal/5'),
     border: 'border-brand-teal/35',
     text: 'text-brand-teal',
-    title: 'Escríbenos por WhatsApp',
-    desc: 'Cuéntanos en pocas palabras qué buscas. Te responde una persona del equipo de coordinación, no un bot.',
+    title: marca('Escríbenos por WhatsApp'),
+    desc: marca('Cuéntanos en pocas palabras qué buscas. Te responde una persona del equipo de coordinación, no un bot.'),
   },
   {
     n: '02',
     color: 'brand-teal',
-    gradient: 'from-brand-teal/20 to-brand-teal/5',
+    gradient: marca('from-brand-teal/20 to-brand-teal/5'),
     border: 'border-brand-teal/35',
     text: 'text-brand-teal',
-    title: 'Definimos tu cuota',
-    desc: 'Conversamos sobre tu situación para ajustar una cuota sostenible para ti, desde la cuota base hasta lugares completamente gratuitos.',
+    title: marca('Definimos tu cuota'),
+    desc: marca('Conversamos sobre tu situación para ajustar una cuota sostenible para ti, desde la cuota base hasta lugares completamente gratuitos.'),
   },
   {
     n: '03',
     color: 'brand-teal',
-    gradient: 'from-brand-teal/20 to-brand-teal/5',
+    gradient: marca('from-brand-teal/20 to-brand-teal/5'),
     border: 'border-brand-teal/35',
     text: 'text-brand-teal',
-    title: `Te asignamos ${T.profesional.singular}`,
-    desc: `Según tus necesidades y disponibilidad, buscamos ${T.profesional.singular} con el perfil más adecuado. Puedes solicitar cambio si la dinámica no fluye.`,
+    title: marca('Te asignamos {profesional}'),
+    desc: marca('Según tus necesidades y disponibilidad, buscamos {profesional} con el perfil más adecuado. Puedes solicitar cambio si la dinámica no fluye.'),
   },
   {
     n: '04',
     color: 'brand-teal',
-    gradient: 'from-brand-teal/20 to-brand-teal/5',
+    gradient: marca('from-brand-teal/20 to-brand-teal/5'),
     border: 'border-brand-teal/35',
     text: 'text-brand-teal',
-    title: 'Empiezas',
+    title: marca('Empiezas'),
     desc: `Tu primera ${T.sesion.singular} (de unos ${NICHO.sugerido.duracionSesionMin} minutos) incluye una entrevista inicial. Después acuerdas la frecuencia (típicamente semanal) y modalidad (presencial o videollamada).`,
   },
 ]
 
-export default function ComoAgendarPage() {
+export default async function ComoAgendarPage() {
+  const { t } = await getT()
   const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_COORDINATOR || ''
   const waLink = whatsapp
-    ? `https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hola, quiero agendar una ${T.sesion.singular}.`)}`
+    ? `https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(t('Hola, quiero agendar una {sesion}.'))}`
     : '/contacto'
 
   return (
@@ -71,12 +77,12 @@ export default function ComoAgendarPage() {
 
       <div className="relative mx-auto max-w-3xl px-4 py-14 md:py-20">
         <ScrollReveal>
-          <Badge variant="teal" className="mb-3">Proceso de ingreso</Badge>
+          <Badge variant="teal" className="mb-3">{t('Proceso de ingreso')}</Badge>
           <h1 className="font-titulos text-3xl md:text-5xl font-bold leading-tight">
-            {`Cómo agendar tu ${T.sesion.singular}`}
+            {t('Cómo agendar tu {sesion}')}
           </h1>
           <p className="mt-4 text-brand-muted text-lg leading-relaxed max-w-xl">
-            Queremos que el primer paso sea fácil. Aquí te contamos cómo funciona.
+            {t('Queremos que el primer paso sea fácil. Aquí te contamos cómo funciona.')}
           </p>
         </ScrollReveal>
 
@@ -93,7 +99,7 @@ export default function ComoAgendarPage() {
 
           <div className="flex flex-col gap-8">
             {STEPS.map((step, i) => (
-              <ScrollReveal key={step.n} delay={i * 90} direction="left">
+              <ScrollReveal key={step.n} delay={i * 90} direction={t('left')}>
                 <div className="flex gap-5 items-start">
                   {/* Circle badge */}
                   <div
@@ -123,12 +129,12 @@ export default function ComoAgendarPage() {
           <div className="mt-12 flex flex-col sm:flex-row gap-3 items-start">
             <a href={waLink} target="_blank" rel="noopener noreferrer">
               <Button size="lg" leftIcon={<MessageCircle size={18} />} className="btn-pulse-glow">
-                Empezar por WhatsApp
+                {t('Empezar por WhatsApp')}
               </Button>
             </a>
             <Link href="/terapeutas">
               <Button size="lg" variant="outline" rightIcon={<ArrowRight size={18} />}>
-                {`Ver ${T.profesional.plural}`}
+                {t('Ver {profesionales}')}
               </Button>
             </Link>
           </div>

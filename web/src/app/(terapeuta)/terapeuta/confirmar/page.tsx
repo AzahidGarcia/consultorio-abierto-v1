@@ -1,4 +1,4 @@
-import { ENTITY, ERROR } from '@/lib/labels'
+import { ERROR } from '@/lib/labels'
 import type { Metadata } from 'next'
 import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
@@ -7,17 +7,22 @@ import { PageHeader } from '@/components/layout/header'
 import { Card, CardContent } from '@/components/ui/card'
 import { startOfDayCDMX, startOfWeekCDMX } from '@/lib/utils'
 import { ConfirmarClient } from './confirmar-client'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: `Confirmar ${ENTITY.sessions}` }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Confirmar {sesiones}') }
+}
 export const dynamic = 'force-dynamic'
 
 export default async function ConfirmarPage() {
+  const { t } = await getT()
   const profile = await requireRole(['admin'])
   if (!profile.therapist_id) {
     return (
       <Card>
         <CardContent className="py-12 text-center text-brand-muted">
-          {ERROR.profileNotLinked}
+          {t(ERROR.profileNotLinked)}
         </CardContent>
       </Card>
     )
@@ -78,8 +83,8 @@ export default async function ConfirmarPage() {
   return (
     <div>
       <PageHeader
-        title="Confirmar hoy"
-        description={`Marca asistencia, registra ${ENTITY.notes} y pagos en efectivo.`}
+        title={t('Confirmar hoy')}
+        description={t('Marca asistencia, registra {notas} y pagos en efectivo.')}
       />
       <ConfirmarClient
         sessions={todaySessions}

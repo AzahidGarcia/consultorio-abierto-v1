@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useT } from '@/lib/idiomas/cliente'
 
 interface ScrollRevealProps {
   children: ReactNode
@@ -24,6 +25,7 @@ export function ScrollReveal({
   direction = 'up',
   distance,
 }: ScrollRevealProps) {
+  const { t } = useT()
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -41,8 +43,8 @@ export function ScrollReveal({
     el.style.opacity = '0'
     el.style.transform = initTransform
     el.style.transition = [
-      `opacity 550ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
-      `transform 550ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
+      t('opacity 550ms cubic-bezier(0.16, 1, 0.3, 1) {delay}ms', { delay }),
+      t('transform 550ms cubic-bezier(0.16, 1, 0.3, 1) {delay}ms', { delay }),
     ].join(', ')
 
     const observer = new IntersectionObserver(
@@ -53,7 +55,7 @@ export function ScrollReveal({
           observer.disconnect()
         }
       },
-      { threshold: 0.06, rootMargin: '0px 0px -20px 0px' },
+      { threshold: 0.06, rootMargin: t('0px 0px -20px 0px') },
     )
     observer.observe(el)
     return () => observer.disconnect()

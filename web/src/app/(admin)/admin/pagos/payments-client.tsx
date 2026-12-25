@@ -28,9 +28,11 @@ import {
   ModalFooter,
 } from '@/components/ui/modal'
 import { toast } from '@/components/ui/toast'
-import { formatDateTime, formatMxn, weekLabel } from '@/lib/utils'
+import { weekLabel } from '@/lib/utils'
 import { siteConfig } from '@/config/site'
 import { toCsv } from '@/lib/csv'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
 
 interface Payment {
   id: string
@@ -51,12 +53,12 @@ interface Payment {
 type Period = 'week' | 'biweekly' | 'month' | 'quarter' | 'semester' | 'year'
 
 const PERIOD_OPTIONS: Array<{ value: Period; label: string }> = [
-  { value: 'week',     label: 'Semanal' },
-  { value: 'biweekly', label: 'Quincenal' },
-  { value: 'month',    label: 'Mensual' },
-  { value: 'quarter',  label: 'Trimestral' },
-  { value: 'semester', label: 'Semestral' },
-  { value: 'year',     label: 'Anual' },
+  { value: 'week',     label: marca('Semanal') },
+  { value: 'biweekly', label: marca('Quincenal') },
+  { value: 'month',    label: marca('Mensual') },
+  { value: 'quarter',  label: marca('Trimestral') },
+  { value: 'semester', label: marca('Semestral') },
+  { value: 'year',     label: marca('Anual') },
 ]
 
 // Returns "lun. 2 jun. − sáb. 7 jun." for an ISO week label
@@ -72,7 +74,7 @@ function weekToRange(label: string): string {
   const sat = new Date(mon)
   sat.setUTCDate(mon.getUTCDate() + 5)
   const fmt = (d: Date) =>
-    d.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+    d.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
   return `${fmt(mon)} − ${fmt(sat)}`
 }
 
@@ -101,6 +103,7 @@ export function PaymentsClient({
   currentPeriod = 'week',
   currentTherapistId = '',
 }: Props) {
+  const { t, formatMxn, formatDateTime } = useT()
   const [payments, setPayments] = React.useState(initialPayments)
   const router = useRouter()
   const [registerOpen, setRegisterOpen] = React.useState(false)
@@ -146,7 +149,7 @@ export function PaymentsClient({
     const map = new Map<string, { name: string; total: number }>()
     payments.forEach((p) => {
       const id = p.therapist?.id || 'sin'
-      const name = p.therapist?.preferred_name || p.therapist?.full_name || 'Sin asignar'
+      const name = p.therapist?.preferred_name || p.therapist?.full_name || t('Sin asignar')
       const cur = map.get(id) || { name, total: 0 }
       cur.total += Number(p.therapist_share || 0)
       map.set(id, cur)
@@ -176,11 +179,11 @@ export function PaymentsClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ receipt_verified: value }),
       })
-      if (!res.ok) { toast.error('No se pudo actualizar.'); return }
+      if (!res.ok) { toast.error(t('No se pudo actualizar.')); return }
       setPayments((prev) => prev.map((p) => (p.id === id ? { ...p, receipt_verified: value } : p)))
-      toast.success('Recibo actualizado.')
+      toast.success(t('Recibo actualizado.'))
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     }
   }
 
@@ -193,22 +196,22 @@ export function PaymentsClient({
         paciente: p.patient?.preferred_name || p.patient?.full_name || '',
         terapeuta: p.therapist?.preferred_name || p.therapist?.full_name || '',
         monto: p.amount,
-        metodo: p.payment_method === 'transfer' ? 'Transferencia' : 'Efectivo',
-        verificado: p.receipt_verified ? 'Sí' : 'No',
+        metodo: p.payment_method === 'transfer' ? t('Transferencia') : t('Efectivo'),
+        verificado: p.receipt_verified ? t('Sí') : 'No',
         parte_terapeuta: p.therapist_share,
         parte_organizacion: p.association_share,
         notas: p.verification_notes || '',
       }))
       const csv = toCsv(rows, [
-        { key: 'fecha', label: 'Fecha' },
-        { key: 'paciente', label: ENTITY.Patient },
-        { key: 'terapeuta', label: ENTITY.Therapist },
-        { key: 'monto', label: 'Monto' },
-        { key: 'metodo', label: 'Método' },
-        { key: 'verificado', label: 'Verificado' },
-        { key: 'parte_terapeuta', label: `Parte de ${ENTITY.therapist}` },
-        { key: 'parte_organizacion', label: 'Parte organización' },
-        { key: 'notas', label: 'Notas' },
+        { key: 'fecha', label: t('Fecha') },
+        { key: 'paciente', label: t('{Persona}') },
+        { key: 'terapeuta', label: t('{Profesional}') },
+        { key: 'monto', label: t('Monto') },
+        { key: 'metodo', label: t('Método') },
+        { key: 'verificado', label: t('Verificado') },
+        { key: 'parte_terapeuta', label: t('Parte de {profesional}') },
+        { key: 'parte_organizacion', label: t('Parte organización') },
+        { key: 'notas', label: t('Notas') },
       ])
       // Descarga en el navegador con un enlace temporal
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })
@@ -220,7 +223,7 @@ export function PaymentsClient({
       URL.revokeObjectURL(url)
     } catch (e) {
       console.error(e)
-      toast.error('No se pudo exportar.')
+      toast.error(t('No se pudo exportar.'))
     }
   }
 
@@ -238,8 +241,8 @@ export function PaymentsClient({
   }
 
   const therapistOptions = [
-    { value: '', label: `${SELECT.allInclusive} (${ENTITY.therapists})` },
-    ...therapists.map((t) => ({ value: t.id, label: t.preferred_name || t.full_name })),
+    { value: '', label: t('{allInclusive} ({profesionales})', { allInclusive: t(SELECT.allInclusive) }) },
+    ...therapists.map((item) => ({ value: item.id, label: item.preferred_name || item.full_name })),
   ]
 
   const weekRange = currentPeriod === 'week' ? weekToRange(currentWeek) : ''
@@ -249,7 +252,7 @@ export function PaymentsClient({
       {/* Filter bar */}
       <div className="flex flex-wrap items-end gap-3 p-4 bg-brand-surface border border-brand-border rounded-xl">
         <div className="flex flex-col gap-1 min-w-[140px]">
-          <label className="text-xs text-brand-muted">Período</label>
+          <label className="text-xs text-brand-muted">{t('Período')}</label>
           <select
             value={currentPeriod}
             onChange={(e) => applyFilters(e.target.value as Period, currentTherapistId)}
@@ -261,7 +264,7 @@ export function PaymentsClient({
           </select>
         </div>
         <div className="flex flex-col gap-1 min-w-[180px]">
-          <label className="text-xs text-brand-muted">{ENTITY.Therapist}</label>
+          <label className="text-xs text-brand-muted">{t('{Profesional}')}</label>
           <select
             value={currentTherapistId}
             onChange={(e) => applyFilters(currentPeriod, e.target.value)}
@@ -274,18 +277,17 @@ export function PaymentsClient({
         </div>
         {currentPeriod === 'week' ? (
           <div className="flex items-center gap-2 ml-auto">
-            <Button variant="outline" size="icon" onClick={() => goToWeek(-1)} aria-label="Semana anterior">
+            <Button variant="outline" size="icon" onClick={() => goToWeek(-1)} aria-label={t('Semana anterior')}>
               <ChevronLeft size={16} />
             </Button>
             <div className="text-center min-w-[200px]">
               <p className="text-sm font-medium text-brand-text whitespace-nowrap">
-                Semana {currentWeek}
-              </p>
+                {t('Semana {currentWeek}', { currentWeek })}</p>
               {weekRange && (
                 <p className="text-xs text-brand-muted mt-0.5">{weekRange}</p>
               )}
             </div>
-            <Button variant="outline" size="icon" onClick={() => goToWeek(1)} aria-label="Semana siguiente">
+            <Button variant="outline" size="icon" onClick={() => goToWeek(1)} aria-label={t('Semana siguiente')}>
               <ChevronRight size={16} />
             </Button>
           </div>
@@ -296,13 +298,13 @@ export function PaymentsClient({
 
       <div className="flex flex-wrap items-center gap-2 justify-end">
         <Button variant="outline" leftIcon={<Download size={16} />} onClick={exportCsv}>
-          Exportar
+          {t('Exportar')}
         </Button>
         <Button variant="subtle" onClick={() => setDonationOpen(true)} leftIcon={<Heart size={16} />}>
-          Registrar donación
+          {t('Registrar donación')}
         </Button>
         <Button onClick={() => setRegisterOpen(true)} leftIcon={<Plus size={16} />}>
-          Registrar pago
+          {t('Registrar pago')}
         </Button>
       </div>
 
@@ -312,10 +314,10 @@ export function PaymentsClient({
           <div className="flex items-center justify-between gap-2 mb-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-brand-orange flex items-center gap-2">
               <AlertCircle size={14} />
-              Pagos pendientes por cobrar ({dueSessions.length})
+              {t('Pagos pendientes por cobrar ({n})', { n: dueSessions.length })}
             </p>
             <p className="text-xs text-brand-muted">
-              {ENTITY.Sessions} con asistencia registrada pero sin pago aún.
+              {t('{Sesiones} con asistencia registrada pero sin pago aún.')}
             </p>
           </div>
           <ul className="divide-y divide-brand-border/60">
@@ -327,13 +329,13 @@ export function PaymentsClient({
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-brand-text">{name}</p>
                     <p className="text-xs text-brand-muted">
-                      {formatDateTime(s.scheduled_at)} · {s.status === 'attended' ? 'Asistió' : s.status}
-                      {fee > 0 && <> · sugerido {formatMxn(fee)}</>}
+                      {formatDateTime(s.scheduled_at)} · {s.status === 'attended' ? t('Asistió') : s.status}
+                      {fee > 0 && <>{t('· sugerido {monto}', { monto: formatMxn(fee) })}</>}
                     </p>
                   </div>
                   <Button size="sm" variant="outline" leftIcon={<DollarSign size={14} />}
                     onClick={() => setChargeTarget(s)}>
-                    Cobrar
+                    {t('Cobrar')}
                   </Button>
                 </li>
               )
@@ -346,37 +348,34 @@ export function PaymentsClient({
       {grandTotal > 0 && (
         <div className="rounded-xl border border-brand-border bg-brand-surface p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3">
-            Resumen de distribución — {currentWeek}
-          </p>
+            {t('Resumen de distribución — {currentWeek}', { currentWeek })}</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <p className="text-xs text-brand-muted">Total recaudado</p>
+              <p className="text-xs text-brand-muted">{t('Total recaudado')}</p>
               <p className="font-titulos text-lg font-bold text-brand-text">{formatMxn(grandTotal)}</p>
-              <p className="text-xs text-brand-muted mt-0.5">Efectivo: {formatMxn(cashTotal)} · Transferencia: {formatMxn(transferTotal)}</p>
+              <p className="text-xs text-brand-muted mt-0.5">{t('Efectivo: {monto} · Transferencia: {monto2}', { monto: formatMxn(cashTotal), monto2: formatMxn(transferTotal) })}</p>
             </div>
             <div>
-              <p className="text-xs text-brand-muted">Organización (total)</p>
+              <p className="text-xs text-brand-muted">{t('Organización (total)')}</p>
               <p className="font-titulos text-lg font-bold text-brand-green">{formatMxn(associationDue)}</p>
               <p className="text-xs text-brand-muted mt-0.5">
-                Transferencias: {formatMxn(payments.filter(p=>p.payment_method==='transfer').reduce((s,p)=>s+Number(p.association_share||0),0))}
-                {cashOrgOwed > 0 && <> · Adeudo efectivo: +{formatMxn(cashOrgOwed)}</>}
+                {t('Transferencias: {monto}', { monto: formatMxn(payments.filter(p=>p.payment_method==='transfer').reduce((s,p)=>s+Number(p.association_share||0),0)) })}{cashOrgOwed > 0 && <>{t('· Adeudo efectivo: +{monto}', { monto: formatMxn(cashOrgOwed) })}</>}
               </p>
             </div>
             <div>
-              <p className="text-xs text-brand-muted">{ENTITY.Therapists} (parte bruta)</p>
+              <p className="text-xs text-brand-muted">{t('{Therapists} (parte bruta)', { Therapists: t(ENTITY.Therapists) })}</p>
               <p className="font-titulos text-lg font-bold text-brand-teal">{formatMxn(therapistDue)}</p>
               <p className="text-xs text-brand-muted mt-0.5">
-                Por transferencia: {formatMxn(transferTherapistShare)}
-                {cashOrgOwed > 0 && <> · Adeudo efectivo: −{formatMxn(cashOrgOwed)}</>}
+                {t('Por transferencia: {monto}', { monto: formatMxn(transferTherapistShare) })}{cashOrgOwed > 0 && <>{t('· Adeudo efectivo: −{monto}', { monto: formatMxn(cashOrgOwed) })}</>}
               </p>
             </div>
             <div>
-              <p className="text-xs text-brand-muted">Neto a depositar a {ENTITY.therapists}</p>
+              <p className="text-xs text-brand-muted">{t('Neto a depositar a {profesionales}')}</p>
               <p className={`font-titulos text-lg font-bold ${therapistNetTransfer >= 0 ? 'text-brand-blue' : 'text-brand-orange'}`}>
-                {therapistNetTransfer >= 0 ? formatMxn(therapistNetTransfer) : `−${formatMxn(Math.abs(therapistNetTransfer))} (arrastra)`}
+                {therapistNetTransfer >= 0 ? formatMxn(therapistNetTransfer) : t('−{monto} (arrastra)', { monto: formatMxn(Math.abs(therapistNetTransfer)) })}
               </p>
               <p className="text-xs text-brand-muted mt-0.5">
-                {cashOrgOwed > 0 ? 'Transferencias − adeudos efectivo' : 'De las transferencias recibidas'}
+                {cashOrgOwed > 0 ? t('Transferencias − adeudos efectivo') : t('De las transferencias recibidas')}
               </p>
             </div>
           </div>
@@ -386,18 +385,18 @@ export function PaymentsClient({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Fecha</TableHead>
-            <TableHead>{ENTITY.Patient}</TableHead>
-            <TableHead>{ENTITY.Therapist}</TableHead>
-            <TableHead>Monto</TableHead>
-            <TableHead>Método</TableHead>
-            <TableHead>Recibo</TableHead>
-            <TableHead>Verificado</TableHead>
+            <TableHead>{t('Fecha')}</TableHead>
+            <TableHead>{t('{Persona}')}</TableHead>
+            <TableHead>{t('{Profesional}')}</TableHead>
+            <TableHead>{t('Monto')}</TableHead>
+            <TableHead>{t('Método')}</TableHead>
+            <TableHead>{t('Recibo')}</TableHead>
+            <TableHead>{t('Verificado')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {payments.length === 0 ? (
-            <TableEmpty colSpan={7} message="Sin pagos en esta semana." />
+            <TableEmpty colSpan={7} message={t('Sin pagos en esta semana.')} />
           ) : (
             payments.map((p) => (
               <TableRow key={p.id}>
@@ -407,9 +406,9 @@ export function PaymentsClient({
                 <TableCell className="font-medium">{formatMxn(p.amount)}</TableCell>
                 <TableCell>
                   {p.payment_method === 'transfer' ? (
-                    <Badge variant="info">Transferencia</Badge>
+                    <Badge variant="info">{t('Transferencia')}</Badge>
                   ) : (
-                    <Badge variant="muted">Efectivo</Badge>
+                    <Badge variant="muted">{t('Efectivo')}</Badge>
                   )}
                 </TableCell>
                 <TableCell>
@@ -419,13 +418,13 @@ export function PaymentsClient({
                         {/* Bucket privado: la API valida permisos y redirige a una URL firmada */}
                         <a href={`/api/payments/${p.id}/receipt`} target="_blank" rel="noopener noreferrer"
                           className="text-brand-teal hover:underline text-xs">
-                          Ver
+                          {t('Ver')}
                         </a>
                         <button
                           onClick={() => setUploadTarget(p)}
                           className="text-xs text-brand-muted hover:text-brand-text"
                         >
-                          Cambiar
+                          {t('Cambiar')}
                         </button>
                       </div>
                     ) : (
@@ -433,7 +432,7 @@ export function PaymentsClient({
                         onClick={() => setUploadTarget(p)}
                         className="flex items-center gap-1 text-xs text-brand-teal hover:underline"
                       >
-                        <Upload size={12} /> Subir
+                        <Upload size={12} />{' '}{t('Subir')}
                       </button>
                     )
                   ) : (
@@ -449,9 +448,9 @@ export function PaymentsClient({
                       className="accent-brand-teal h-4 w-4"
                     />
                     {p.receipt_verified ? (
-                      <Badge variant="success">Sí</Badge>
+                      <Badge variant="success">{t('Sí')}</Badge>
                     ) : (
-                      <Badge variant="warning">No</Badge>
+                      <Badge variant="warning">{t('No')}</Badge>
                     )}
                   </label>
                 </TableCell>
@@ -461,7 +460,7 @@ export function PaymentsClient({
         </TableBody>
         <TableFooter>
           <TableRow>
-            <TableCell colSpan={3} className="text-right text-brand-muted">Total semana</TableCell>
+            <TableCell colSpan={3} className="text-right text-brand-muted">{t('Total semana')}</TableCell>
             <TableCell colSpan={4} className="font-semibold text-brand-text">{formatMxn(grandTotal)}</TableCell>
           </TableRow>
         </TableFooter>
@@ -469,24 +468,24 @@ export function PaymentsClient({
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="rounded-xl border border-brand-border bg-brand-surface p-5">
-          <h3 className="font-titulos text-base font-semibold mb-3">Totales por {ENTITY.therapist}</h3>
+          <h3 className="font-titulos text-base font-semibold mb-3">{t('Totales por {profesional}')}</h3>
           {therapistTotals.length === 0 ? (
-            <p className="text-sm text-brand-muted">Sin movimientos.</p>
+            <p className="text-sm text-brand-muted">{t('Sin movimientos.')}</p>
           ) : (
             <ul className="divide-y divide-brand-border">
-              {therapistTotals.map((t) => (
-                <li key={t.name} className="py-2 flex items-center justify-between">
-                  <span className="text-sm">{t.name}</span>
-                  <span className="text-sm font-medium">{formatMxn(t.total)}</span>
+              {therapistTotals.map((item) => (
+                <li key={item.name} className="py-2 flex items-center justify-between">
+                  <span className="text-sm">{item.name}</span>
+                  <span className="text-sm font-medium">{formatMxn(item.total)}</span>
                 </li>
               ))}
             </ul>
           )}
         </div>
         <div className="rounded-xl border border-brand-border bg-brand-surface p-5">
-          <h3 className="font-titulos text-base font-semibold mb-3">Total {siteConfig.name}</h3>
+          <h3 className="font-titulos text-base font-semibold mb-3">{t('Total {nombre}', { nombre: siteConfig.name })}</h3>
           <p className="font-titulos text-3xl font-bold text-brand-green">{formatMxn(associationTotal)}</p>
-          <p className="mt-1 text-xs text-brand-muted">Parte que sostiene el proyecto esta semana.</p>
+          <p className="mt-1 text-xs text-brand-muted">{t('Parte que sostiene el proyecto esta semana.')}</p>
         </div>
       </div>
 
@@ -537,6 +536,7 @@ function ReceiptUploadModal({
   onClose: () => void
   onUploaded: (paymentId: string, url: string) => void
 }) {
+  const { t, formatMxn } = useT()
   const [file, setFile] = React.useState<File | null>(null)
   const [uploading, setUploading] = React.useState(false)
 
@@ -545,18 +545,18 @@ function ReceiptUploadModal({
   }, [payment])
 
   const handleUpload = async () => {
-    if (!payment || !file) { toast.error('Selecciona un archivo.'); return }
+    if (!payment || !file) { toast.error(t('Selecciona un archivo.')); return }
     setUploading(true)
     try {
       const fd = new FormData()
       fd.append('file', file)
       const res = await fetch(`/api/payments/${payment.id}/receipt`, { method: 'POST', body: fd })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo subir.'); return }
-      toast.success('Comprobante subido.')
+      if (!res.ok) { toast.error(json?.error || t('No se pudo subir.')); return }
+      toast.success(t('Comprobante subido.'))
       onUploaded(payment.id, json.receipt_url)
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setUploading(false)
     }
@@ -566,18 +566,16 @@ function ReceiptUploadModal({
     <Modal open={!!payment} onOpenChange={(o) => !o && onClose()}>
       <ModalContent>
         <ModalHeader>
-          <ModalTitle>Subir comprobante de pago</ModalTitle>
-          <ModalDescription>PDF, imagen JPG/PNG. Máx. 10 MB.</ModalDescription>
+          <ModalTitle>{t('Subir comprobante de pago')}</ModalTitle>
+          <ModalDescription>{t('PDF, imagen JPG/PNG. Máx. 10 MB.')}</ModalDescription>
         </ModalHeader>
         <ModalBody className="flex flex-col gap-4">
           {payment && (
             <p className="text-sm text-brand-muted">
-              Pago de {formatMxn(payment.amount)} ·{' '}
-              {payment.patient?.preferred_name || payment.patient?.full_name || '—'}
-            </p>
+              {t('Pago de {monto} · {nombre}', { monto: formatMxn(payment.amount), nombre: payment.patient?.preferred_name || payment.patient?.full_name || '—' })}</p>
           )}
           <div>
-            <label className="text-sm font-medium text-brand-text block mb-1.5">Archivo *</label>
+            <label className="text-sm font-medium text-brand-text block mb-1.5">{t('Archivo *')}</label>
             <input
               type="file"
               accept=".pdf,.jpg,.jpeg,.png,.webp"
@@ -585,18 +583,18 @@ function ReceiptUploadModal({
               className="block w-full text-sm text-brand-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:bg-brand-teal/10 file:text-brand-teal hover:file:bg-brand-teal/20 cursor-pointer"
             />
             {file && (
-              <p className="text-xs text-brand-muted mt-1">{file.name} · {(file.size / 1024).toFixed(0)} KB</p>
+              <p className="text-xs text-brand-muted mt-1">{t('{nombre} · {valor} KB', { nombre: file.name, valor: (file.size / 1024).toFixed(0) })}</p>
             )}
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button variant="ghost" onClick={onClose} disabled={uploading}>Cancelar</Button>
+          <Button variant="ghost" onClick={onClose} disabled={uploading}>{t('Cancelar')}</Button>
           <Button
             onClick={handleUpload}
             disabled={uploading || !file}
             leftIcon={uploading ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
           >
-            {uploading ? 'Subiendo…' : 'Subir comprobante'}
+            {uploading ? t('Subiendo…') : t('Subir comprobante')}
           </Button>
         </ModalFooter>
       </ModalContent>
@@ -619,6 +617,7 @@ function RegisterPaymentModal({
   sessions: Session[]
   onCreated: () => void
 }) {
+  const { t, locale } = useT()
   const [loading, setLoading] = React.useState(false)
   const [receiptFile, setReceiptFile] = React.useState<File | null>(null)
   const [patientSearch, setPatientSearch] = React.useState('')
@@ -644,8 +643,8 @@ function RegisterPaymentModal({
   }, [form.patient_id])
 
   const therapistName = (id: string) =>
-    therapists.find((t) => t.id === id)?.preferred_name ||
-    therapists.find((t) => t.id === id)?.full_name || '—'
+    therapists.find((item) => item.id === id)?.preferred_name ||
+    therapists.find((item) => item.id === id)?.full_name || '—'
 
   const patientSessions = React.useMemo(
     () => sessions.filter((s) => s.patient_id === form.patient_id),
@@ -654,7 +653,7 @@ function RegisterPaymentModal({
 
   const sessionOptions = patientSessions.map((s) => ({
     value: s.id,
-    label: new Date(s.scheduled_at).toLocaleString('es-MX', {
+    label: new Date(s.scheduled_at).toLocaleString(locale, {
       weekday: 'short',
       day: 'numeric',
       month: 'short',
@@ -665,9 +664,9 @@ function RegisterPaymentModal({
   }))
 
   const submit = async () => {
-    if (!form.patient_id || !form.amount) { toast.error('Faltan datos.'); return }
+    if (!form.patient_id || !form.amount) { toast.error(t('Faltan datos.')); return }
     if (!form.session_id) {
-      toast.error(`Selecciona la ${ENTITY.session} relacionada con este pago.`)
+      toast.error(t('Selecciona la {sesion} relacionada con este pago.'))
       return
     }
     setLoading(true)
@@ -685,7 +684,7 @@ function RegisterPaymentModal({
       })
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        toast.error(j?.error || 'No se pudo registrar.')
+        toast.error(j?.error || t('No se pudo registrar.'))
         return
       }
       const created = await res.json()
@@ -696,18 +695,18 @@ function RegisterPaymentModal({
         fd.append('file', receiptFile)
         const rRes = await fetch(`/api/payments/${created.id}/receipt`, { method: 'POST', body: fd })
         if (!rRes.ok) {
-          toast.success('Pago registrado. El comprobante no se pudo subir, sube desde la tabla.')
+          toast.success(t('Pago registrado. El comprobante no se pudo subir, sube desde la tabla.'))
         } else {
-          toast.success('Pago y comprobante registrados.')
+          toast.success(t('Pago y comprobante registrados.'))
         }
       } else {
-        toast.success('Pago registrado.')
+        toast.success(t('Pago registrado.'))
       }
 
       onClose()
       onCreated()
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setLoading(false)
     }
@@ -717,15 +716,15 @@ function RegisterPaymentModal({
     <Modal open={open} onOpenChange={(o) => !o && onClose()}>
       <ModalContent>
         <ModalHeader>
-          <ModalTitle>Registrar pago manual</ModalTitle>
+          <ModalTitle>{t('Registrar pago manual')}</ModalTitle>
         </ModalHeader>
         <ModalBody>
           <div className="flex flex-col gap-3">
             {/* Patient picker with search — avoids unscrollable 100+ item dropdown on mobile */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-brand-text">{ENTITY.Patient}</label>
+              <label className="text-sm font-medium text-brand-text">{t('{Persona}')}</label>
               <Input
-                placeholder={`Buscar ${ENTITY.patient}…`}
+                placeholder={t('Buscar {persona}…')}
                 value={patientSearch}
                 onChange={(e) => setPatientSearch(e.target.value)}
               />
@@ -754,12 +753,11 @@ function RegisterPaymentModal({
               </div>
               {form.patient_id && (
                 <p className="text-xs text-brand-teal">
-                  Seleccionadx: {patients.find((p) => p.id === form.patient_id)?.preferred_name || patients.find((p) => p.id === form.patient_id)?.full_name}
-                </p>
+                  {t('Seleccionadx: {nombre}', { nombre: patients.find((p) => p.id === form.patient_id)?.preferred_name || patients.find((p) => p.id === form.patient_id)?.full_name })}</p>
               )}
             </div>
             <Input
-              label="Monto (MXN)"
+              label={t('Monto (MXN)')}
               type="number"
               min="0"
               step="0.01"
@@ -767,22 +765,22 @@ function RegisterPaymentModal({
               onChange={(e) => setForm((s) => ({ ...s, amount: e.target.value }))}
             />
             <SelectField
-              label="Método"
+              label={t('Método')}
               value={form.payment_method}
               onValueChange={(v) => setForm((s) => ({ ...s, payment_method: v as 'transfer' | 'cash' }))}
               options={[
-                { value: 'transfer', label: 'Transferencia' },
-                { value: 'cash', label: 'Efectivo' },
+                { value: 'transfer', label: t('Transferencia') },
+                { value: 'cash', label: t('Efectivo') },
               ]}
             />
             {form.patient_id && patientSessions.length === 0 ? (
               <p className="text-xs text-brand-red border border-brand-red/30 bg-brand-red/5 rounded-lg px-3 py-2">
-                {`Sin ${ENTITY.sessions} programadas para este registro.`}
+                {t('Sin {sesiones} programadas para este registro.')}
               </p>
             ) : (
               <SelectField
-                label={`${ENTITY.Session} relacionada *`}
-                placeholder={`Selecciona una ${ENTITY.session}…`}
+                label={t('{Sesion} relacionada *')}
+                placeholder={t('Selecciona una {sesion}…')}
                 value={form.session_id}
                 onValueChange={(v) => setForm((s) => ({ ...s, session_id: v }))}
                 options={sessionOptions}
@@ -791,7 +789,7 @@ function RegisterPaymentModal({
             {form.payment_method === 'transfer' && (
               <div>
                 <label className="text-sm font-medium text-brand-text block mb-1.5">
-                  Comprobante de transferencia (opcional)
+                  {t('Comprobante de transferencia (opcional)')}
                 </label>
                 <input
                   type="file"
@@ -800,20 +798,20 @@ function RegisterPaymentModal({
                   className="block w-full text-sm text-brand-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:bg-brand-teal/10 file:text-brand-teal hover:file:bg-brand-teal/20 cursor-pointer"
                 />
                 {receiptFile && (
-                  <p className="text-xs text-brand-muted mt-1">{receiptFile.name} · {(receiptFile.size / 1024).toFixed(0)} KB</p>
+                  <p className="text-xs text-brand-muted mt-1">{t('{nombre} · {valor} KB', { nombre: receiptFile.name, valor: (receiptFile.size / 1024).toFixed(0) })}</p>
                 )}
               </div>
             )}
             <Input
-              label="Notas"
+              label={t('Notas')}
               value={form.verification_notes}
               onChange={(e) => setForm((s) => ({ ...s, verification_notes: e.target.value }))}
             />
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button variant="ghost" onClick={onClose} disabled={loading}>Cancelar</Button>
-          <Button onClick={submit} loading={loading}>Registrar</Button>
+          <Button variant="ghost" onClick={onClose} disabled={loading}>{t('Cancelar')}</Button>
+          <Button onClick={submit} loading={loading}>{t('Registrar')}</Button>
         </ModalFooter>
       </ModalContent>
     </Modal>
@@ -831,6 +829,7 @@ function DonationModal({
   onClose: () => void
   onCreated: () => void
 }) {
+  const { t } = useT()
   const [loading, setLoading] = React.useState(false)
   const [form, setForm] = React.useState({
     donor_name: '',
@@ -847,7 +846,7 @@ function DonationModal({
   const set = (k: string, v: string) => setForm((s) => ({ ...s, [k]: v }))
 
   const submit = async () => {
-    if (!form.donor_name || !form.amount) { toast.error('Donante y monto son obligatorios.'); return }
+    if (!form.donor_name || !form.amount) { toast.error(t('Donante y monto son obligatorios.')); return }
     setLoading(true)
     try {
       const res = await fetch('/api/donations', {
@@ -863,14 +862,14 @@ function DonationModal({
       })
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        toast.error(j?.error || 'No se pudo registrar la donación.')
+        toast.error(j?.error || t('No se pudo registrar la donación.'))
         return
       }
-      toast.success(`Donación registrada. El 100% va para ${siteConfig.name}.`)
+      toast.success(t('Donación registrada. El 100% va para {nombre}.', { nombre: siteConfig.name }))
       onClose()
       onCreated()
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setLoading(false)
     }
@@ -880,19 +879,19 @@ function DonationModal({
     <Modal open={open} onOpenChange={(o) => !o && onClose()}>
       <ModalContent>
         <ModalHeader>
-          <ModalTitle>Registrar donación</ModalTitle>
-          <ModalDescription>El 100% del monto va para {siteConfig.name}.</ModalDescription>
+          <ModalTitle>{t('Registrar donación')}</ModalTitle>
+          <ModalDescription>{t('El 100% del monto va para {nombre}.', { nombre: siteConfig.name })}</ModalDescription>
         </ModalHeader>
         <ModalBody>
           <div className="flex flex-col gap-3">
             <Input
-              label="Donante *"
+              label={t('Donante *')}
               value={form.donor_name}
               onChange={(e) => set('donor_name', e.target.value)}
-              placeholder="Nombre del donante o 'Anónimo'"
+              placeholder={t('Nombre del donante o \'Anónimo\'')}
             />
             <Input
-              label="Monto (MXN) *"
+              label={t('Monto (MXN) *')}
               type="number"
               min="0"
               step="0.01"
@@ -900,31 +899,31 @@ function DonationModal({
               onChange={(e) => set('amount', e.target.value)}
             />
             <SelectField
-              label="Método"
+              label={t('Método')}
               value={form.payment_method}
               onValueChange={(v) => set('payment_method', v)}
               options={[
-                { value: 'transfer', label: 'Transferencia' },
-                { value: 'cash', label: 'Efectivo' },
+                { value: 'transfer', label: t('Transferencia') },
+                { value: 'cash', label: t('Efectivo') },
               ]}
             />
             <Input
-              label="Motivo de la donación"
+              label={t('Motivo de la donación')}
               value={form.reason}
               onChange={(e) => set('reason', e.target.value)}
-              placeholder="Ej. Apoyo comunitario, evento, campaña…"
+              placeholder={t('Ej. Apoyo comunitario, evento, campaña…')}
             />
             <Input
-              label="Notas internas"
+              label={t('Notas internas')}
               value={form.notes}
               onChange={(e) => set('notes', e.target.value)}
             />
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button variant="ghost" onClick={onClose} disabled={loading}>Cancelar</Button>
+          <Button variant="ghost" onClick={onClose} disabled={loading}>{t('Cancelar')}</Button>
           <Button onClick={submit} loading={loading} leftIcon={<Heart size={14} />}>
-            Registrar donación
+            {t('Registrar donación')}
           </Button>
         </ModalFooter>
       </ModalContent>
@@ -950,6 +949,7 @@ function ChargeDueSessionModal({
   onClose: () => void
   onCharged: (sessionId: string) => void
 }) {
+  const { t, formatMxn, formatDateTime } = useT()
   const [loading, setLoading] = React.useState(false)
   const [receiptFile, setReceiptFile] = React.useState<File | null>(null)
   const [form, setForm] = React.useState({
@@ -971,8 +971,8 @@ function ChargeDueSessionModal({
 
   const submit = async () => {
     if (!session) return
-    if (!form.amount || Number(form.amount) <= 0) { toast.error('Monto obligatorio.'); return }
-    if (!form.therapist_id) { toast.error(`Selecciona ${ENTITY.therapist}.`); return }
+    if (!form.amount || Number(form.amount) <= 0) { toast.error(t('Monto obligatorio.')); return }
+    if (!form.therapist_id) { toast.error(t('Selecciona {profesional}.')); return }
     setLoading(true)
     try {
       // Step 1: create payment tied to the session.
@@ -990,7 +990,7 @@ function ChargeDueSessionModal({
       })
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        toast.error(j?.error || 'No se pudo registrar el pago.')
+        toast.error(j?.error || t('No se pudo registrar el pago.'))
         return
       }
       const { payment } = await res.json()
@@ -1001,7 +1001,7 @@ function ChargeDueSessionModal({
         fd.append('file', receiptFile)
         const upRes = await fetch(`/api/payments/${payment.id}/receipt`, { method: 'POST', body: fd })
         if (!upRes.ok) {
-          toast.error('Pago creado, pero no se pudo subir el comprobante.')
+          toast.error(t('Pago creado, pero no se pudo subir el comprobante.'))
         }
       }
 
@@ -1012,10 +1012,10 @@ function ChargeDueSessionModal({
         body: JSON.stringify({ payment_due: false }),
       }).catch(() => {/* best-effort */})
 
-      toast.success('Pago registrado.')
+      toast.success(t('Pago registrado.'))
       onCharged(session.id)
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setLoading(false)
     }
@@ -1025,9 +1025,9 @@ function ChargeDueSessionModal({
     <Modal open={!!session} onOpenChange={(o) => !o && onClose()}>
       <ModalContent>
         <ModalHeader>
-          <ModalTitle>Cobrar {ENTITY.session} pendiente</ModalTitle>
+          <ModalTitle>{t('Cobrar {sesion} pendiente')}</ModalTitle>
           <ModalDescription>
-            {`La ${ENTITY.session} quedó marcada como atendida pero el pago no se generó automáticamente.`}
+            {t('La {sesion} quedó marcada como atendida pero el pago no se generó automáticamente.')}
           </ModalDescription>
         </ModalHeader>
         <ModalBody className="flex flex-col gap-3">
@@ -1037,17 +1037,15 @@ function ChargeDueSessionModal({
                 {session.patient?.preferred_name || session.patient?.full_name || '—'}
               </p>
               <p className="text-xs text-brand-muted">
-                {formatDateTime(session.scheduled_at)} · estatus: {session.status}
-              </p>
+                {t('{fecha} · estatus: {status}', { fecha: formatDateTime(session.scheduled_at), status: session.status })}</p>
               {session.patient?.session_fee != null && session.patient.session_fee > 0 && (
                 <p className="text-xs text-brand-muted mt-1">
-                  Cuota de {ENTITY.patient}: {formatMxn(session.patient.session_fee)}
-                </p>
+                  {t('Cuota de {persona}: {monto}', { monto: formatMxn(session.patient.session_fee) })}</p>
               )}
             </div>
           )}
           <Input
-            label="Monto (MXN) *"
+            label={t('Monto (MXN) *')}
             type="number"
             min="0"
             step="0.01"
@@ -1055,24 +1053,24 @@ function ChargeDueSessionModal({
             onChange={(e) => set('amount', e.target.value)}
           />
           <SelectField
-            label="Método"
+            label={t('Método')}
             value={form.payment_method}
             onValueChange={(v) => set('payment_method', v)}
             options={[
-              { value: 'transfer', label: 'Transferencia' },
-              { value: 'cash', label: 'Efectivo' },
+              { value: 'transfer', label: t('Transferencia') },
+              { value: 'cash', label: t('Efectivo') },
             ]}
           />
           <SelectField
-            label={`${ENTITY.Therapist} *`}
+            label={t('{Profesional} *')}
             value={form.therapist_id}
             onValueChange={(v) => set('therapist_id', v)}
-            options={therapists.map((t) => ({ value: t.id, label: t.preferred_name || t.full_name }))}
-            placeholder="Selecciona…"
+            options={therapists.map((item) => ({ value: item.id, label: item.preferred_name || item.full_name }))}
+            placeholder={t('Selecciona…')}
           />
           {form.payment_method === 'transfer' && (
             <div>
-              <label className="text-sm font-medium text-brand-text block mb-1.5">Comprobante (opcional)</label>
+              <label className="text-sm font-medium text-brand-text block mb-1.5">{t('Comprobante (opcional)')}</label>
               <input
                 type="file"
                 accept=".pdf,.jpg,.jpeg,.png,.webp"
@@ -1080,21 +1078,21 @@ function ChargeDueSessionModal({
                 className="block w-full text-sm text-brand-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:bg-brand-teal/10 file:text-brand-teal hover:file:bg-brand-teal/20 cursor-pointer"
               />
               {receiptFile && (
-                <p className="text-xs text-brand-muted mt-1">{receiptFile.name} · {(receiptFile.size / 1024).toFixed(0)} KB</p>
+                <p className="text-xs text-brand-muted mt-1">{t('{nombre} · {valor} KB', { nombre: receiptFile.name, valor: (receiptFile.size / 1024).toFixed(0) })}</p>
               )}
             </div>
           )}
           <Input
-            label="Notas de verificación"
+            label={t('Notas de verificación')}
             value={form.verification_notes}
             onChange={(e) => set('verification_notes', e.target.value)}
-            placeholder="Opcional"
+            placeholder={t('Opcional')}
           />
         </ModalBody>
         <ModalFooter>
-          <Button variant="ghost" onClick={onClose} disabled={loading}>Cancelar</Button>
+          <Button variant="ghost" onClick={onClose} disabled={loading}>{t('Cancelar')}</Button>
           <Button onClick={submit} loading={loading} leftIcon={<DollarSign size={14} />}>
-            Registrar cobro
+            {t('Registrar cobro')}
           </Button>
         </ModalFooter>
       </ModalContent>

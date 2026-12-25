@@ -2,8 +2,10 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Logo } from '@/components/layout/logo'
 import { ArrowLeft } from 'lucide-react'
+import { getT } from '@/lib/idiomas/servidor'
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { t } = await getT()
   return (
     <main className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden bg-brand-bg">
       {/* Ambient blobs */}
@@ -38,11 +40,11 @@ export default function NotFound() {
           404
         </h1>
         <p className="mt-4 text-brand-muted text-lg leading-relaxed">
-          No encontramos lo que buscabas. Quizá la página fue movida o nunca existió.
+          {t('No encontramos lo que buscabas. Quizá la página fue movida o nunca existió.')}
         </p>
         <Link href="/" className="mt-8 inline-block">
           <Button size="lg" leftIcon={<ArrowLeft size={18} />} variant="outline">
-            Volver al inicio
+            {t('Volver al inicio')}
           </Button>
         </Link>
       </div>

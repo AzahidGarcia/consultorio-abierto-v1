@@ -17,14 +17,16 @@ import {
 } from '@/components/ui/table'
 import { PatientStatusBadge, SessionStatusBadge } from '@/components/shared/status-badge'
 import { toast } from '@/components/ui/toast'
-import { formatMxn, formatDateTime, formatTimeOfDayMx } from '@/lib/utils'
 import { APPROVAL_TYPE_LABEL, ENTITY, FREQ_LABEL, NAV_LABEL, SELECT, mayuscula } from '@/lib/labels'
 import { NICHO } from '@/config/nichos'
 import { computeShares, porcentajeOrganizacion, type ConfigReparto } from '@/lib/domain/reglas-pago'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
+import { Trans } from '@/lib/idiomas/trans'
 
 const FREQ_OPTIONS = [
-  { value: 'weekly', label: FREQ_LABEL.weekly },
-  { value: 'biweekly', label: FREQ_LABEL.biweekly },
+  { value: 'weekly', label: t(FREQ_LABEL.weekly) },
+  { value: 'biweekly', label: t(FREQ_LABEL.biweekly) },
 ]
 
 interface Patient {
@@ -73,21 +75,21 @@ interface ActiveSeries {
   is_active: boolean
 }
 
-const DAY_NAMES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
+const DAY_NAMES = ['domingo', 'lunes', 'martes', marca('miércoles'), 'jueves', 'viernes', marca('sábado')]
 
 const DURATION_OPTIONS = [
-  { value: '50', label: '50 min' },
-  { value: '60', label: '60 min' },
-  { value: '90', label: '90 min' },
-  { value: '120', label: '2 horas' },
+  { value: '50', label: marca('50 min') },
+  { value: '60', label: marca('60 min') },
+  { value: '90', label: marca('90 min') },
+  { value: '120', label: marca('2 horas') },
 ]
 
 const DOC_TYPE_OPTIONS = [
-  { value: 'identificacion', label: 'Identificación (INE/pasaporte)' },
-  { value: 'carta_aceptacion', label: 'Carta de aceptación / acuerdo' },
-  { value: 'acuerdo_confidencialidad', label: 'Acuerdo de confidencialidad' },
-  { value: 'comprobante_pago', label: 'Comprobante de pago' },
-  { value: 'otro', label: 'Otro' },
+  { value: 'identificacion', label: marca('Identificación (INE/pasaporte)') },
+  { value: 'carta_aceptacion', label: marca('Carta de aceptación / acuerdo') },
+  { value: 'acuerdo_confidencialidad', label: marca('Acuerdo de confidencialidad') },
+  { value: 'comprobante_pago', label: marca('Comprobante de pago') },
+  { value: 'otro', label: marca('Otro') },
 ]
 
 const MAX_FILE_BYTES = 4 * 1024 * 1024        // hard limit for API body
@@ -141,6 +143,7 @@ interface Props {
 }
 
 export function PatientDetailClient({ patient: initial, sessions, payments, documents, rooms, therapistId, activeSeries: initialSeries, allTherapists = [], requestorUserId, configReparto }: Props) {
+  const { t, locale, formatMxn, formatDateTime, formatTimeOfDayMx } = useT()
   const [patient, setPatient] = React.useState(initial)
   const [notes, setNotes] = React.useState(initial.therapist_notes || '')
   const [notesDirty, setNotesDirty] = React.useState(false)
@@ -209,7 +212,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
   const [uploadOpen, setUploadOpen] = React.useState(false)
   const [uploadForm, setUploadForm] = React.useState({ doc_type: '', file: null as File | null })
   const [uploading, setUploading] = React.useState(false)
-  const [uploadMsg, setUploadMsg] = React.useState('Subiendo…')
+  const [uploadMsg, setUploadMsg] = React.useState(t('Subiendo…'))
   const [localDocs, setLocalDocs] = React.useState(documents)
 
   // Active series
@@ -231,13 +234,13 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
       })
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        toast.error(j?.error || 'No se pudo actualizar.')
+        toast.error(j?.error || t('No se pudo actualizar.'))
         return
       }
       setPatient((p) => ({ ...p, onboarding_completed: true }))
-      toast.success('Onboarding marcado como completo.')
+      toast.success(t('Onboarding marcado como completo.'))
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setMarkingOnboarding(false)
     }
@@ -245,10 +248,10 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
 
   const handleSubmitFeeChange = async () => {
     const newFee = Number(feeChangeValue)
-    if (isNaN(newFee) || newFee < 0) { toast.error('Monto inválido.'); return }
-    if (newFee === patient.session_fee) { toast.error('La cuota no cambió.'); return }
+    if (isNaN(newFee) || newFee < 0) { toast.error(t('Monto inválido.')); return }
+    if (newFee === patient.session_fee) { toast.error(t('La cuota no cambió.')); return }
     if (!feeChangeNotes.trim() || feeChangeNotes.trim().length < 5) {
-      toast.error('Agrega una nota explicando el motivo (mín. 5 caracteres).')
+      toast.error(t('Agrega una nota explicando el motivo (mín. 5 caracteres).'))
       return
     }
     setSubmittingFee(true)
@@ -265,17 +268,17 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo enviar la solicitud.'); return }
-      toast.success('Solicitud de cambio de cuota enviada a coordinación.')
+      if (!res.ok) { toast.error(json?.error || t('No se pudo enviar la solicitud.')); return }
+      toast.success(t('Solicitud de cambio de cuota enviada a coordinación.'))
       setFeeChangeOpen(false)
       setFeeChangeNotes('')
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setSubmittingFee(false) }
   }
 
   const handleSubmitDischarge = async () => {
     if (!dischargeNotes.trim() || dischargeNotes.trim().length < 5) {
-      toast.error('Agrega una nota explicando el motivo (mín. 5 caracteres).')
+      toast.error(t('Agrega una nota explicando el motivo (mín. 5 caracteres).'))
       return
     }
     setSubmittingDischarge(true)
@@ -292,18 +295,18 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo enviar la solicitud.'); return }
-      toast.success(`Solicitud de ${NICHO.estados.accionAlta} enviada a coordinación.`)
+      if (!res.ok) { toast.error(json?.error || t('No se pudo enviar la solicitud.')); return }
+      toast.success(t('Solicitud de {accionAlta} enviada a coordinación.', { accionAlta: t(NICHO.estados.accionAlta) }))
       setDischargeOpen(false)
       setDischargeNotes('')
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setSubmittingDischarge(false) }
   }
 
   const handleSubmitReassign = async () => {
-    if (!reassignForm.new_therapist_id) { toast.error(`Selecciona ${ENTITY.therapist}.`); return }
-    if (reassignForm.notes.trim().length < 10) { toast.error('Agrega una nota explicando el motivo (mín. 10 caracteres).'); return }
-    const newTh = allTherapists.find(t => t.id === reassignForm.new_therapist_id)
+    if (!reassignForm.new_therapist_id) { toast.error(t('Selecciona {profesional}.')); return }
+    if (reassignForm.notes.trim().length < 10) { toast.error(t('Agrega una nota explicando el motivo (mín. 10 caracteres).')); return }
+    const newTh = allTherapists.find(item => item.id === reassignForm.new_therapist_id)
     setSubmittingReassign(true)
     try {
       const res = await fetch('/api/approvals', {
@@ -311,7 +314,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
         body: JSON.stringify({
           type: 'therapist_change',
           patient_id: patient.id,
-          payload_before: { old_therapist_name: 'Terapeutx actual' },
+          payload_before: { old_therapist_name: t('Terapeutx actual') },
           payload_requested: {
             patient_id: patient.id,
             new_therapist_id: reassignForm.new_therapist_id,
@@ -321,19 +324,19 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo enviar la solicitud.'); return }
-      toast.success('Solicitud de reasignación enviada a coordinación.')
+      if (!res.ok) { toast.error(json?.error || t('No se pudo enviar la solicitud.')); return }
+      toast.success(t('Solicitud de reasignación enviada a coordinación.'))
       setReassignOpen(false)
       setReassignForm({ new_therapist_id: '', notes: '' })
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setSubmittingReassign(false) }
   }
 
   const handleSubmitPayment = async () => {
     const amount = Number(paymentForm.amount)
-    if (!amount || amount <= 0) { toast.error('Ingresa un monto válido.'); return }
+    if (!amount || amount <= 0) { toast.error(t('Ingresa un monto válido.')); return }
     if (paymentForm.notes.trim().length < 10) {
-      toast.error('Agrega una nota explicando el pago (mín. 10 caracteres).'); return
+      toast.error(t('Agrega una nota explicando el pago (mín. 10 caracteres).')); return
     }
     setSubmittingPayment(true)
     try {
@@ -354,11 +357,11 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo enviar la solicitud.'); return }
-      toast.success('Solicitud de pago enviada a coordinación.')
+      if (!res.ok) { toast.error(json?.error || t('No se pudo enviar la solicitud.')); return }
+      toast.success(t('Solicitud de pago enviada a coordinación.'))
       setPaymentOpen(false)
       setPaymentForm({ amount: '', method: 'transfer', is_advance: false, session_id: '', notes: '' })
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setSubmittingPayment(false) }
   }
 
@@ -392,8 +395,8 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
 
   const handleSubmitSessionReq = async () => {
     const { date, time, duration, room_id, notes } = sessionReqForm
-    if (!date || !time) { toast.error('Fecha y hora son obligatorias.'); return }
-    if (notes.trim().length < 10) { toast.error('El motivo debe tener al menos 10 caracteres.'); return }
+    if (!date || !time) { toast.error(t('Fecha y hora son obligatorias.')); return }
+    if (notes.trim().length < 10) { toast.error(t('El motivo debe tener al menos 10 caracteres.')); return }
     setSavingSession(true)
     try {
       const scheduled_at = new Date(`${date}T${time}:00`).toISOString()
@@ -410,18 +413,18 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'Error al enviar.'); return }
-      toast.success(`Solicitud de ${ENTITY.session} enviada a coordinación.`)
+      if (!res.ok) { toast.error(json?.error || t('Error al enviar.')); return }
+      toast.success(t('Solicitud de {sesion} enviada a coordinación.'))
       setSessionReqForm({ date: '', time: '', duration: '50', room_id: '', notes: '' })
       setShowSessionReq(false)
-    } catch { toast.error('Error de conexión.')
+    } catch { toast.error(t('Error de conexión.'))
     } finally { setSavingSession(false) }
   }
 
   const handleSubmitRecurrenceReq = async () => {
     const { first_date, first_time, duration, room_id, notes } = recurrenceReqForm
-    if (!first_date || !first_time) { toast.error('Fecha y hora son obligatorias.'); return }
-    if (notes.trim().length < 10) { toast.error('El motivo debe tener al menos 10 caracteres.'); return }
+    if (!first_date || !first_time) { toast.error(t('Fecha y hora son obligatorias.')); return }
+    if (notes.trim().length < 10) { toast.error(t('El motivo debe tener al menos 10 caracteres.')); return }
     setSavingRecurrence(true)
     try {
       const first_session_at = new Date(`${first_date}T${first_time}:00`).toISOString()
@@ -438,17 +441,17 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'Error al enviar.'); return }
-      toast.success('Solicitud de serie semanal enviada a coordinación.')
+      if (!res.ok) { toast.error(json?.error || t('Error al enviar.')); return }
+      toast.success(t('Solicitud de serie semanal enviada a coordinación.'))
       setRecurrenceReqForm({ first_date: '', first_time: '', duration: '50', room_id: '', notes: '' })
       setShowRecurrenceReq(false)
-    } catch { toast.error('Error de conexión.')
+    } catch { toast.error(t('Error de conexión.'))
     } finally { setSavingRecurrence(false) }
   }
 
   const handleCancelSeries = async () => {
     if (!currentSeries) return
-    if (!confirm(`¿Cancelar la serie recurrente? Esto cancelará todas las ${ENTITY.sessions} futuras pendientes.`)) return
+    if (!confirm(t('¿Cancelar la serie recurrente? Esto cancelará todas las {sesiones} futuras pendientes.'))) return
     setCancellingeries(true)
     try {
       const res = await fetch(`/api/sessions/recurrence/${currentSeries.id}`, {
@@ -457,23 +460,23 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
         body: JSON.stringify({ action: 'cancel' }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo cancelar la serie.'); return }
-      toast.success(`Serie cancelada. Las ${ENTITY.sessions} futuras han sido canceladas.`)
+      if (!res.ok) { toast.error(json?.error || t('No se pudo cancelar la serie.')); return }
+      toast.success(t('Serie cancelada. Las {sesiones} futuras han sido canceladas.'))
       setCurrentSeries(null)
-    } catch { toast.error('Error de conexión.')
+    } catch { toast.error(t('Error de conexión.'))
     } finally { setCancellingeries(false) }
   }
 
   const handleUploadDoc = async () => {
-    if (!uploadForm.doc_type) { toast.error('Selecciona el tipo de documento.'); return }
-    if (!uploadForm.file) { toast.error('Selecciona un archivo.'); return }
+    if (!uploadForm.doc_type) { toast.error(t('Selecciona el tipo de documento.')); return }
+    if (!uploadForm.file) { toast.error(t('Selecciona un archivo.')); return }
 
     setUploading(true)
     let fileToUpload = uploadForm.file
 
     // Auto-compress images (INE, fotos de celular, etc.) antes de verificar tamaño
     if (fileToUpload.type.startsWith('image/') && fileToUpload.size > MAX_UPLOAD_TARGET) {
-      setUploadMsg('Comprimiendo imagen…')
+      setUploadMsg(t('Comprimiendo imagen…'))
       try {
         fileToUpload = await compressImageFile(fileToUpload)
       } catch {
@@ -482,34 +485,34 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
     }
 
     if (fileToUpload.size > MAX_FILE_BYTES) {
-      toast.error(`El archivo pesa ${(fileToUpload.size / 1024 / 1024).toFixed(1)} MB. Usa un PDF o una imagen más pequeña.`)
+      toast.error(t('El archivo pesa {valor} MB. Usa un PDF o una imagen más pequeña.', { valor: (fileToUpload.size / 1024 / 1024).toFixed(1) }))
       setUploading(false)
       return
     }
 
-    setUploadMsg('Subiendo…')
+    setUploadMsg(t('Subiendo…'))
     try {
       const fd = new FormData()
       fd.append('file', fileToUpload)
       fd.append('document_type', uploadForm.doc_type)
       const res = await fetch(`/api/patients/${patient.id}/documents`, { method: 'POST', body: fd })
-      if (res.status === 413) { toast.error('Archivo demasiado grande para el servidor. Usa archivos de menos de 4 MB.'); return }
-      if (res.status === 408 || res.status === 504) { toast.error('El servidor tardó demasiado. Intenta con un archivo más pequeño.'); return }
+      if (res.status === 413) { toast.error(t('Archivo demasiado grande para el servidor. Usa archivos de menos de 4 MB.')); return }
+      if (res.status === 408 || res.status === 504) { toast.error(t('El servidor tardó demasiado. Intenta con un archivo más pequeño.')); return }
       const json = await res.json().catch(() => null)
-      if (!res.ok) { toast.error(json?.error || `Error al subir (${res.status}).`); return }
-      toast.success('Documento subido correctamente.')
+      if (!res.ok) { toast.error(json?.error || t('Error al subir ({status}).', { status: res.status })); return }
+      toast.success(t('Documento subido correctamente.'))
       setLocalDocs((prev) => [json, ...prev])
       setUploadForm({ doc_type: '', file: null })
       setUploadOpen(false)
     } catch (err) {
       if (err instanceof TypeError && String(err).includes('network')) {
-        toast.error('Error de red o tiempo de espera agotado. Verifica tu conexión.')
+        toast.error(t('Error de red o tiempo de espera agotado. Verifica tu conexión.'))
       } else {
-        toast.error('Error inesperado al subir el archivo.')
+        toast.error(t('Error inesperado al subir el archivo.'))
       }
     } finally {
       setUploading(false)
-      setUploadMsg('Subiendo…')
+      setUploadMsg(t('Subiendo…'))
     }
   }
 
@@ -518,9 +521,9 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
     try {
       const res = await fetch(`/api/patients/${patient.id}/documents?doc_id=${doc.id}`)
       const json = await res.json()
-      if (!res.ok || !json.url) { toast.error('No se pudo generar el enlace.'); return }
+      if (!res.ok || !json.url) { toast.error(t('No se pudo generar el enlace.')); return }
       window.open(json.url, '_blank', 'noopener,noreferrer')
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setDownloadingDoc(null) }
   }
 
@@ -534,13 +537,13 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
       })
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        toast.error(j?.error || 'No se pudieron guardar las notas.')
+        toast.error(j?.error || t('No se pudieron guardar las notas.'))
         return
       }
-      toast.success(`${ENTITY.Notes}: cambios guardados.`)
+      toast.success(t('{Notas}: cambios guardados.'))
       setNotesDirty(false)
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally { setSavingNotes(false) }
   }
 
@@ -550,7 +553,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
     payloadBefore: Record<string, unknown>,
   ) => {
     if (!proposalNotes.trim() || proposalNotes.trim().length < 5) {
-      toast.error('Agrega una nota explicando el motivo del cambio (mín. 5 caracteres).')
+      toast.error(t('Agrega una nota explicando el motivo del cambio (mín. 5 caracteres).'))
       return
     }
     setSubmitting(true)
@@ -567,13 +570,13 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo enviar la propuesta.'); return }
-      toast.success('Propuesta de cambio enviada a coordinación para aprobación.')
+      if (!res.ok) { toast.error(json?.error || t('No se pudo enviar la propuesta.')); return }
+      toast.success(t('Propuesta de cambio enviada a coordinación para aprobación.'))
       if (section === 'personal') setEditPersonal(false)
       else setEditProcess(false)
       setProposalNotes('')
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally { setSubmitting(false) }
   }
 
@@ -592,7 +595,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
     if ((formPersonal.age_range || null) !== patient.age_range) payloadRequested.age_range = formPersonal.age_range || null
     if (formPersonal.emergency_contact_name !== patient.emergency_contact_name) payloadRequested.emergency_contact_name = formPersonal.emergency_contact_name
     if (formPersonal.emergency_contact_phone !== patient.emergency_contact_phone) payloadRequested.emergency_contact_phone = formPersonal.emergency_contact_phone
-    if (Object.keys(payloadRequested).length === 0) { toast.error('No hay cambios para proponer.'); return }
+    if (Object.keys(payloadRequested).length === 0) { toast.error(t('No hay cambios para proponer.')); return }
     submitProposal('personal', payloadRequested, payloadBefore)
   }
 
@@ -607,7 +610,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
     if (freq !== patient.session_frequency) payloadRequested.session_frequency = freq
     if ((formProcess.frequency_notes || null) !== patient.frequency_notes) payloadRequested.frequency_notes = formProcess.frequency_notes || null
     if ((formProcess.reason_for_consultation || null) !== patient.reason_for_consultation) payloadRequested.reason_for_consultation = formProcess.reason_for_consultation || null
-    if (Object.keys(payloadRequested).length === 0) { toast.error('No hay cambios para proponer.'); return }
+    if (Object.keys(payloadRequested).length === 0) { toast.error(t('No hay cambios para proponer.')); return }
     submitProposal('process', payloadRequested, payloadBefore)
   }
 
@@ -617,7 +620,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
       <div className="flex items-center gap-1.5 text-xs text-brand-muted mb-5">
         <Link href="/terapeuta/mis-pacientes" className="hover:text-brand-text flex items-center gap-1">
           <ArrowLeft size={13} />
-          {NAV_LABEL.myPatients}
+          {t(NAV_LABEL.myPatients)}
         </Link>
         <ChevronRight size={12} />
         <span className="text-brand-text font-medium truncate max-w-[200px]">
@@ -639,36 +642,35 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
           {patient.preferred_name && patient.preferred_name !== patient.full_name && (
             <p className="text-sm text-brand-muted mt-0.5">{patient.full_name}</p>
           )}
-          <p className="text-sm text-brand-muted mt-0.5">Alta {formatDateTime(patient.created_at)}</p>
+          <p className="text-sm text-brand-muted mt-0.5">{t('Alta {fecha}', { fecha: formatDateTime(patient.created_at) })}</p>
         </div>
         <div className="flex flex-col gap-2 items-end">
           <div className="flex items-center gap-2 flex-wrap justify-end">
             <PatientStatusBadge status={patient.status} />
             {patient.is_free_tier ? (
-              <Badge variant="purple">Gratuito</Badge>
+              <Badge variant="purple">{t('Gratuito')}</Badge>
             ) : (
               <Badge variant="teal">{formatMxn(patient.session_fee)}</Badge>
             )}
-            {!patient.onboarding_completed && <Badge variant="warning">Onboarding incompleto</Badge>}
-            {patient.is_internal_referral && <Badge variant="info">Referido interno</Badge>}
+            {!patient.onboarding_completed && <Badge variant="warning">{t('Onboarding incompleto')}</Badge>}
+            {patient.is_internal_referral && <Badge variant="info">{t('Referido interno')}</Badge>}
           </div>
           <div className="flex gap-2 flex-wrap justify-end">
             <Button size="sm" variant="outline" leftIcon={<CalendarDays size={14} />} onClick={() => setShowSessionReq(true)}>
-              Nueva {ENTITY.session}
-            </Button>
+              {t('Nueva {sesion}')}</Button>
             <Button
               size="sm"
               variant="outline"
               leftIcon={<Repeat2 size={14} />}
               onClick={() => {
                 if (currentSeries) {
-                  toast.error('Ya tiene una serie semanal activa. Cancélala primero desde el banner superior.')
+                  toast.error(t('Ya tiene una serie semanal activa. Cancélala primero desde el banner superior.'))
                   return
                 }
                 setShowRecurrenceReq(true)
               }}
             >
-              Nueva serie
+              {t('Nueva serie')}
             </Button>
           </div>
         </div>
@@ -680,11 +682,11 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
           <div className="flex items-center gap-2.5 min-w-0">
             <Repeat2 size={16} className="text-brand-teal shrink-0" />
             <div className="text-sm text-brand-text">
-              <span className="font-medium">Serie semanal activa</span>
+              <span className="font-medium">{t('Serie semanal activa')}</span>
               <span className="text-brand-muted mx-1.5">·</span>
-              <span>Cada {DAY_NAMES[currentSeries.day_of_week]} a las {formatTimeOfDayMx(currentSeries.time_of_day)}</span>
+              <span>{t('Cada {valor} a las {hora}', { valor: DAY_NAMES[currentSeries.day_of_week], hora: formatTimeOfDayMx(currentSeries.time_of_day) })}</span>
               <span className="text-brand-muted mx-1.5">·</span>
-              <span className="text-brand-muted text-xs">desde {new Date(currentSeries.started_at + 'T12:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+              <span className="text-brand-muted text-xs">desde {new Date(currentSeries.started_at + 'T12:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
             </div>
           </div>
           <Button
@@ -695,7 +697,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
             onClick={handleCancelSeries}
             className="text-brand-red hover:bg-brand-red/10 shrink-0"
           >
-            Cancelar serie
+            {t('Cancelar serie')}
           </Button>
         </div>
       )}
@@ -706,7 +708,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
         <Card className="card-lift border border-brand-border">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center justify-between gap-2 flex-wrap text-sm">
-              Datos personales
+              {t('Datos personales')}
               <Button size="sm" variant="ghost" leftIcon={<Pencil size={13} />}
                 onClick={() => {
                   setFormPersonal({
@@ -719,18 +721,18 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
                   setProposalNotes('')
                   setEditPersonal(true)
                 }}>
-                Proponer cambio
+                {t('Proponer cambio')}
               </Button>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid gap-2">
-              <Row label="¿Cómo le llaman?" value={patient.preferred_name} />
-              <Row label="Nombre legal" value={patient.full_name} />
-              <Row label="Edad" value={patient.age_range || '—'} />
-              <Row label="Teléfono" value={patient.phone} />
-              <Row label="Email" value={patient.email || '—'} />
-              <Row label="Emergencia" value={`${patient.emergency_contact_name} · ${patient.emergency_contact_phone}`} />
+              <Row label={t('¿Cómo le llaman?')} value={patient.preferred_name} />
+              <Row label={t('Nombre legal')} value={patient.full_name} />
+              <Row label={t('Edad')} value={patient.age_range || '—'} />
+              <Row label={t('Teléfono')} value={patient.phone} />
+              <Row label={t('Email')} value={patient.email || '—'} />
+              <Row label={t('Emergencia')} value={`${patient.emergency_contact_name} · ${patient.emergency_contact_phone}`} />
             </dl>
           </CardContent>
         </Card>
@@ -743,7 +745,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
               <div className="flex items-center gap-1 flex-wrap">
                 <Button size="sm" variant="ghost" leftIcon={<DollarSign size={13} />}
                   onClick={() => { setFeeChangeValue(String(patient.session_fee)); setFeeChangeNotes(''); setFeeChangeOpen(true) }}>
-                  Cuota
+                  {t('Cuota')}
                 </Button>
                 <Button size="sm" variant="ghost" leftIcon={<UserX size={13} />}
                   onClick={() => { setDischargeNotes(''); setDischargeOpen(true) }}>
@@ -752,7 +754,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
                 {allTherapists.length > 1 && (
                   <Button size="sm" variant="ghost"
                     onClick={() => { setReassignForm({ new_therapist_id: '', notes: '' }); setReassignOpen(true) }}>
-                    Reasignar
+                    {t('Reasignar')}
                   </Button>
                 )}
                 <Button size="sm" variant="ghost" leftIcon={<Pencil size={13} />}
@@ -765,26 +767,26 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
                     setProposalNotes('')
                     setEditProcess(true)
                   }}>
-                  Editar
+                  {t('Editar')}
                 </Button>
               </div>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid gap-2">
-              <Row label="Cuota" value={patient.is_free_tier ? SELECT.freeRoom : formatMxn(patient.session_fee)} />
-              <Row label="Motivo" value={patient.reason_for_consultation || '—'} />
-              <Row label="Frecuencia" value={patient.session_frequency ? ((FREQ_LABEL as Record<string, string>)[patient.session_frequency] ?? patient.session_frequency) : '—'} />
-              {patient.frequency_notes && <Row label="Notas freq." value={patient.frequency_notes} />}
-              {patient.referred_by && <Row label="Referido por" value={patient.referred_by} />}
+              <Row label={t('Cuota')} value={patient.is_free_tier ? SELECT.freeRoom : formatMxn(patient.session_fee)} />
+              <Row label={t('Motivo')} value={patient.reason_for_consultation || '—'} />
+              <Row label={t('Frecuencia')} value={patient.session_frequency ? ((FREQ_LABEL as Record<string, string>)[patient.session_frequency] ?? patient.session_frequency) : '—'} />
+              {patient.frequency_notes && <Row label={t('Notas freq.')} value={patient.frequency_notes} />}
+              {patient.referred_by && <Row label={t('Referido por')} value={patient.referred_by} />}
               <div className="grid grid-cols-3 gap-3 text-sm items-center">
-                <dt className="text-xs uppercase tracking-wide text-brand-muted col-span-1">Onboarding</dt>
+                <dt className="text-xs uppercase tracking-wide text-brand-muted col-span-1">{t('Onboarding')}</dt>
                 <dd className="col-span-2 flex items-center gap-2 flex-wrap">
                   {patient.onboarding_completed ? (
-                    <Badge variant="success">Completo</Badge>
+                    <Badge variant="success">{t('Completo')}</Badge>
                   ) : (
                     <>
-                      <Badge variant="warning">Incompleto</Badge>
+                      <Badge variant="warning">{t('Incompleto')}</Badge>
                       <Button
                         size="sm"
                         variant="outline"
@@ -792,7 +794,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
                         disabled={markingOnboarding}
                         loading={markingOnboarding}
                       >
-                        Marcar completo
+                        {t('Marcar completo')}
                       </Button>
                     </>
                   )}
@@ -806,15 +808,15 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
         <Card className="card-lift border border-brand-border">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center justify-between gap-2 flex-wrap text-sm">
-              Documentos
+              {t('Documentos')}
               <Button size="sm" variant="ghost" leftIcon={<Upload size={13} />} onClick={() => setUploadOpen(true)}>
-                Subir
+                {t('Subir')}
               </Button>
             </CardTitle>
           </CardHeader>
           <CardContent>
             {localDocs.length === 0 ? (
-              <p className="text-xs text-brand-muted">Sin documentos adjuntos.</p>
+              <p className="text-xs text-brand-muted">{t('Sin documentos adjuntos.')}</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {localDocs.map((doc) => (
@@ -828,7 +830,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
                       onClick={() => handleDownloadDoc(doc)}
                       disabled={downloadingDoc === doc.id}
                       className="p-1 rounded text-brand-muted hover:text-brand-teal opacity-0 group-hover:opacity-100 transition-all shrink-0"
-                      title="Descargar"
+                      title={t('Descargar')}
                     >
                       {downloadingDoc === doc.id ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
                     </button>
@@ -843,23 +845,23 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
       {/* Sessions + Payments tables */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 mb-4 stagger-list">
         <Card className="card-lift border border-brand-border">
-          <CardHeader><CardTitle className="text-sm">{ENTITY.Sessions} recientes</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-sm">{t('{Sesiones} recientes')}</CardTitle></CardHeader>
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Fecha</TableHead>
-                  <TableHead>Duración</TableHead>
-                  <TableHead>Estado</TableHead>
+                  <TableHead>{t('Fecha')}</TableHead>
+                  <TableHead>{t('Duración')}</TableHead>
+                  <TableHead>{t('Estado')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {sessions.length === 0
-                  ? <TableEmpty colSpan={3} message={`Sin ${ENTITY.sessions} registradas.`} />
+                  ? <TableEmpty colSpan={3} message={t('Sin {sesiones} registradas.')} />
                   : sessions.map((s) => (
                     <TableRow key={s.id}>
                       <TableCell>{formatDateTime(s.scheduled_at)}</TableCell>
-                      <TableCell>{s.duration_minutes} min</TableCell>
+                      <TableCell>{t('{duration_minutes} min', { duration_minutes: s.duration_minutes })}</TableCell>
                       <TableCell><SessionStatusBadge status={s.status} /></TableCell>
                     </TableRow>
                   ))}
@@ -871,10 +873,10 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
         <Card className="card-lift border border-brand-border">
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-2 flex-wrap text-sm">
-              Pagos recientes
+              {t('Pagos recientes')}
               <Button size="sm" variant="ghost" leftIcon={<DollarSign size={13} />}
                 onClick={() => { setPaymentForm({ amount: '', method: 'transfer', is_advance: false, session_id: '', notes: '' }); setPaymentOpen(true) }}>
-                Registrar pago
+                {t('Registrar pago')}
               </Button>
             </CardTitle>
           </CardHeader>
@@ -884,22 +886,22 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Fecha</TableHead>
-                  <TableHead>Monto</TableHead>
-                  <TableHead>Método</TableHead>
-                  <TableHead>Verificado</TableHead>
+                  <TableHead>{t('Fecha')}</TableHead>
+                  <TableHead>{t('Monto')}</TableHead>
+                  <TableHead>{t('Método')}</TableHead>
+                  <TableHead>{t('Verificado')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {payments.length === 0
-                  ? <TableEmpty colSpan={4} message="Sin pagos registrados." />
+                  ? <TableEmpty colSpan={4} message={t('Sin pagos registrados.')} />
                   : payments.map((p) => (
                     <TableRow key={p.id}>
                       <TableCell>{formatDateTime(p.created_at)}</TableCell>
                       <TableCell>{formatMxn(p.amount)}</TableCell>
-                      <TableCell>{p.payment_method === 'transfer' ? 'Transferencia' : 'Efectivo'}</TableCell>
+                      <TableCell>{p.payment_method === 'transfer' ? t('Transferencia') : t('Efectivo')}</TableCell>
                       <TableCell>
-                        {p.receipt_verified ? <Badge variant="success">Sí</Badge> : <Badge variant="warning">Pendiente</Badge>}
+                        {p.receipt_verified ? <Badge variant="success">{t('Sí')}</Badge> : <Badge variant="warning">{t('Pendiente')}</Badge>}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -912,17 +914,17 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
       {/* Notas de seguimiento (nota clínica, de avance... según el nicho) */}
       <Card className="card-lift border border-brand-border">
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm">{ENTITY.Notes}</CardTitle>
+          <CardTitle className="text-sm">{t('{Notas}')}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <p className="text-xs text-brand-muted">
-            {`Solo visibles para ti. No se comparten con coordinación ni con ${ENTITY.patient}.`}
+            {t('Solo visibles para ti. No se comparten con coordinación ni con {persona}.')}
           </p>
           <Textarea
             value={notes}
             onChange={(e) => { setNotes(e.target.value); setNotesDirty(true) }}
             rows={6}
-            placeholder={`Observaciones, avance del ${NICHO.terminos.proceso}, temas tratados en ${ENTITY.session}…`}
+            placeholder={t('Observaciones, avance del {proceso}, temas tratados en {sesion}…')}
           />
           <div className="flex justify-end">
             <Button
@@ -930,7 +932,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
               disabled={savingNotes || !notesDirty}
               leftIcon={savingNotes ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
             >
-              {savingNotes ? 'Guardando…' : 'Guardar notas'}
+              {savingNotes ? t('Guardando…') : t('Guardar notas')}
             </Button>
           </div>
         </CardContent>
@@ -940,40 +942,40 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
       <Modal open={editPersonal} onOpenChange={(o) => !o && setEditPersonal(false)}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Proponer cambio — Datos personales</ModalTitle>
-            <ModalDescription>Esta solicitud será revisada por coordinación antes de aplicarse.</ModalDescription>
+            <ModalTitle>{t('Proponer cambio — Datos personales')}</ModalTitle>
+            <ModalDescription>{t('Esta solicitud será revisada por coordinación antes de aplicarse.')}</ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <p className="text-xs text-brand-muted bg-brand-surface-2 rounded-lg px-3 py-2">
-              La cuota no se edita aquí. Usa el botón <strong>Cuota</strong> en la sección "{mayuscula(NICHO.terminos.proceso)}".
+              <Trans texto={t('La cuota no se edita aquí. Usa el botón <1>Cuota</1> en la sección "{valor}".', { valor: mayuscula(NICHO.terminos.proceso) })} partes={[<strong />]} />
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input label="¿Cómo le llaman?" value={formPersonal.preferred_name}
+              <Input label={t('¿Cómo le llaman?')} value={formPersonal.preferred_name}
                 onChange={(e) => setFormPersonal((p) => ({ ...p, preferred_name: e.target.value }))} />
-              <Input label="Nombre legal" value={formPersonal.full_name}
+              <Input label={t('Nombre legal')} value={formPersonal.full_name}
                 onChange={(e) => setFormPersonal((p) => ({ ...p, full_name: e.target.value }))} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input label="Teléfono" value={formPersonal.phone}
+              <Input label={t('Teléfono')} value={formPersonal.phone}
                 onChange={(e) => setFormPersonal((p) => ({ ...p, phone: e.target.value }))} />
-              <Input label="Email" type="email" value={formPersonal.email}
+              <Input label={t('Email')} type="email" value={formPersonal.email}
                 onChange={(e) => setFormPersonal((p) => ({ ...p, email: e.target.value }))} />
             </div>
-            <Input label="Edad" value={formPersonal.age_range} placeholder="ej: 32 años"
+            <Input label={t('Edad')} value={formPersonal.age_range} placeholder={t('ej: 32 años')}
               onChange={(e) => setFormPersonal((p) => ({ ...p, age_range: e.target.value }))} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input label="Contacto emergencia" value={formPersonal.emergency_contact_name}
+              <Input label={t('Contacto emergencia')} value={formPersonal.emergency_contact_name}
                 onChange={(e) => setFormPersonal((p) => ({ ...p, emergency_contact_name: e.target.value }))} />
-              <Input label="Tel. emergencia" value={formPersonal.emergency_contact_phone}
+              <Input label={t('Tel. emergencia')} value={formPersonal.emergency_contact_phone}
                 onChange={(e) => setFormPersonal((p) => ({ ...p, emergency_contact_phone: e.target.value }))} />
             </div>
-            <Textarea label="Motivo del cambio *" value={proposalNotes}
+            <Textarea label={t('Motivo del cambio *')} value={proposalNotes}
               onChange={(e) => setProposalNotes(e.target.value)}
-              rows={2} placeholder="Ej: Actualizó su número de teléfono." />
+              rows={2} placeholder={t('Ej: Actualizó su número de teléfono.')} />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setEditPersonal(false)} disabled={submitting}>Cancelar</Button>
-            <Button onClick={handleSubmitPersonal} loading={submitting}>Enviar propuesta</Button>
+            <Button variant="ghost" onClick={() => setEditPersonal(false)} disabled={submitting}>{t('Cancelar')}</Button>
+            <Button onClick={handleSubmitPersonal} loading={submitting}>{t('Enviar propuesta')}</Button>
           </ModalFooter>
         </ModalContent>
       </Modal>
@@ -982,25 +984,25 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
       <Modal open={feeChangeOpen} onOpenChange={(o) => !o && setFeeChangeOpen(false)}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Solicitar cambio de cuota</ModalTitle>
-            <ModalDescription>Esta solicitud será revisada por coordinación antes de aplicarse.</ModalDescription>
+            <ModalTitle>{t('Solicitar cambio de cuota')}</ModalTitle>
+            <ModalDescription>{t('Esta solicitud será revisada por coordinación antes de aplicarse.')}</ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <Input
-              label="Nueva cuota (MXN)"
+              label={t('Nueva cuota (MXN)')}
               type="number"
               min={0}
               value={feeChangeValue}
               onChange={(e) => setFeeChangeValue(e.target.value)}
-              helper="0 = sin costo"
+              helper={t('0 = sin costo')}
             />
-            <Textarea label="Motivo del cambio *" value={feeChangeNotes}
+            <Textarea label={t('Motivo del cambio *')} value={feeChangeNotes}
               onChange={(e) => setFeeChangeNotes(e.target.value)}
-              rows={2} placeholder="Ej: Solicitó reducción por cambio en su situación económica." />
+              rows={2} placeholder={t('Ej: Solicitó reducción por cambio en su situación económica.')} />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setFeeChangeOpen(false)} disabled={submittingFee}>Cancelar</Button>
-            <Button onClick={handleSubmitFeeChange} loading={submittingFee}>Enviar solicitud</Button>
+            <Button variant="ghost" onClick={() => setFeeChangeOpen(false)} disabled={submittingFee}>{t('Cancelar')}</Button>
+            <Button onClick={handleSubmitFeeChange} loading={submittingFee}>{t('Enviar solicitud')}</Button>
           </ModalFooter>
         </ModalContent>
       </Modal>
@@ -1009,20 +1011,20 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
       <Modal open={dischargeOpen} onOpenChange={(o) => !o && setDischargeOpen(false)}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>{`Solicitar: ${APPROVAL_TYPE_LABEL.patient_discharge}`}</ModalTitle>
-            <ModalDescription>Esta solicitud será revisada por coordinación antes de aplicarse.</ModalDescription>
+            <ModalTitle>{t('Solicitar: {patient_discharge}', { patient_discharge: t(APPROVAL_TYPE_LABEL.patient_discharge) })}</ModalTitle>
+            <ModalDescription>{t('Esta solicitud será revisada por coordinación antes de aplicarse.')}</ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <div className="p-3 rounded-lg bg-brand-surface-2 text-sm text-brand-muted">
-              {ENTITY.Patient}: <span className="font-medium text-brand-text">{patient.preferred_name || patient.full_name}</span>
+              {t('{Persona}')}: <span className="font-medium text-brand-text">{patient.preferred_name || patient.full_name}</span>
             </div>
-            <Textarea label="Motivo del cierre *" value={dischargeNotes}
+            <Textarea label={t('Motivo del cierre *')} value={dischargeNotes}
               onChange={(e) => setDischargeNotes(e.target.value)}
-              rows={3} placeholder={`Ej: Alcanzó los objetivos acordados. Se concluye el ${NICHO.terminos.proceso} de forma planificada.`} />
+              rows={3} placeholder={t('Ej: Alcanzó los objetivos acordados. Se concluye el {proceso} de forma planificada.')} />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setDischargeOpen(false)} disabled={submittingDischarge}>Cancelar</Button>
-            <Button onClick={handleSubmitDischarge} loading={submittingDischarge}>Enviar solicitud</Button>
+            <Button variant="ghost" onClick={() => setDischargeOpen(false)} disabled={submittingDischarge}>{t('Cancelar')}</Button>
+            <Button onClick={handleSubmitDischarge} loading={submittingDischarge}>{t('Enviar solicitud')}</Button>
           </ModalFooter>
         </ModalContent>
       </Modal>
@@ -1031,31 +1033,31 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
       <Modal open={reassignOpen} onOpenChange={(o) => !o && setReassignOpen(false)}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>{`Solicitar cambio de ${ENTITY.therapist}`}</ModalTitle>
-            <ModalDescription>Coordinación revisará esta solicitud antes de aplicar el cambio.</ModalDescription>
+            <ModalTitle>{t('Solicitar cambio de {profesional}')}</ModalTitle>
+            <ModalDescription>{t('Coordinación revisará esta solicitud antes de aplicar el cambio.')}</ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <div className="p-3 rounded-lg bg-brand-surface-2 text-sm text-brand-muted">
-              {ENTITY.Patient}: <span className="font-medium text-brand-text">{patient.preferred_name || patient.full_name}</span>
+              {t('{Persona}')}: <span className="font-medium text-brand-text">{patient.preferred_name || patient.full_name}</span>
             </div>
             <SelectField
-              label={`Nuevo registro de ${ENTITY.therapist} *`}
+              label={t('Nuevo registro de {profesional} *')}
               value={reassignForm.new_therapist_id}
               onValueChange={(v) => setReassignForm((f) => ({ ...f, new_therapist_id: v }))}
               options={[
-                { value: '', label: SELECT.selectTherapist },
+                { value: '', label: t(SELECT.selectTherapist) },
                 ...allTherapists
-                  .filter(t => t.id !== therapistId)
-                  .map(t => ({ value: t.id, label: t.preferred_name || t.full_name })),
+                  .filter(item => item.id !== therapistId)
+                  .map(item => ({ value: item.id, label: item.preferred_name || item.full_name })),
               ]}
             />
-            <Textarea label="Motivo de la reasignación *" value={reassignForm.notes}
+            <Textarea label={t('Motivo de la reasignación *')} value={reassignForm.notes}
               onChange={(e) => setReassignForm((f) => ({ ...f, notes: e.target.value }))}
-              rows={3} placeholder={`Ej. Conflicto de horario permanente. Se solicita transferir a ${ENTITY.therapist} con disponibilidad los martes.`} />
+              rows={3} placeholder={t('Ej. Conflicto de horario permanente. Se solicita transferir a {profesional} con disponibilidad los martes.')} />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setReassignOpen(false)} disabled={submittingReassign}>Cancelar</Button>
-            <Button onClick={handleSubmitReassign} loading={submittingReassign}>Enviar solicitud</Button>
+            <Button variant="ghost" onClick={() => setReassignOpen(false)} disabled={submittingReassign}>{t('Cancelar')}</Button>
+            <Button onClick={handleSubmitReassign} loading={submittingReassign}>{t('Enviar solicitud')}</Button>
           </ModalFooter>
         </ModalContent>
       </Modal>
@@ -1064,28 +1066,28 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
       <Modal open={editProcess} onOpenChange={(o) => !o && setEditProcess(false)}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Proponer cambio: {mayuscula(NICHO.terminos.proceso)}</ModalTitle>
-            <ModalDescription>Esta solicitud será revisada por coordinación antes de aplicarse.</ModalDescription>
+            <ModalTitle>{t('Proponer cambio: {valor}', { valor: mayuscula(NICHO.terminos.proceso) })}</ModalTitle>
+            <ModalDescription>{t('Esta solicitud será revisada por coordinación antes de aplicarse.')}</ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <SelectField
-              label={`Frecuencia de ${ENTITY.sessions}`}
+              label={t('Frecuencia de {sesiones}')}
               value={formProcess.session_frequency}
               onValueChange={(v) => setFormProcess((p) => ({ ...p, session_frequency: v }))}
               options={FREQ_OPTIONS}
             />
-            <Input label="Notas de frecuencia" value={formProcess.frequency_notes}
-              placeholder="ej: Lunes y jueves a las 11:00"
+            <Input label={t('Notas de frecuencia')} value={formProcess.frequency_notes}
+              placeholder={t('ej: Lunes y jueves a las 11:00')}
               onChange={(e) => setFormProcess((p) => ({ ...p, frequency_notes: e.target.value }))} />
-            <Textarea label="Motivo de consulta" value={formProcess.reason_for_consultation}
+            <Textarea label={t('Motivo de consulta')} value={formProcess.reason_for_consultation}
               rows={3} onChange={(e) => setFormProcess((p) => ({ ...p, reason_for_consultation: e.target.value }))} />
-            <Textarea label="Motivo del cambio *" value={proposalNotes}
+            <Textarea label={t('Motivo del cambio *')} value={proposalNotes}
               onChange={(e) => setProposalNotes(e.target.value)}
-              rows={2} placeholder="Ej: Solicitó cambiar a frecuencia quincenal por situación económica." />
+              rows={2} placeholder={t('Ej: Solicitó cambiar a frecuencia quincenal por situación económica.')} />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setEditProcess(false)} disabled={submitting}>Cancelar</Button>
-            <Button onClick={handleSubmitProcess} loading={submitting}>Enviar propuesta</Button>
+            <Button variant="ghost" onClick={() => setEditProcess(false)} disabled={submitting}>{t('Cancelar')}</Button>
+            <Button onClick={handleSubmitProcess} loading={submitting}>{t('Enviar propuesta')}</Button>
           </ModalFooter>
         </ModalContent>
       </Modal>
@@ -1094,15 +1096,15 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
       <Modal open={paymentOpen} onOpenChange={(o) => !o && setPaymentOpen(false)}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Solicitar registro de pago</ModalTitle>
+            <ModalTitle>{t('Solicitar registro de pago')}</ModalTitle>
             <ModalDescription>
-              Coordinación revisará y creará el registro. El reparto (80/20) se aplica al aprobar.
+              {t('Coordinación revisará y creará el registro. El reparto (80/20) se aplica al aprobar.')}
             </ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-4">
             <div className="grid grid-cols-2 gap-3">
               <Input
-                label="Monto (MXN) *"
+                label={t('Monto (MXN) *')}
                 type="number"
                 min="0"
                 step="10"
@@ -1111,29 +1113,29 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
                 placeholder="180"
               />
               <SelectField
-                label="Método *"
+                label={t('Método *')}
                 value={paymentForm.method}
                 onValueChange={(v) => setPaymentForm((f) => ({ ...f, method: v as 'transfer' | 'cash' }))}
                 options={[
-                  { value: 'transfer', label: 'Transferencia' },
-                  { value: 'cash', label: 'Efectivo' },
+                  { value: 'transfer', label: t('Transferencia') },
+                  { value: 'cash', label: t('Efectivo') },
                 ]}
               />
             </div>
             {sessions.length > 0 && (() => {
               const now = Date.now()
-              const fmt = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'America/Mexico_City' })
+              const fmt = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'America/Mexico_City' })
               const paymentSessions = sessions
                 .filter((s) => ['attended', 'scheduled', 'confirmed'].includes(s.status))
                 .sort((a, b) => Math.abs(new Date(a.scheduled_at).getTime() - now) - Math.abs(new Date(b.scheduled_at).getTime() - now))
               return (
                 <>
                   <SelectField
-                    label={`${ENTITY.Session} asociada (opcional)`}
+                    label={t('{Sesion} asociada (opcional)')}
                     value={paymentForm.session_id}
                     onValueChange={(v) => setPaymentForm((f) => ({ ...f, session_id: v }))}
                     options={[
-                      { value: '', label: `Sin ${ENTITY.session} específica` },
+                      { value: '', label: t('Sin {sesion} específica') },
                       ...paymentSessions.map((s) => ({
                         value: s.id,
                         label: fmt.format(new Date(s.scheduled_at)),
@@ -1142,7 +1144,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
                   />
                   {!paymentForm.session_id && (
                     <p className="text-xs text-brand-orange bg-brand-orange/5 rounded-md px-3 py-2">
-                      {`Sin ${ENTITY.session} asociada: el pago se atribuye a ${ENTITY.patient} pero no queda ligado a ninguna ${ENTITY.session}. Esto puede generar discrepancias en el corte semanal de coordinación.`}
+                      {t('Sin {sesion} asociada: el pago se atribuye a {persona} pero no queda ligado a ninguna {sesion}. Esto puede generar discrepancias en el corte semanal de coordinación.')}
                     </p>
                   )}
                 </>
@@ -1155,33 +1157,33 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
                 onChange={(e) => setPaymentForm((f) => ({ ...f, is_advance: e.target.checked }))}
                 className="rounded border-brand-border"
               />
-              <span>Pago adelantado (entra y sale en la misma semana)</span>
+              <span>{t('Pago adelantado (entra y sale en la misma semana)')}</span>
             </label>
             {paymentForm.method === 'cash' && (
               <p className="text-xs text-brand-orange bg-brand-orange/5 rounded-md px-3 py-2">
                 {`Efectivo: ${ENTITY.therapist} retiene el monto completo y adeuda el `}{porcentajeOrganizacion(configReparto)}{`% a la ${ENTITY.organization}`}
                 {' '}(solo si la cuota es de {formatMxn(configReparto.fee_threshold)} o más).
-                {adeudoEstimado > 0 && ` Adeudo estimado: ${formatMxn(adeudoEstimado)}.`}
+                {adeudoEstimado > 0 && t(' Adeudo estimado: {monto}.', { monto: formatMxn(adeudoEstimado) })}
               </p>
             )}
             <Textarea
-              label="Contexto / notas *"
+              label={t('Contexto / notas *')}
               value={paymentForm.notes}
               onChange={(e) => setPaymentForm((f) => ({ ...f, notes: e.target.value }))}
               rows={3}
-              placeholder={`Ej. Pago de ${ENTITY.session} del martes 12. / Abono adelantado por las próximas 4 ${ENTITY.sessions}.`}
+              placeholder={t('Ej. Pago de {sesion} del martes 12. / Abono adelantado por las próximas 4 {sesiones}.')}
             />
           </ModalBody>
           <ModalFooter>
             <Button variant="ghost" onClick={() => setPaymentOpen(false)} disabled={submittingPayment}>
-              Cancelar
+              {t('Cancelar')}
             </Button>
             <Button
               onClick={handleSubmitPayment}
               loading={submittingPayment}
               leftIcon={<DollarSign size={15} />}
             >
-              Enviar solicitud
+              {t('Enviar solicitud')}
             </Button>
           </ModalFooter>
         </ModalContent>
@@ -1191,51 +1193,51 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
       <Modal open={showSessionReq} onOpenChange={(o) => { if (!o) { setSessionReqForm({ date: '', time: '', duration: '50', room_id: '', notes: '' }); setShowSessionReq(false) } }}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Solicitar {ENTITY.session} individual</ModalTitle>
+            <ModalTitle>{t('Solicitar {sesion} individual')}</ModalTitle>
             <ModalDescription>
-              Coordinación revisará y creará la {ENTITY.session} si hay disponibilidad. La solicitud quedará pendiente de aprobación.
+              {t('Coordinación revisará y creará la {sesion} si hay disponibilidad. La solicitud quedará pendiente de aprobación.')}
             </ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <div className="rounded-lg bg-brand-surface-2 px-3 py-2 text-sm">
-              <span className="text-brand-muted">{ENTITY.Patient}: </span>
+              <span className="text-brand-muted">{t('{Persona}')}: </span>
               <span className="font-medium">{patient.preferred_name || patient.full_name}</span>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Input label="Fecha *" type="date"
+              <Input label={t('Fecha *')} type="date"
                 value={sessionReqForm.date}
                 onChange={(e) => setSessionReqForm((f) => ({ ...f, date: e.target.value, time: '' }))}
               />
               {loadingSessionSlots ? (
-                <div className="flex items-end pb-2"><Loader2 size={16} className="animate-spin text-brand-muted" /><span className="text-xs text-brand-muted ml-2">Cargando…</span></div>
+                <div className="flex items-end pb-2"><Loader2 size={16} className="animate-spin text-brand-muted" /><span className="text-xs text-brand-muted ml-2">{t('Cargando…')}</span></div>
               ) : sessionSlots.length > 0 ? (
-                <SelectField label="Hora disponible *" value={sessionReqForm.time}
+                <SelectField label={t('Hora disponible *')} value={sessionReqForm.time}
                   onValueChange={(v) => setSessionReqForm((f) => ({ ...f, time: v }))}
                   options={sessionSlots.map((s) => ({ value: s, label: s }))}
-                  placeholder="Selecciona horario…"
+                  placeholder={t('Selecciona horario…')}
                 />
               ) : sessionReqForm.date ? (
-                <div className="flex items-end pb-2"><p className="text-xs text-brand-orange">Sin horarios libres ese día.</p></div>
+                <div className="flex items-end pb-2"><p className="text-xs text-brand-orange">{t('Sin horarios libres ese día.')}</p></div>
               ) : null}
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <SelectField label="Duración" value={sessionReqForm.duration}
+              <SelectField label={t('Duración')} value={sessionReqForm.duration}
                 onValueChange={(v) => setSessionReqForm((f) => ({ ...f, duration: v }))}
                 options={DURATION_OPTIONS}
               />
-              <SelectField label={`${ENTITY.Room} (opcional)`} value={sessionReqForm.room_id}
+              <SelectField label={t('{Sala} (opcional)')} value={sessionReqForm.room_id}
                 onValueChange={(v) => setSessionReqForm((f) => ({ ...f, room_id: v }))}
-                options={[{ value: '', label: 'Sin preferencia' }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]}
+                options={[{ value: '', label: t('Sin preferencia') }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]}
               />
             </div>
-            <Textarea label="Motivo / contexto *" value={sessionReqForm.notes}
+            <Textarea label={t('Motivo / contexto *')} value={sessionReqForm.notes}
               onChange={(e) => setSessionReqForm((f) => ({ ...f, notes: e.target.value }))}
-              rows={3} placeholder={`Explica brevemente por qué necesitas esta ${ENTITY.session}.`} />
+              rows={3} placeholder={t('Explica brevemente por qué necesitas esta {sesion}.')} />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setShowSessionReq(false)} disabled={savingSession}>Cancelar</Button>
+            <Button variant="ghost" onClick={() => setShowSessionReq(false)} disabled={savingSession}>{t('Cancelar')}</Button>
             <Button onClick={handleSubmitSessionReq} loading={savingSession} leftIcon={<CalendarDays size={16} />}>
-              Enviar solicitud
+              {t('Enviar solicitud')}
             </Button>
           </ModalFooter>
         </ModalContent>
@@ -1245,51 +1247,51 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
       <Modal open={showRecurrenceReq} onOpenChange={(o) => { if (!o) { setRecurrenceReqForm({ first_date: '', first_time: '', duration: '50', room_id: '', notes: '' }); setShowRecurrenceReq(false) } }}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Solicitar serie semanal</ModalTitle>
+            <ModalTitle>{t('Solicitar serie semanal')}</ModalTitle>
             <ModalDescription>
-              Coordinación creará {ENTITY.sessions} semanales a partir de la primera fecha. Quedará pendiente de aprobación.
+              {t('Coordinación creará {sesiones} semanales a partir de la primera fecha. Quedará pendiente de aprobación.')}
             </ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <div className="rounded-lg bg-brand-surface-2 px-3 py-2 text-sm">
-              <span className="text-brand-muted">{ENTITY.Patient}: </span>
+              <span className="text-brand-muted">{t('{Persona}')}: </span>
               <span className="font-medium">{patient.preferred_name || patient.full_name}</span>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Input label={`Primera ${ENTITY.session} *`} type="date"
+              <Input label={t('Primera {sesion} *')} type="date"
                 value={recurrenceReqForm.first_date}
                 onChange={(e) => setRecurrenceReqForm((f) => ({ ...f, first_date: e.target.value, first_time: '' }))}
               />
               {loadingRecurrenceSlots ? (
-                <div className="flex items-end pb-2"><Loader2 size={16} className="animate-spin text-brand-muted" /><span className="text-xs text-brand-muted ml-2">Cargando…</span></div>
+                <div className="flex items-end pb-2"><Loader2 size={16} className="animate-spin text-brand-muted" /><span className="text-xs text-brand-muted ml-2">{t('Cargando…')}</span></div>
               ) : recurrenceSlots.length > 0 ? (
-                <SelectField label="Hora disponible *" value={recurrenceReqForm.first_time}
+                <SelectField label={t('Hora disponible *')} value={recurrenceReqForm.first_time}
                   onValueChange={(v) => setRecurrenceReqForm((f) => ({ ...f, first_time: v }))}
                   options={recurrenceSlots.map((s) => ({ value: s, label: s }))}
-                  placeholder="Selecciona horario…"
+                  placeholder={t('Selecciona horario…')}
                 />
               ) : recurrenceReqForm.first_date ? (
-                <div className="flex items-end pb-2"><p className="text-xs text-brand-orange">Sin horarios libres ese día.</p></div>
+                <div className="flex items-end pb-2"><p className="text-xs text-brand-orange">{t('Sin horarios libres ese día.')}</p></div>
               ) : null}
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <SelectField label="Duración" value={recurrenceReqForm.duration}
+              <SelectField label={t('Duración')} value={recurrenceReqForm.duration}
                 onValueChange={(v) => setRecurrenceReqForm((f) => ({ ...f, duration: v }))}
                 options={DURATION_OPTIONS}
               />
-              <SelectField label={`${ENTITY.Room} (opcional)`} value={recurrenceReqForm.room_id}
+              <SelectField label={t('{Sala} (opcional)')} value={recurrenceReqForm.room_id}
                 onValueChange={(v) => setRecurrenceReqForm((f) => ({ ...f, room_id: v }))}
-                options={[{ value: '', label: 'Sin preferencia' }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]}
+                options={[{ value: '', label: t('Sin preferencia') }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]}
               />
             </div>
-            <Textarea label="Motivo / contexto *" value={recurrenceReqForm.notes}
+            <Textarea label={t('Motivo / contexto *')} value={recurrenceReqForm.notes}
               onChange={(e) => setRecurrenceReqForm((f) => ({ ...f, notes: e.target.value }))}
-              rows={3} placeholder="Describe el motivo: inicio de proceso, cambio de horario, etc." />
+              rows={3} placeholder={t('Describe el motivo: inicio de proceso, cambio de horario, etc.')} />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setShowRecurrenceReq(false)} disabled={savingRecurrence}>Cancelar</Button>
+            <Button variant="ghost" onClick={() => setShowRecurrenceReq(false)} disabled={savingRecurrence}>{t('Cancelar')}</Button>
             <Button onClick={handleSubmitRecurrenceReq} loading={savingRecurrence} leftIcon={<Repeat2 size={16} />}>
-              Enviar solicitud
+              {t('Enviar solicitud')}
             </Button>
           </ModalFooter>
         </ModalContent>
@@ -1299,21 +1301,21 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
       <Modal open={uploadOpen} onOpenChange={(o) => { if (!o) { setUploadForm({ doc_type: '', file: null }); setUploadOpen(false) } }}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Subir documento</ModalTitle>
+            <ModalTitle>{t('Subir documento')}</ModalTitle>
             <ModalDescription>
-              {`Sube INE, carta de acuerdo u otro documento de ${ENTITY.patient}. El archivo quedará en su ${ENTITY.record}.`}
+              {t('Sube INE, carta de acuerdo u otro documento de {persona}. El archivo quedará en su {expediente}.')}
             </ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-4">
             <SelectField
-              label="Tipo de documento *"
+              label={t('Tipo de documento *')}
               value={uploadForm.doc_type}
               onValueChange={(v) => setUploadForm((f) => ({ ...f, doc_type: v }))}
               options={DOC_TYPE_OPTIONS}
-              placeholder="Selecciona el tipo…"
+              placeholder={t('Selecciona el tipo…')}
             />
             <div>
-              <p className="text-sm font-medium text-brand-text mb-2">Archivo *</p>
+              <p className="text-sm font-medium text-brand-text mb-2">{t('Archivo *')}</p>
               <input
                 type="file"
                 accept=".pdf,.jpg,.jpeg,.png,.webp"
@@ -1328,19 +1330,19 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
                 const tooBig = !isImg && f.size > MAX_FILE_BYTES
                 return (
                   <p className={`text-xs mt-1 ${tooBig ? 'text-brand-red' : willCompress ? 'text-brand-teal' : 'text-brand-muted'}`}>
-                    {mb} MB
-                    {tooBig && ' — demasiado grande'}
-                    {willCompress && ' — se comprimirá automáticamente'}
+                    {t('{mb} MB', { mb })}
+                    {tooBig && t(' — demasiado grande')}
+                    {willCompress && t(' — se comprimirá automáticamente')}
                   </p>
                 )
               })()}
-              <p className="text-xs text-brand-muted mt-1">PDF, JPG o PNG · Fotos de celular (INE) se comprimen automáticamente.</p>
+              <p className="text-xs text-brand-muted mt-1">{t('PDF, JPG o PNG · Fotos de celular (INE) se comprimen automáticamente.')}</p>
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setUploadOpen(false)} disabled={uploading}>Cancelar</Button>
+            <Button variant="ghost" onClick={() => setUploadOpen(false)} disabled={uploading}>{t('Cancelar')}</Button>
             <Button onClick={handleUploadDoc} loading={uploading} leftIcon={<Upload size={15} />}>
-              {uploading ? uploadMsg : 'Subir documento'}
+              {uploading ? uploadMsg : t('Subir documento')}
             </Button>
           </ModalFooter>
         </ModalContent>

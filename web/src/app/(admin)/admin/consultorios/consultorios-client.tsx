@@ -13,6 +13,8 @@ import {
 } from '@/components/ui/modal'
 import { toast } from '@/components/ui/toast'
 import { horaCDMX } from '@/lib/domain/tiempo'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
 
 interface Room { id: string; name: string; type: string; unlimited_capacity: boolean }
 interface Session {
@@ -37,14 +39,14 @@ interface Props {
 }
 
 const DURATION_OPTIONS = [
-  { value: '50', label: `50 min (${ENTITY.session} estándar)` },
-  { value: '60', label: '60 min' },
-  { value: '90', label: '90 min' },
-  { value: '120', label: '2 horas' },
-  { value: '180', label: '3 horas' },
-  { value: '240', label: '4 horas' },
-  { value: '360', label: '6 horas' },
-  { value: '480', label: '8 horas' },
+  { value: '50', label: marca('50 min ({sesion} estándar)') },
+  { value: '60', label: marca('60 min') },
+  { value: '90', label: marca('90 min') },
+  { value: '120', label: marca('2 horas') },
+  { value: '180', label: marca('3 horas') },
+  { value: '240', label: marca('4 horas') },
+  { value: '360', label: marca('6 horas') },
+  { value: '480', label: marca('8 horas') },
 ]
 
 const EMPTY_FORM = { room_id: '', date: '', slot: '', duration: '50', purpose: '', requester_notes: '' }
@@ -63,6 +65,7 @@ export function ConsultoriosClient({
   viewDate, rooms: initialRooms, sessions, reservations: initial, therapists, isSuperadmin,
   startHour = 8, endHour = 22,
 }: Props) {
+  const { t, locale } = useT()
   const HOURS = Array.from({ length: endHour - startHour + 1 }, (_, i) => i + startHour)
   const router = useRouter()
   const [rooms, setRooms] = React.useState(initialRooms)
@@ -82,10 +85,10 @@ export function ConsultoriosClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ unlimited_capacity: !current }),
       })
-      if (!res.ok) { toast.error('No se pudo actualizar.'); return }
+      if (!res.ok) { toast.error(t('No se pudo actualizar.')); return }
       setRooms((prev) => prev.map((r) => r.id === roomId ? { ...r, unlimited_capacity: !current } : r))
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setTogglingRoom(null)
     }
@@ -96,7 +99,7 @@ export function ConsultoriosClient({
     setAvailableSlots([])
   }, [form.room_id, form.date])
 
-  const dayLabel = new Intl.DateTimeFormat('es-MX', {
+  const dayLabel = new Intl.DateTimeFormat(locale, {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   }).format(new Date(viewDate + 'T12:00:00'))
 
@@ -116,8 +119,8 @@ export function ConsultoriosClient({
             isStart: h === startH,
             label: isSuperadmin
               ? `${s.patient?.preferred_name || '—'} · ${s.therapist?.preferred_name || s.therapist?.full_name || '—'}`
-              : 'Ocupado',
-            detail: h === startH ? `${s.duration_minutes} min` : undefined,
+              : t('Ocupado'),
+            detail: h === startH ? t('{duration_minutes} min', { duration_minutes: s.duration_minutes }) : undefined,
           })
         }
       }
@@ -157,16 +160,16 @@ export function ConsultoriosClient({
   }
 
   const fetchSlots = async () => {
-    if (!form.room_id || !form.date) { toast.error('Selecciona espacio y fecha primero.'); return }
+    if (!form.room_id || !form.date) { toast.error(t('Selecciona espacio y fecha primero.')); return }
     setLoadingSlots(true)
     try {
       const res = await fetch(`/api/rooms/${form.room_id}/availability?date=${form.date}&duration=${form.duration}`)
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'Error al consultar disponibilidad.'); return }
+      if (!res.ok) { toast.error(json?.error || t('Error al consultar disponibilidad.')); return }
       setAvailableSlots(json.available || [])
-      if (!json.available?.length) toast.error('No hay horarios disponibles ese día.')
+      if (!json.available?.length) toast.error(t('No hay horarios disponibles ese día.'))
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setLoadingSlots(false)
     }
@@ -174,7 +177,7 @@ export function ConsultoriosClient({
 
   const handleReserve = async () => {
     if (!form.room_id || !form.date || !form.slot || !form.purpose) {
-      toast.error('Completa todos los campos obligatorios.')
+      toast.error(t('Completa todos los campos obligatorios.'))
       return
     }
     setSaving(true)
@@ -195,17 +198,17 @@ export function ConsultoriosClient({
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo reservar.'); return }
+      if (!res.ok) { toast.error(json?.error || t('No se pudo reservar.')); return }
       if (isSuperadmin) {
         setReservations((prev) => [...prev, json])
-        toast.success(SUCCESS.roomReserved)
+        toast.success(t(SUCCESS.roomReserved))
       } else {
-        toast.success('Solicitud enviada — pendiente de aprobación.')
+        toast.success(t('Solicitud enviada — pendiente de aprobación.'))
       }
       closeModal()
       router.refresh()
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setSaving(false)
     }
@@ -213,7 +216,7 @@ export function ConsultoriosClient({
 
   const roomTypeLabel = (type: string) =>
     // El valor guardado sigue siendo 'consultorio'; lo que se muestra sale del nicho
-    type === 'sala_juntas' ? 'Sala de juntas' : type === 'otros' ? 'Otro' : ENTITY.Room
+    type === 'sala_juntas' ? t('Sala de juntas') : type === 'otros' ? t('Otro') : ENTITY.Room
 
   const roomTypeBadge = (type: string) =>
     type === 'sala_juntas' ? 'purple' : type === 'otros' ? 'orange' : ('teal' as const)
@@ -230,7 +233,7 @@ export function ConsultoriosClient({
           leftIcon={<ChevronLeft size={16} />}
           onClick={() => router.push(`?date=${shiftDate(viewDate, -1)}`)}
         >
-          Anterior
+          {t('Anterior')}
         </Button>
         <p className="text-sm font-medium text-brand-text capitalize text-center">{dayLabel}</p>
         <Button
@@ -238,7 +241,7 @@ export function ConsultoriosClient({
           size="sm"
           onClick={() => router.push(`?date=${shiftDate(viewDate, 1)}`)}
         >
-          Siguiente
+          {t('Siguiente')}
           <ChevronRight size={16} className="ml-1 inline-block" />
         </Button>
       </div>
@@ -246,7 +249,7 @@ export function ConsultoriosClient({
       {/* Reserve button */}
       <div className="flex justify-end">
         <Button onClick={openEmpty} leftIcon={<CalendarPlus size={16} />}>
-          {isSuperadmin ? ACTION.reserveRoom : ACTION.requestReserve}
+          {isSuperadmin ? t(ACTION.reserveRoom) : t(ACTION.requestReserve)}
         </Button>
       </div>
 
@@ -256,7 +259,7 @@ export function ConsultoriosClient({
           <thead>
             <tr className="border-b border-brand-border bg-brand-surface-2">
               <th className="w-16 px-3 py-2 text-left text-xs text-brand-muted font-medium sticky left-0 bg-brand-surface-2 z-10">
-                Hora
+                {t('Hora')}
               </th>
               {rooms.map((r) => (
                 <th key={r.id} className="px-3 py-2 text-left">
@@ -268,7 +271,7 @@ export function ConsultoriosClient({
                     {roomTypeLabel(r.type)}
                   </Badge>
                   {r.unlimited_capacity && (
-                    <Badge variant="info" className="ml-1 text-[10px] px-1 py-0">Ilimitado</Badge>
+                    <Badge variant="info" className="ml-1 text-[10px] px-1 py-0">{t('Ilimitado')}</Badge>
                   )}
                   {isSuperadmin && (
                     <button
@@ -276,7 +279,7 @@ export function ConsultoriosClient({
                       disabled={togglingRoom === r.id}
                       onClick={() => toggleUnlimitedCapacity(r.id, r.unlimited_capacity)}
                       className="ml-1.5 text-[10px] text-brand-muted underline hover:text-brand-teal transition-colors disabled:opacity-50"
-                      title={r.unlimited_capacity ? 'Quitar capacidad ilimitada' : 'Marcar como capacidad ilimitada'}
+                      title={r.unlimited_capacity ? t('Quitar capacidad ilimitada') : t('Marcar como capacidad ilimitada')}
                     >
                       {togglingRoom === r.id ? '…' : r.unlimited_capacity ? '⊖' : '⊕'}
                     </button>
@@ -310,7 +313,7 @@ export function ConsultoriosClient({
                             )}
                           </>
                         ) : (
-                          <p className="text-[10px] text-brand-muted">↕ continúa</p>
+                          <p className="text-[10px] text-brand-muted">{t('↕ continúa')}</p>
                         )}
                       </td>
                     )
@@ -327,7 +330,7 @@ export function ConsultoriosClient({
                             {cell.label}
                           </p>
                         ) : (
-                          <p className="text-[10px] text-brand-muted">↕ continúa</p>
+                          <p className="text-[10px] text-brand-muted">{t('↕ continúa')}</p>
                         )}
                       </td>
                     )
@@ -342,7 +345,7 @@ export function ConsultoriosClient({
                         type="button"
                         onClick={() => openWithSlot(r.id, h)}
                         className="w-full h-7 flex items-center justify-center rounded-md text-brand-border hover:bg-brand-teal/10 hover:text-brand-teal transition-colors"
-                        title={`Reservar ${r.name} a las ${String(h).padStart(2, '0')}:00`}
+                        title={t('Reservar {nombre} a las {valor}:00', { nombre: r.name, valor: String(h).padStart(2, '0') })}
                       >
                         <Plus size={13} className="opacity-0 group-hover:opacity-100 transition-opacity" />
                       </button>
@@ -358,13 +361,13 @@ export function ConsultoriosClient({
       {/* Legend */}
       <div className="flex items-center gap-4 text-xs text-brand-muted px-1">
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-brand-teal/30" /> {ENTITY.Session}
+          <span className="h-2.5 w-2.5 rounded-sm bg-brand-teal/30" /> {t('{Sesion}')}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-brand-orange/30" /> Reserva
+          <span className="h-2.5 w-2.5 rounded-sm bg-brand-orange/30" />{' '}{t('Reserva')}
         </span>
         <span className="flex items-center gap-1.5">
-          <Plus size={10} /> Click para reservar
+          <Plus size={10} />{' '}{t('Click para reservar')}
         </span>
       </div>
 
@@ -373,39 +376,39 @@ export function ConsultoriosClient({
         <ModalContent>
           <ModalHeader>
             <ModalTitle>
-              {isSuperadmin ? ACTION.reserveRoom : ACTION.requestReserveRoom}
+              {isSuperadmin ? t(ACTION.reserveRoom) : t(ACTION.requestReserveRoom)}
             </ModalTitle>
             <ModalDescription>
               {isSuperadmin
-                ? 'Se asignará directamente.'
-                : 'Se enviará a aprobación de coordinación.'}
+                ? t('Se asignará directamente.')
+                : t('Se enviará a aprobación de coordinación.')}
             </ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <SelectField
-              label={`${ENTITY.Room} *`}
+              label={t('{Sala} *')}
               value={form.room_id}
               onValueChange={(v) => setForm((p) => ({ ...p, room_id: v }))}
               options={[
-                { value: '', label: SELECT.selectRoom },
+                { value: '', label: t(SELECT.selectRoom) },
                 ...rooms.map((r) => ({ value: r.id, label: r.name })),
               ]}
             />
             <Input
-              label="Motivo/uso *"
+              label={t('Motivo/uso *')}
               value={form.purpose}
-              placeholder="ej: Reunión de equipo, Supervisión, etc."
+              placeholder={t('ej: Reunión de equipo, Supervisión, etc.')}
               onChange={(e) => setForm((p) => ({ ...p, purpose: e.target.value }))}
             />
             <SelectField
-              label="Duración"
+              label={t('Duración')}
               value={form.duration}
               onValueChange={(v) => setForm((p) => ({ ...p, duration: v, slot: '' }))}
               options={DURATION_OPTIONS}
             />
             <Input
               type="date"
-              label="Fecha *"
+              label={t('Fecha *')}
               value={form.date}
               onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))}
             />
@@ -417,15 +420,15 @@ export function ConsultoriosClient({
                 onClick={fetchSlots}
                 loading={loadingSlots}
               >
-                Ver horarios disponibles
+                {t('Ver horarios disponibles')}
               </Button>
             ) : null}
             {availableSlots.length > 0 && (
               <div>
                 <p className="text-xs text-brand-muted mb-2">
                   {availableSlots.length === 1 && form.slot
-                    ? 'Horario preseleccionado:'
-                    : 'Selecciona horario de inicio:'}
+                    ? t('Horario preseleccionado:')
+                    : t('Selecciona horario de inicio:')}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {availableSlots.map((slot) => (
@@ -460,7 +463,7 @@ export function ConsultoriosClient({
             )}
             {!isSuperadmin && (
               <Input
-                label="Notas adicionales"
+                label={t('Notas adicionales')}
                 value={form.requester_notes}
                 onChange={(e) => setForm((p) => ({ ...p, requester_notes: e.target.value }))}
               />
@@ -468,14 +471,14 @@ export function ConsultoriosClient({
           </ModalBody>
           <ModalFooter>
             <Button variant="ghost" onClick={closeModal}>
-              Cancelar
+              {t('Cancelar')}
             </Button>
             <Button
               onClick={handleReserve}
               disabled={saving}
               leftIcon={saving ? <Loader2 size={16} className="animate-spin" /> : <CalendarPlus size={16} />}
             >
-              {saving ? 'Enviando…' : isSuperadmin ? 'Reservar' : 'Enviar solicitud'}
+              {saving ? t('Enviando…') : isSuperadmin ? t('Reservar') : t('Enviar solicitud')}
             </Button>
           </ModalFooter>
         </ModalContent>

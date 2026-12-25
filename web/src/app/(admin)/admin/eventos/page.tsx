@@ -5,11 +5,16 @@ import { PageHeader } from '@/components/layout/header'
 import { EventosClient } from './eventos-client'
 import { ExportButton } from '@/components/shared/export-button'
 import { siteConfig } from '@/config/site'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Eventos' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Eventos') }
+}
 export const dynamic = 'force-dynamic'
 
 export default async function EventosAdminPage() {
+  const { t } = await getT()
   const profile = await requireRole(['superadmin', 'readonly'])
   const supabase = await createServerClient()
 
@@ -21,9 +26,9 @@ export default async function EventosAdminPage() {
   return (
     <div>
       <PageHeader
-        title="Eventos"
-        description={`Actividades y eventos generales de ${siteConfig.name}.`}
-        actions={profile.role === 'superadmin' ? <ExportButton entity="calendar" label="Exportar eventos" /> : undefined}
+        title={t('Eventos')}
+        description={t('Actividades y eventos generales de {nombre}.', { nombre: siteConfig.name })}
+        actions={profile.role === 'superadmin' ? <ExportButton entity={t('calendar')} label={t('Exportar eventos')} /> : undefined}
       />
       <EventosClient
         events={eventsRes.data || []}

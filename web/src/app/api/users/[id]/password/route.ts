@@ -3,8 +3,10 @@ import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
 import { logAction, extractRequestMeta } from '@/lib/audit'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 const patchSchema = z.object({
   password: z.string().min(8).max(100),
@@ -14,18 +16,19 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { t } = await getT()
   const { id } = await params
   const profile = await getProfile()
   if (!profile || !profile.is_active || profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   let body: unknown
   try { body = await request.json() } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = patchSchema.safeParse(body)
-  if (!parsed.success) return NextResponse.json({ error: 'La contraseña debe tener al menos 8 caracteres.' }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: t('La contraseña debe tener al menos 8 caracteres.') }, { status: 400 })
 
   // Superadmin validado arriba → service role para Auth y para must_change_password
   const supabase = createAdminClient()
@@ -34,7 +37,7 @@ export async function PATCH(
   })
   if (error) {
     console.error('[users/password] auth:', error.message)
-    return NextResponse.json({ error: GENERIC }, { status: 500 })
+    return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   }
 
   // Mark must_change_password so user is prompted on next login

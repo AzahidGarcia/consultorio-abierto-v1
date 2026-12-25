@@ -9,6 +9,7 @@
  *   - Toda subida pasa por validateUpload() (tipo MIME + tamaño).
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Traductor } from '@/lib/idiomas/nucleo'
 
 /** Nombres de buckets (un solo lugar para evitar nombres duplicados). */
 export const BUCKETS = {
@@ -47,18 +48,19 @@ export type UploadCheck =
  * La extensión se deriva del tipo MIME, no del nombre que manda el cliente.
  */
 export function validateUpload(
+  t: Traductor['t'],
   file: File | null,
   allowed: string[] = Object.keys(ALLOWED_MIME),
 ): UploadCheck {
-  if (!file) return { ok: false, error: 'Archivo requerido.', status: 400 }
-  if (file.size === 0) return { ok: false, error: 'El archivo está vacío.', status: 400 }
+  if (!file) return { ok: false, error: t('Archivo requerido.'), status: 400 }
+  if (file.size === 0) return { ok: false, error: t('El archivo está vacío.'), status: 400 }
   if (file.size > MAX_UPLOAD_BYTES) {
-    return { ok: false, error: 'El archivo supera el límite de 4 MB.', status: 413 }
+    return { ok: false, error: t('El archivo supera el límite de 4 MB.'), status: 413 }
   }
   const ext = ALLOWED_MIME[file.type]
   if (!ext || !allowed.includes(file.type)) {
     const names = allowed.map((m) => ALLOWED_MIME[m]?.toUpperCase()).filter(Boolean).join(', ')
-    return { ok: false, error: `Tipo de archivo no permitido. Usa: ${names}.`, status: 415 }
+    return { ok: false, error: t('Tipo de archivo no permitido. Usa: {tipos}.', { tipos: names }), status: 415 }
   }
   return { ok: true, ext, contentType: file.type }
 }

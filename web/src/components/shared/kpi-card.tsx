@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
 import { Card, CardContent } from '@/components/ui/card'
+import { marca } from '@/lib/idiomas/nucleo'
 
 export interface KPICardProps {
   label: string
@@ -14,7 +15,7 @@ export interface KPICardProps {
 const variantClasses: Record<NonNullable<KPICardProps['variant']>, string> = {
   default: 'text-brand-teal',
   success: 'text-brand-green',
-  warning: 'text-brand-yellow',
+  warning: marca('text-brand-yellow'),
   danger: 'text-brand-red',
   info: 'text-brand-blue',
 }
@@ -22,7 +23,7 @@ const variantClasses: Record<NonNullable<KPICardProps['variant']>, string> = {
 const iconBgClasses: Record<NonNullable<KPICardProps['variant']>, string> = {
   default: 'bg-brand-teal/10 text-brand-teal border border-brand-teal/20',
   success: 'bg-brand-green/10 text-brand-green border border-brand-green/20',
-  warning: 'bg-brand-yellow/10 text-brand-yellow border border-brand-yellow/20',
+  warning: marca('bg-brand-yellow/10 text-brand-yellow border border-brand-yellow/20'),
   danger: 'bg-brand-red/10 text-brand-red border border-brand-red/20',
   info: 'bg-brand-blue/10 text-brand-blue border border-brand-blue/20',
 }
@@ -30,7 +31,7 @@ const iconBgClasses: Record<NonNullable<KPICardProps['variant']>, string> = {
 const accentBarClasses: Record<NonNullable<KPICardProps['variant']>, string> = {
   default: 'bg-brand-teal',
   success: 'bg-brand-green',
-  warning: 'bg-brand-yellow',
+  warning: marca('bg-brand-yellow'),
   danger: 'bg-brand-red',
   info: 'bg-brand-blue',
 }

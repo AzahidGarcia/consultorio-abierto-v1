@@ -1,6 +1,5 @@
 'use client'
 
-import { ENTITY } from '@/lib/labels'
 import * as React from 'react'
 import { Plus, Trash2, Loader2, Bell, BellOff } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -9,6 +8,7 @@ import { Input, Textarea } from '@/components/ui/input'
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalBody, ModalFooter } from '@/components/ui/modal'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
+import { useT } from '@/lib/idiomas/cliente'
 
 interface Reminder {
   id: string
@@ -19,7 +19,7 @@ interface Reminder {
   created_at: string
 }
 
-const DATE_FMT = new Intl.DateTimeFormat('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' })
+const DATE_FMT = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' })
 
 function formatDue(due: string) {
   const d = new Date(due)
@@ -33,6 +33,7 @@ interface Props {
 }
 
 export function RemindersWidget({ initialReminders }: Props) {
+  const { t } = useT()
   const [reminders, setReminders] = React.useState(initialReminders)
   const [showAdd, setShowAdd] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
@@ -45,7 +46,7 @@ export function RemindersWidget({ initialReminders }: Props) {
   const completed = reminders.filter((r) => r.completed)
 
   const handleAdd = async () => {
-    if (!form.title.trim()) { toast.error('El título es obligatorio.'); return }
+    if (!form.title.trim()) { toast.error(t('El título es obligatorio.')); return }
     setSaving(true)
     try {
       const res = await fetch('/api/reminders', {
@@ -58,12 +59,12 @@ export function RemindersWidget({ initialReminders }: Props) {
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'Error al crear.'); return }
+      if (!res.ok) { toast.error(json?.error || t('Error al crear.')); return }
       setReminders((prev) => [json, ...prev])
-      toast.success('Recordatorio creado.')
+      toast.success(t('Recordatorio creado.'))
       setShowAdd(false)
       setForm({ title: '', body: '', due_at: '' })
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setSaving(false) }
   }
 
@@ -76,9 +77,9 @@ export function RemindersWidget({ initialReminders }: Props) {
         body: JSON.stringify({ completed: !r.completed }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'Error.'); return }
+      if (!res.ok) { toast.error(json?.error || t('Error.')); return }
       setReminders((prev) => prev.map((x) => x.id === r.id ? json : x))
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setToggling(null) }
   }
 
@@ -87,7 +88,7 @@ export function RemindersWidget({ initialReminders }: Props) {
     try {
       await fetch(`/api/reminders/${id}`, { method: 'DELETE' })
       setReminders((prev) => prev.filter((r) => r.id !== id))
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setDeleting(null) }
   }
 
@@ -104,7 +105,7 @@ export function RemindersWidget({ initialReminders }: Props) {
               ? 'bg-brand-teal border-brand-teal'
               : 'border-brand-border hover:border-brand-teal',
           )}
-          aria-label={r.completed ? 'Marcar pendiente' : 'Marcar completado'}
+          aria-label={r.completed ? t('Marcar pendiente') : t('Marcar completado')}
         >
           {toggling === r.id
             ? <Loader2 size={10} className="animate-spin text-brand-muted" />
@@ -141,24 +142,24 @@ export function RemindersWidget({ initialReminders }: Props) {
           <CardTitle className="flex items-center justify-between gap-2 flex-wrap text-sm">
             <span className="flex items-center gap-2">
               <Bell size={15} className="text-brand-teal" />
-              Mis recordatorios
+              {t('Mis recordatorios')}
               {pending.length > 0 && (
                 <span className="text-xs font-normal text-brand-muted">({pending.length})</span>
               )}
             </span>
             <Button size="sm" variant="ghost" leftIcon={<Plus size={13} />} onClick={() => setShowAdd(true)}>
-              Nuevo
+              {t('Nuevo')}
             </Button>
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-0">
           {pending.length === 0 && completed.length === 0 ? (
-            <p className="text-xs text-brand-muted py-2">Sin recordatorios. Crea uno con el botón +</p>
+            <p className="text-xs text-brand-muted py-2">{t('Sin recordatorios. Crea uno con el botón +')}</p>
           ) : (
             <>
               {pending.length === 0 ? (
                 <p className="text-xs text-brand-muted py-2 flex items-center gap-1.5">
-                  <BellOff size={13} /> Todo al día.
+                  <BellOff size={13} />{' '}{t('Todo al día.')}
                 </p>
               ) : (
                 <ul className="divide-y divide-brand-border">
@@ -187,32 +188,32 @@ export function RemindersWidget({ initialReminders }: Props) {
 
       <Modal open={showAdd} onOpenChange={(o) => { if (!o) setShowAdd(false) }}>
         <ModalContent>
-          <ModalHeader><ModalTitle>Nuevo recordatorio</ModalTitle></ModalHeader>
+          <ModalHeader><ModalTitle>{t('Nuevo recordatorio')}</ModalTitle></ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <Input
-              label="Título *"
+              label={t('Título *')}
               value={form.title}
               onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
-              placeholder={`ej: Llamar a coordinación, Revisar ${ENTITY.record}…`}
+              placeholder={t('ej: Llamar a coordinación, Revisar {expediente}…')}
             />
             <Textarea
-              label="Notas (opcional)"
+              label={t('Notas (opcional)')}
               value={form.body}
               onChange={(e) => setForm((p) => ({ ...p, body: e.target.value }))}
               rows={2}
-              placeholder="Detalles adicionales…"
+              placeholder={t('Detalles adicionales…')}
             />
             <Input
               type="datetime-local"
-              label="Fecha límite (opcional)"
+              label={t('Fecha límite (opcional)')}
               value={form.due_at}
               onChange={(e) => setForm((p) => ({ ...p, due_at: e.target.value }))}
             />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setShowAdd(false)}>Cancelar</Button>
+            <Button variant="ghost" onClick={() => setShowAdd(false)}>{t('Cancelar')}</Button>
             <Button onClick={handleAdd} loading={saving} leftIcon={<Plus size={14} />}>
-              Crear
+              {t('Crear')}
             </Button>
           </ModalFooter>
         </ModalContent>

@@ -2,10 +2,14 @@ import type { Metadata } from 'next'
 import { requireRole } from '@/lib/auth'
 import { PageHeader } from '@/components/layout/header'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { ENTITY, GLOSSARY } from '@/lib/labels'
+import { GLOSSARY } from '@/lib/labels'
 import { HELP_REGISTRY } from '@/lib/help-content'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Ayuda — Mi portal' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Ayuda — Mi portal') }
+}
 export const dynamic = 'force-dynamic'
 
 const TERAPEUTA_ROUTES = [
@@ -21,6 +25,7 @@ const TERAPEUTA_ROUTES = [
 ]
 
 export default async function TerapeutaAyudaPage() {
+  const { t } = await getT()
   await requireRole(['admin'])
 
   const articles = TERAPEUTA_ROUTES.flatMap((route) => {
@@ -32,24 +37,24 @@ export default async function TerapeutaAyudaPage() {
   const RELEVANT_SECTIONS = ['sessionStatus', 'approvalStatus', 'approvalType', 'operations']
   const glossarySections = Object.entries(GLOSSARY).filter(([k]) => RELEVANT_SECTIONS.includes(k))
   const sectionLabel: Record<string, string> = {
-    sessionStatus: `Estado de ${ENTITY.session}`,
-    approvalStatus: 'Estado de aprobación',
-    approvalType: 'Tipos de solicitud',
-    operations: 'Conceptos operativos',
+    sessionStatus: t('Estado de {sesion}'),
+    approvalStatus: t('Estado de aprobación'),
+    approvalType: t('Tipos de solicitud'),
+    operations: t('Conceptos operativos'),
   }
 
   return (
     <div>
       <PageHeader
-        title="Centro de ayuda"
-        description="Guías rápidas de cada sección y glosario de términos."
+        title={t('Centro de ayuda')}
+        description={t('Guías rápidas de cada sección y glosario de términos.')}
       />
 
       <div className="flex flex-col gap-8">
         {/* Route guide */}
         <section>
           <h2 className="text-sm font-semibold uppercase tracking-wide text-brand-muted mb-4">
-            Guías por sección
+            {t('Guías por sección')}
           </h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {articles.map(({ route, title, summary, tips }) => (
@@ -81,7 +86,7 @@ export default async function TerapeutaAyudaPage() {
         {/* Glossary */}
         <section>
           <h2 className="text-sm font-semibold uppercase tracking-wide text-brand-muted mb-4">
-            Glosario
+            {t('Glosario')}
           </h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {glossarySections.map(([key, entries]) => (

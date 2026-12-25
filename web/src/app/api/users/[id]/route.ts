@@ -3,8 +3,10 @@ import { z } from 'zod'
 import { createServerClient, createAdminClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
 import { logAction, extractRequestMeta } from '@/lib/audit'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 const patchSchema = z.object({
   full_name: z.string().min(1).max(160).optional(),
@@ -18,22 +20,23 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { t } = await getT()
   const { id } = await params
   const profile = await getProfile()
   if (!profile || !profile.is_active || profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   let body: unknown
   try { body = await request.json() } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = patchSchema.safeParse(body)
-  if (!parsed.success) return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
 
   const supabase = await createServerClient()
   const { data: before } = await supabase.from('profiles').select('*').eq('user_id', id).single()
-  if (!before) return NextResponse.json({ error: 'No encontrado.' }, { status: 404 })
+  if (!before) return NextResponse.json({ error: t('No encontrado.') }, { status: 404 })
 
   const isSelf = id === profile.user_id
   const roleChanges = parsed.data.role !== undefined && parsed.data.role !== before.role
@@ -42,7 +45,7 @@ export async function PATCH(
   // Nadie puede quitarse a sí mismx el rol ni desactivar su propia cuenta
   if (isSelf && (roleChanges || deactivates)) {
     return NextResponse.json(
-      { error: 'No puedes cambiar tu propio rol ni desactivar tu propia cuenta.' },
+      { error: t('No puedes cambiar tu propio rol ni desactivar tu propia cuenta.') },
       { status: 400 },
     )
   }
@@ -57,7 +60,7 @@ export async function PATCH(
       .neq('user_id', id)
     if (!count) {
       return NextResponse.json(
-        { error: 'No se puede desactivar al único superadmin activo.' },
+        { error: t('No se puede desactivar al único superadmin activo.') },
         { status: 409 },
       )
     }
@@ -72,7 +75,7 @@ export async function PATCH(
     if (rpcError) {
       console.error('[users/patch] safe_change_role:', rpcError.message)
       return NextResponse.json(
-        { error: 'No se pudo cambiar el rol: debe quedar al menos un superadmin activo.' },
+        { error: t('No se pudo cambiar el rol: debe quedar al menos un superadmin activo.') },
         { status: 409 },
       )
     }
@@ -92,7 +95,7 @@ export async function PATCH(
     const { error } = await admin.from('profiles').update(profileUpdate).eq('user_id', id)
     if (error) {
       console.error('[users/patch] update:', error.message)
-      return NextResponse.json({ error: GENERIC }, { status: 500 })
+      return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
     }
   }
 
@@ -132,13 +135,14 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { t } = await getT()
   const { id } = await params
   const profile = await getProfile()
   if (!profile || !profile.is_active || profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
   if (id === profile.user_id) {
-    return NextResponse.json({ error: 'No puedes eliminar tu propia cuenta.' }, { status: 400 })
+    return NextResponse.json({ error: t('No puedes eliminar tu propia cuenta.') }, { status: 400 })
   }
 
   const supabase = await createServerClient()
@@ -155,7 +159,7 @@ export async function DELETE(
       .eq('is_active', true)
       .neq('user_id', id)
     if (!count) {
-      return NextResponse.json({ error: 'No se puede eliminar al único superadmin activo.' }, { status: 409 })
+      return NextResponse.json({ error: t('No se puede eliminar al único superadmin activo.') }, { status: 409 })
     }
   }
 
@@ -164,7 +168,7 @@ export async function DELETE(
   const { error: authError } = await admin.auth.admin.deleteUser(id)
   if (authError && !authError.message?.toLowerCase().includes('not found')) {
     console.error('[users/delete] auth:', authError.message)
-    return NextResponse.json({ error: GENERIC }, { status: 500 })
+    return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   }
 
   // Delete the profile row directly in case the cascade didn't fire (orphaned profile)

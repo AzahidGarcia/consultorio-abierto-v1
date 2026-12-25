@@ -9,30 +9,34 @@ import { Logo } from '@/components/layout/logo'
 import { siteConfig } from '@/config/site'
 import { T } from '@/config/nichos'
 import { opciones, RANGO_MENOR } from '@/config/opciones'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
+import { Trans } from '@/lib/idiomas/trans'
 
 interface Therapist { id: string; preferred_name: string | null; full_name: string; specialties: string[] }
 interface Props { therapists: Therapist[] }
 
-const DAYS_OPTIONS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
+const DAYS_OPTIONS = [marca('Lunes'), marca('Martes'), marca('Miércoles'), marca('Jueves'), marca('Viernes'), marca('Sábado')]
 // '< 18' solo aparece si la instalación acepta menores en línea (config/opciones.ts)
 const AGE_OPTIONS = [...(opciones.aceptaMenores ? [RANGO_MENOR] : []), '18-24', '25-34', '35-44', '45-54', '55-64', '65+']
 
 // Nombre legible de cada campo, para los mensajes de error del servidor.
 const FIELD_LABELS: Record<string, string> = {
-  full_name: 'nombre legal',
-  preferred_name: 'cómo te gusta que te llamen',
+  full_name: marca('nombre legal'),
+  preferred_name: marca('cómo te gusta que te llamen'),
   age_range: 'edad',
-  phone: 'teléfono',
+  phone: marca('teléfono'),
   email: 'email',
-  emergency_contact_name: 'nombre del contacto de emergencia',
-  emergency_contact_phone: 'teléfono del contacto de emergencia',
-  reason_for_consultation: 'qué te trae a buscar apoyo',
-  additional_info: 'algo más que quieras compartir',
-  privacy_consent: 'aviso de privacidad',
-  guardian_name: 'madre, padre o tutor',
+  emergency_contact_name: marca('nombre del contacto de emergencia'),
+  emergency_contact_phone: marca('teléfono del contacto de emergencia'),
+  reason_for_consultation: marca('qué te trae a buscar apoyo'),
+  additional_info: marca('algo más que quieras compartir'),
+  privacy_consent: marca('aviso de privacidad'),
+  guardian_name: marca('madre, padre o tutor'),
 }
 
 export function SolicitudForm({ therapists }: Props) {
+  const { t } = useT()
   const [step, setStep] = React.useState<'form' | 'sent'>('form')
   const [saving, setSaving] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
@@ -60,15 +64,15 @@ export function SolicitudForm({ therapists }: Props) {
     e.preventDefault()
     setError(null)
     if (!form.full_name || !form.preferred_name || !form.phone || !form.emergency_contact_name || !form.emergency_contact_phone) {
-      setError('Por favor completa todos los campos obligatorios (*).')
+      setError(t('Por favor completa todos los campos obligatorios (*).'))
       return
     }
     if (esMenor && (!form.guardian_name || !form.guardian_phone || !form.guardian_consent)) {
-      setError('Para una persona menor de edad necesitamos los datos y el consentimiento de su madre, padre o tutor.')
+      setError(t('Para una persona menor de edad necesitamos los datos y el consentimiento de su madre, padre o tutor.'))
       return
     }
     if (!form.privacy_consent) {
-      setError('Para enviar la solicitud necesitamos que aceptes el aviso de privacidad.')
+      setError(t('Para enviar la solicitud necesitamos que aceptes el aviso de privacidad.'))
       return
     }
     setSaving(true)
@@ -94,12 +98,12 @@ export function SolicitudForm({ therapists }: Props) {
         const fields = Object.keys(json?.details ?? {})
           .map((k) => FIELD_LABELS[k] ?? k)
         setError(fields.length > 0
-          ? `Revisa estos campos: ${fields.join(', ')}.`
-          : json?.error || 'Error al enviar la solicitud.')
+          ? t('Revisa estos campos: {valor}.', { valor: fields.join(', ') })
+          : json?.error || t('Error al enviar la solicitud.'))
         return
       }
       setStep('sent')
-    } catch { setError('Error de conexión. Intenta de nuevo.')
+    } catch { setError(t('Error de conexión. Intenta de nuevo.'))
     } finally { setSaving(false) }
   }
 
@@ -112,9 +116,9 @@ export function SolicitudForm({ therapists }: Props) {
               <CheckCircle2 size={52} className="text-brand-teal" />
             </div>
           </div>
-          <h1 className="font-titulos text-3xl font-bold text-brand-text mb-3">¡Solicitud enviada!</h1>
-          <p className="text-brand-muted mb-2 leading-relaxed">Tu información fue recibida por el equipo de coordinación de {siteConfig.name}.</p>
-          <p className="text-sm text-brand-muted">Nos pondremos en contacto contigo en los próximos días.</p>
+          <h1 className="font-titulos text-3xl font-bold text-brand-text mb-3">{t('¡Solicitud enviada!')}</h1>
+          <p className="text-brand-muted mb-2 leading-relaxed">{t('Tu información fue recibida por el equipo de coordinación de {nombre}.', { nombre: siteConfig.name })}</p>
+          <p className="text-sm text-brand-muted">{t('Nos pondremos en contacto contigo en los próximos días.')}</p>
           <div className="mt-10 flex justify-center">
             <Logo size="sm" />
           </div>
@@ -140,7 +144,7 @@ export function SolicitudForm({ therapists }: Props) {
           <div className="p-3 rounded-2xl bg-brand-teal/10 border border-brand-teal/20">
             <Heart size={26} className="text-brand-teal" />
           </div>
-          <h1 className="font-titulos text-2xl font-bold text-brand-text">Solicitud de atención</h1>
+          <h1 className="font-titulos text-2xl font-bold text-brand-text">{t('Solicitud de atención')}</h1>
           <p className="text-brand-muted text-sm max-w-sm leading-relaxed">
             {`${T.bienvenida}. Llena este formulario para solicitar ${T.servicio} en ${siteConfig.name}.`}
             El equipo de coordinación se pondrá en contacto contigo.
@@ -153,38 +157,38 @@ export function SolicitudForm({ therapists }: Props) {
           <div className="border-b border-brand-border pb-4">
             <h2 className="font-titulos font-semibold text-brand-text mb-4 flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-brand-teal/20 border border-brand-teal/40 flex items-center justify-center text-xs text-brand-teal font-bold">1</span>
-              Datos personales
+              {t('Datos personales')}
             </h2>
             <div className="flex flex-col gap-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Input label="Nombre legal *" autoComplete="name" required value={form.full_name} onChange={(e) => setForm((p) => ({ ...p, full_name: e.target.value }))} />
-                <Input label="¿Cómo te gusta que te llamen? *" autoComplete="nickname" required value={form.preferred_name} onChange={(e) => setForm((p) => ({ ...p, preferred_name: e.target.value }))} />
+                <Input label={t('Nombre legal *')} autoComplete="name" required value={form.full_name} onChange={(e) => setForm((p) => ({ ...p, full_name: e.target.value }))} />
+                <Input label={t('¿Cómo te gusta que te llamen? *')} autoComplete="nickname" required value={form.preferred_name} onChange={(e) => setForm((p) => ({ ...p, preferred_name: e.target.value }))} />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Input label="Teléfono *" type="tel" autoComplete="tel" required value={form.phone} onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))} />
-                <Input label="Email" type="email" autoComplete="email" value={form.email} onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))} />
+                <Input label={t('Teléfono *')} type="tel" autoComplete="tel" required value={form.phone} onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))} />
+                <Input label={t('Email')} type="email" autoComplete="email" value={form.email} onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))} />
               </div>
-              <SelectField label="Edad" value={form.age_range} onValueChange={(v) => setForm((p) => ({ ...p, age_range: v }))}
-                options={[{ value: '', label: 'Selecciona…' }, ...AGE_OPTIONS.map((a) => ({ value: a, label: a }))]} />
+              <SelectField label={t('Edad')} value={form.age_range} onValueChange={(v) => setForm((p) => ({ ...p, age_range: v }))}
+                options={[{ value: '', label: t('Selecciona…') }, ...AGE_OPTIONS.map((a) => ({ value: a, label: a }))]} />
               {!opciones.aceptaMenores && (
                 <p className="text-xs text-brand-muted">
-                  Si la persona tiene menos de 18 años, escríbenos a {siteConfig.contactEmail} para atenderla junto con su madre, padre o tutor.
+                  {t('Si la persona tiene menos de 18 años, escríbenos a {contactEmail} para atenderla junto con su madre, padre o tutor.', { contactEmail: siteConfig.contactEmail })}
                 </p>
               )}
               {esMenor && (
                 <div className="flex flex-col gap-3 rounded-lg border border-brand-border p-3">
-                  <p className="text-xs text-brand-muted">Persona menor de edad: necesitamos a su madre, padre o tutor.</p>
+                  <p className="text-xs text-brand-muted">{t('Persona menor de edad: necesitamos a su madre, padre o tutor.')}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <Input label="Nombre de madre, padre o tutor *" autoComplete="off" value={form.guardian_name}
+                    <Input label={t('Nombre de madre, padre o tutor *')} autoComplete="off" value={form.guardian_name}
                       onChange={(e) => setForm((p) => ({ ...p, guardian_name: e.target.value }))} />
-                    <Input label="Su teléfono *" type="tel" autoComplete="off" value={form.guardian_phone}
+                    <Input label={t('Su teléfono *')} type="tel" autoComplete="off" value={form.guardian_phone}
                       onChange={(e) => setForm((p) => ({ ...p, guardian_phone: e.target.value }))} />
                   </div>
                   <label className="flex items-start gap-3 text-sm text-brand-text">
                     <input type="checkbox" checked={form.guardian_consent}
                       onChange={(e) => setForm((p) => ({ ...p, guardian_consent: e.target.checked }))}
                       className="mt-1 h-4 w-4 accent-brand-teal" />
-                    <span>Soy la madre, padre o tutor, leí el aviso de privacidad y autorizo el tratamiento de los datos de la persona menor de edad. *</span>
+                    <span>{t('Soy la madre, padre o tutor, leí el aviso de privacidad y autorizo el tratamiento de los datos de la persona menor de edad. *')}</span>
                   </label>
                 </div>
               )}
@@ -194,34 +198,34 @@ export function SolicitudForm({ therapists }: Props) {
           <div className="border-b border-brand-border pb-4">
             <h2 className="font-titulos font-semibold text-brand-text mb-4 flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-brand-teal/20 border border-brand-teal/40 flex items-center justify-center text-xs text-brand-teal font-bold">2</span>
-              Contacto de emergencia
+              {t('Contacto de emergencia')}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input label="Nombre *" autoComplete="off" required value={form.emergency_contact_name} onChange={(e) => setForm((p) => ({ ...p, emergency_contact_name: e.target.value }))} />
-              <Input label="Teléfono *" type="tel" autoComplete="off" required value={form.emergency_contact_phone} onChange={(e) => setForm((p) => ({ ...p, emergency_contact_phone: e.target.value }))} />
+              <Input label={t('Nombre *')} autoComplete="off" required value={form.emergency_contact_name} onChange={(e) => setForm((p) => ({ ...p, emergency_contact_name: e.target.value }))} />
+              <Input label={t('Teléfono *')} type="tel" autoComplete="off" required value={form.emergency_contact_phone} onChange={(e) => setForm((p) => ({ ...p, emergency_contact_phone: e.target.value }))} />
             </div>
           </div>
 
           <div className="border-b border-brand-border pb-4">
             <h2 className="font-titulos font-semibold text-brand-text mb-4 flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-brand-teal/20 border border-brand-teal/40 flex items-center justify-center text-xs text-brand-teal font-bold">3</span>
-              Sobre tu proceso
+              {t('Sobre tu proceso')}
             </h2>
             <div className="flex flex-col gap-4">
-              <Textarea label="¿Qué te trae a buscar apoyo? (opcional)" value={form.reason_for_consultation}
-                placeholder="Puedes escribir tanto o tan poco como quieras."
+              <Textarea label={t('¿Qué te trae a buscar apoyo? (opcional)')} value={form.reason_for_consultation}
+                placeholder={t('Puedes escribir tanto o tan poco como quieras.')}
                 onChange={(e) => setForm((p) => ({ ...p, reason_for_consultation: e.target.value }))} />
               {therapists.length > 0 && (
-                <SelectField label={`¿Tienes preferencia de ${T.profesional.singular}?`} value={form.preferred_therapist_id}
+                <SelectField label={t('¿Tienes preferencia de {profesional}?')} value={form.preferred_therapist_id}
                   onValueChange={(v) => setForm((p) => ({ ...p, preferred_therapist_id: v }))}
-                  options={[{ value: '', label: 'Sin preferencia' }, ...therapists.map((t) => ({ value: t.id, label: t.preferred_name || t.full_name }))]} />
+                  options={[{ value: '', label: t('Sin preferencia') }, ...therapists.map((item) => ({ value: item.id, label: item.preferred_name || item.full_name }))]} />
               )}
             </div>
           </div>
 
           <div>
-            <h2 className="font-titulos font-semibold text-brand-text mb-3">Disponibilidad (opcional)</h2>
-            <p className="text-xs text-brand-muted mb-3">¿Qué días podrías asistir?</p>
+            <h2 className="font-titulos font-semibold text-brand-text mb-3">{t('Disponibilidad (opcional)')}</h2>
+            <p className="text-xs text-brand-muted mb-3">{t('¿Qué días podrías asistir?')}</p>
             <div className="flex flex-wrap gap-2">
               {DAYS_OPTIONS.map((day) => {
                 const active = form.preferred_days.includes(day)
@@ -235,7 +239,7 @@ export function SolicitudForm({ therapists }: Props) {
             </div>
           </div>
 
-          <Textarea label="¿Algo más que quieras compartir? (opcional)" value={form.additional_info}
+          <Textarea label={t('¿Algo más que quieras compartir? (opcional)')} value={form.additional_info}
             onChange={(e) => setForm((p) => ({ ...p, additional_info: e.target.value }))} />
 
           <label className="flex items-start gap-3 text-sm text-brand-text">
@@ -247,22 +251,17 @@ export function SolicitudForm({ therapists }: Props) {
               className="mt-1 h-4 w-4 accent-brand-teal"
             />
             <span>
-              Leí el{' '}
-              <a href="/aviso-de-privacidad" target="_blank" rel="noopener noreferrer" className="text-brand-teal underline">
-                aviso de privacidad
-              </a>{' '}
-              y doy mi consentimiento expreso para que {siteConfig.name} trate mis datos, incluidos los sensibles (como los de salud),
-              para dar seguimiento a esta solicitud. *
+              {t('Leí el')}{' '}<Trans texto={t('<1>aviso de privacidad</1> y doy mi consentimiento expreso para que {nombre} trate mis datos, incluidos los sensibles (como los de salud), para dar seguimiento a esta solicitud. *', { nombre: siteConfig.name })} partes={[<a href="/aviso-de-privacidad" target="_blank" rel="noopener noreferrer" className="text-brand-teal underline" />]} />
             </span>
           </label>
 
           <Button type="submit" disabled={saving} size="lg"
             leftIcon={saving ? <Loader2 size={18} className="animate-spin" /> : undefined}>
-            {saving ? 'Enviando…' : 'Enviar solicitud'}
+            {saving ? t('Enviando…') : t('Enviar solicitud')}
           </Button>
 
           <p className="text-xs text-brand-muted text-center">
-            Tu información es confidencial y solo será vista por el equipo de coordinación de {siteConfig.name}.
+            {t('Tu información es confidencial y solo será vista por el equipo de coordinación de {nombre}.', { nombre: siteConfig.name })}
           </p>
         </form>
       </div>

@@ -15,6 +15,7 @@ import {
   Cell,
   Legend,
 } from 'recharts'
+import { useT } from '@/lib/idiomas/cliente'
 
 const TEAL   = 'var(--brand-teal, #3F6B57)'
 const ORANGE = 'var(--brand-orange, #B54708)'
@@ -31,7 +32,8 @@ interface TherapistBar {
 }
 
 export function SessionsByTherapistChart({ data }: { data: TherapistBar[] }) {
-  if (!data.length) return <p className="text-sm text-brand-muted py-6 text-center">Sin datos.</p>
+  const { t } = useT()
+  if (!data.length) return <p className="text-sm text-brand-muted py-6 text-center">{t('Sin datos.')}</p>
   return (
     <ResponsiveContainer width="100%" height={220}>
       <BarChart data={data} margin={{ top: 4, right: 8, left: -20, bottom: 40 }}>
@@ -40,7 +42,7 @@ export function SessionsByTherapistChart({ data }: { data: TherapistBar[] }) {
           dataKey="name"
           tick={{ fontSize: 11, fill: MUTED }}
           angle={-35}
-          textAnchor="end"
+          textAnchor={t('end')}
           interval={0}
         />
         <YAxis tick={{ fontSize: 11, fill: MUTED }} allowDecimals={false} />
@@ -65,7 +67,8 @@ interface PatientPie {
 }
 
 export function PatientDistributionChart({ data }: { data: PatientPie[] }) {
-  if (!data.length) return <p className="text-sm text-brand-muted py-6 text-center">Sin datos.</p>
+  const { t } = useT()
+  if (!data.length) return <p className="text-sm text-brand-muted py-6 text-center">{t('Sin datos.')}</p>
   return (
     <ResponsiveContainer width="100%" height={220}>
       <PieChart>
@@ -104,7 +107,8 @@ interface MonthBar {
 }
 
 export function MonthlyIncomeChart({ data }: { data: MonthBar[] }) {
-  if (!data.length) return <p className="text-sm text-brand-muted py-6 text-center">Sin datos.</p>
+  const { t, locale } = useT()
+  if (!data.length) return <p className="text-sm text-brand-muted py-6 text-center">{t('Sin datos.')}</p>
   return (
     <ResponsiveContainer width="100%" height={220}>
       <BarChart data={data} margin={{ top: 4, right: 8, left: 8, bottom: 4 }}>
@@ -122,7 +126,7 @@ export function MonthlyIncomeChart({ data }: { data: MonthBar[] }) {
             fontSize: 12,
           }}
           formatter={(v) =>
-            new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(Number(v ?? 0))
+            new Intl.NumberFormat(locale, { style: 'currency', currency: 'MXN' }).format(Number(v ?? 0))
           }
         />
         <Bar dataKey="ingresos" fill={GREEN} radius={[4, 4, 0, 0]} />
@@ -138,7 +142,8 @@ interface StatusBar {
 }
 
 export function SessionStatusChart({ data }: { data: StatusBar[] }) {
-  if (!data.length) return <p className="text-sm text-brand-muted py-6 text-center">Sin datos.</p>
+  const { t } = useT()
+  if (!data.length) return <p className="text-sm text-brand-muted py-6 text-center">{t('Sin datos.')}</p>
   return (
     <ResponsiveContainer width="100%" height={180}>
       <BarChart data={data} layout="vertical" margin={{ top: 4, right: 16, left: 60, bottom: 4 }}>

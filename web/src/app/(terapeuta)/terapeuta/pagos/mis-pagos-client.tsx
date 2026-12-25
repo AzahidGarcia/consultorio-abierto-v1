@@ -1,6 +1,5 @@
 'use client'
 
-import { ENTITY } from '@/lib/labels'
 import * as React from 'react'
 import { DollarSign, Loader2, CheckCircle2, Clock, XCircle } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -14,8 +13,9 @@ import {
 import { PatientStatusBadge } from '@/components/shared/status-badge'
 import { BalancePolicyCard } from '@/components/shared/balance-policy-card'
 import { toast } from '@/components/ui/toast'
-import { formatMxn, formatDateTime, relativeTime } from '@/lib/utils'
 import { createBrowserClient } from '@/lib/supabase/browser'
+import { useT } from '@/lib/idiomas/cliente'
+import { Trans } from '@/lib/idiomas/trans'
 
 interface PaymentRequest {
   id: string
@@ -52,9 +52,9 @@ function StatusIcon({ status }: { status: string }) {
 }
 
 function statusLabel(s: string) {
-  if (s === 'approved') return 'Aprobado'
-  if (s === 'rejected') return 'Rechazado'
-  return 'Pendiente de aprobación'
+  if (s === 'approved') return t('Aprobado')
+  if (s === 'rejected') return t('Rechazado')
+  return t('Pendiente de aprobación')
 }
 
 function statusVariant(s: string): 'success' | 'danger' | 'warning' {
@@ -66,6 +66,7 @@ function statusVariant(s: string): 'success' | 'danger' | 'warning' {
 interface SessionOption { id: string; scheduled_at: string; status: string }
 
 export function MisPagosClient({ userId, therapistId, paymentRequests: initial, myPatients, balancePolicy }: Props) {
+  const { t, locale, formatMxn, formatDateTime, relativeTime } = useT()
   const [items, setItems] = React.useState(initial)
   const [paymentOpen, setPaymentOpen] = React.useState(false)
   const [paymentForm, setPaymentForm] = React.useState({
@@ -142,11 +143,11 @@ export function MisPagosClient({ userId, therapistId, paymentRequests: initial, 
   }
 
   const handleSubmit = async () => {
-    if (!paymentForm.patient_id) { toast.error(`Selecciona ${ENTITY.patient}.`); return }
+    if (!paymentForm.patient_id) { toast.error(t('Selecciona {persona}.')); return }
     const amount = Number(paymentForm.amount)
-    if (!amount || amount <= 0) { toast.error('Ingresa un monto válido.'); return }
+    if (!amount || amount <= 0) { toast.error(t('Ingresa un monto válido.')); return }
     if (paymentForm.notes.trim().length < 10) {
-      toast.error('Agrega una nota explicando el pago (mín. 10 caracteres).')
+      toast.error(t('Agrega una nota explicando el pago (mín. 10 caracteres).'))
       return
     }
     setSubmitting(true)
@@ -167,10 +168,10 @@ export function MisPagosClient({ userId, therapistId, paymentRequests: initial, 
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'Error al enviar.'); return }
-      toast.success('Solicitud de pago enviada a coordinación. Quedará pendiente de aprobación.')
+      if (!res.ok) { toast.error(json?.error || t('Error al enviar.')); return }
+      toast.success(t('Solicitud de pago enviada a coordinación. Quedará pendiente de aprobación.'))
       resetForm()
-    } catch { toast.error('Error de conexión.')
+    } catch { toast.error(t('Error de conexión.'))
     } finally { setSubmitting(false) }
   }
 
@@ -180,7 +181,7 @@ export function MisPagosClient({ userId, therapistId, paymentRequests: initial, 
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <p className="text-sm text-brand-muted">
           {items.length === 0
-            ? 'No has enviado solicitudes de pago aún.'
+            ? t('No has enviado solicitudes de pago aún.')
             : `${items.length} solicitud${items.length !== 1 ? 'es' : ''} enviada${items.length !== 1 ? 's' : ''}`}
         </p>
         <Button
@@ -188,7 +189,7 @@ export function MisPagosClient({ userId, therapistId, paymentRequests: initial, 
           onClick={() => setPaymentOpen(true)}
           disabled={myPatients.length === 0}
         >
-          Registrar pago
+          {t('Registrar pago')}
         </Button>
       </div>
 
@@ -198,14 +199,14 @@ export function MisPagosClient({ userId, therapistId, paymentRequests: initial, 
           {items.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center text-brand-muted text-sm">
-                Aquí aparecerán tus solicitudes de pago y su estado.
+                {t('Aquí aparecerán tus solicitudes de pago y su estado.')}
               </CardContent>
             </Card>
           ) : (
             items.map((item) => {
               const payload = item.payload_requested
               const amount = typeof payload.amount === 'number' ? payload.amount : null
-              const method = payload.payment_method === 'cash' ? 'Efectivo' : 'Transferencia'
+              const method = payload.payment_method === 'cash' ? t('Efectivo') : t('Transferencia')
               const isAdvance = !!payload.is_advance
               return (
                 <Card key={item.id} className="card-lift border border-brand-border">
@@ -213,36 +214,36 @@ export function MisPagosClient({ userId, therapistId, paymentRequests: initial, 
                     <div className="flex flex-wrap items-center gap-2 mb-2">
                       <StatusIcon status={item.status} />
                       <Badge variant={statusVariant(item.status)}>{statusLabel(item.status)}</Badge>
-                      {isAdvance && <Badge variant="teal">Adelantado</Badge>}
+                      {isAdvance && <Badge variant="teal">{t('Adelantado')}</Badge>}
                       <span className="text-xs text-brand-muted ml-auto"><span suppressHydrationWarning>{relativeTime(item.created_at)}</span></span>
                     </div>
                     <div className="flex flex-wrap gap-4 text-sm mb-2">
                       {item.patient && (
                         <span>
-                          <span className="text-brand-muted">{ENTITY.Patient}: </span>
+                          <span className="text-brand-muted">{t('{Persona}')}: </span>
                           <span className="font-medium">{item.patient.preferred_name || item.patient.full_name}</span>
                         </span>
                       )}
                       {amount !== null && (
                         <span>
-                          <span className="text-brand-muted">Monto: </span>
+                          <span className="text-brand-muted">{t('Monto:')}</span>
                           <span className="font-medium">{formatMxn(amount)}</span>
                         </span>
                       )}
                       <span>
-                        <span className="text-brand-muted">Método: </span>
+                        <span className="text-brand-muted">{t('Método:')}</span>
                         <span>{method}</span>
                       </span>
                     </div>
                     {item.requester_notes && (
                       <div className="rounded-lg bg-brand-surface-2 p-3 text-sm mt-2">
-                        <p className="text-xs uppercase tracking-wide text-brand-muted mb-1">Tu nota</p>
+                        <p className="text-xs uppercase tracking-wide text-brand-muted mb-1">{t('Tu nota')}</p>
                         <p>{item.requester_notes}</p>
                       </div>
                     )}
                     {item.reviewer_notes && (
                       <div className="rounded-lg border border-brand-border bg-brand-bg p-3 text-sm mt-2">
-                        <p className="text-xs uppercase tracking-wide text-brand-muted mb-1">Respuesta de coordinación</p>
+                        <p className="text-xs uppercase tracking-wide text-brand-muted mb-1">{t('Respuesta de coordinación')}</p>
                         <p>{item.reviewer_notes}</p>
                         {item.reviewed_at && (
                           <p className="text-xs text-brand-muted mt-1">{formatDateTime(item.reviewed_at)}</p>
@@ -261,13 +262,13 @@ export function MisPagosClient({ userId, therapistId, paymentRequests: initial, 
           <BalancePolicyCard therapistId={therapistId} initialPolicy={balancePolicy} />
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm">Cómo funciona</CardTitle>
+              <CardTitle className="text-sm">{t('Cómo funciona')}</CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-brand-muted flex flex-col gap-2 leading-relaxed">
-              <p>1. Registras el pago desde aquí o desde la ficha de {ENTITY.patient}.</p>
-              <p>2. Coordinación lo revisa y aprueba — aparecerá como <strong>Aprobado</strong>.</p>
-              <p>3. El reparto (transferencia: 80 % tuyo / 20 % organización; efectivo: 100 % tuyo con adeudo semanal) se aplica al aprobar.</p>
-              <p>4. Si coordinación rechaza, te aparecerá aquí con su nota.</p>
+              <p>{t('1. Registras el pago desde aquí o desde la ficha de {persona}.')}</p>
+              <p><Trans texto={t('2. Coordinación lo revisa y aprueba — aparecerá como <1>Aprobado</1>.')} partes={[<strong />]} /></p>
+              <p>{t('3. El reparto (transferencia: 80 % tuyo / 20 % organización; efectivo: 100 % tuyo con adeudo semanal) se aplica al aprobar.')}</p>
+              <p>{t('4. Si coordinación rechaza, te aparecerá aquí con su nota.')}</p>
             </CardContent>
           </Card>
         </div>
@@ -277,15 +278,15 @@ export function MisPagosClient({ userId, therapistId, paymentRequests: initial, 
       <Modal open={paymentOpen} onOpenChange={(o) => !o && resetForm()}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Solicitar registro de pago</ModalTitle>
+            <ModalTitle>{t('Solicitar registro de pago')}</ModalTitle>
             <ModalDescription>
-              Coordinación revisará y aprobará el registro. El reparto se aplica al momento de aprobar.
+              {t('Coordinación revisará y aprobará el registro. El reparto se aplica al momento de aprobar.')}
             </ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-4">
             {/* Patient selector */}
             <div>
-              <p className="text-sm font-medium text-brand-text mb-2">{ENTITY.Patient} *</p>
+              <p className="text-sm font-medium text-brand-text mb-2">{t('{Persona}')} *</p>
               <div className="flex flex-col gap-2 max-h-40 overflow-y-auto pr-1">
                 {myPatients.map((p) => (
                   <button
@@ -301,7 +302,7 @@ export function MisPagosClient({ userId, therapistId, paymentRequests: initial, 
                       {p.preferred_name || p.full_name}
                     </span>
                     <PatientStatusBadge status={p.status} />
-                    <Badge variant="muted">{p.is_free_tier ? 'Libre' : formatMxn(p.session_fee)}</Badge>
+                    <Badge variant="muted">{p.is_free_tier ? t('Libre') : formatMxn(p.session_fee)}</Badge>
                   </button>
                 ))}
               </div>
@@ -311,17 +312,17 @@ export function MisPagosClient({ userId, therapistId, paymentRequests: initial, 
             {paymentForm.patient_id && (
               <div>
                 {loadingSessions ? (
-                  <p className="text-xs text-brand-muted">Cargando {ENTITY.sessions}…</p>
+                  <p className="text-xs text-brand-muted">{t('Cargando {sesiones}…')}</p>
                 ) : (
                   <SelectField
-                    label={`${ENTITY.Session} (recomendado)`}
+                    label={t('{Sesion} (recomendado)')}
                     value={paymentForm.session_id}
                     onValueChange={(v) => setPaymentForm((f) => ({ ...f, session_id: v }))}
                     options={[
-                      { value: '', label: `Sin ${ENTITY.session} específica` },
+                      { value: '', label: t('Sin {sesion} específica') },
                       ...sessionOptions.map((s) => ({
                         value: s.id,
-                        label: new Intl.DateTimeFormat('es-MX', {
+                        label: new Intl.DateTimeFormat(locale, {
                           weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
                           timeZone: 'America/Mexico_City',
                         }).format(new Date(s.scheduled_at)),
@@ -331,7 +332,7 @@ export function MisPagosClient({ userId, therapistId, paymentRequests: initial, 
                 )}
                 {!paymentForm.session_id && (
                   <p className="text-xs text-brand-orange bg-brand-orange/5 rounded-md px-3 py-2 mt-1">
-                    Sin {ENTITY.session}: el pago queda sin ligar y puede crear discrepancias en el corte de coordinación.
+                    {t('Sin {sesion}: el pago queda sin ligar y puede crear discrepancias en el corte de coordinación.')}
                   </p>
                 )}
               </div>
@@ -339,19 +340,19 @@ export function MisPagosClient({ userId, therapistId, paymentRequests: initial, 
 
             <div className="grid grid-cols-2 gap-3">
               <Input
-                label="Monto (MXN) *"
+                label={t('Monto (MXN) *')}
                 type="number" min="0" step="10"
                 value={paymentForm.amount}
                 onChange={(e) => setPaymentForm((f) => ({ ...f, amount: e.target.value }))}
                 placeholder={selectedPatient ? String(selectedPatient.session_fee) : '0'}
               />
               <SelectField
-                label="Método *"
+                label={t('Método *')}
                 value={paymentForm.method}
                 onValueChange={(v) => setPaymentForm((f) => ({ ...f, method: v as 'transfer' | 'cash' }))}
                 options={[
-                  { value: 'transfer', label: 'Transferencia' },
-                  { value: 'cash', label: 'Efectivo' },
+                  { value: 'transfer', label: t('Transferencia') },
+                  { value: 'cash', label: t('Efectivo') },
                 ]}
               />
             </div>
@@ -363,27 +364,27 @@ export function MisPagosClient({ userId, therapistId, paymentRequests: initial, 
                 onChange={(e) => setPaymentForm((f) => ({ ...f, is_advance: e.target.checked }))}
                 className="rounded border-brand-border"
               />
-              <span>Pago adelantado (entra y sale en la misma semana)</span>
+              <span>{t('Pago adelantado (entra y sale en la misma semana)')}</span>
             </label>
 
             {paymentForm.method === 'cash' && (
               <p className="text-xs text-brand-orange bg-brand-orange/5 rounded-md px-3 py-2">
-                Efectivo: retiene el monto completo y adeuda el 20 % a la organización en el corte semanal.
+                {t('Efectivo: retiene el monto completo y adeuda el 20 % a la organización en el corte semanal.')}
               </p>
             )}
 
             <Textarea
-              label="Notas *"
+              label={t('Notas *')}
               value={paymentForm.notes}
               onChange={(e) => setPaymentForm((f) => ({ ...f, notes: e.target.value }))}
               rows={3}
-              placeholder={`Indica a qué ${ENTITY.session} corresponde (fecha) para que coordinación pueda ligarlo.`}
+              placeholder={t('Indica a qué {sesion} corresponde (fecha) para que coordinación pueda ligarlo.')}
             />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={resetForm} disabled={submitting}>Cancelar</Button>
+            <Button variant="ghost" onClick={resetForm} disabled={submitting}>{t('Cancelar')}</Button>
             <Button onClick={handleSubmit} loading={submitting} leftIcon={<DollarSign size={15} />}>
-              Enviar solicitud
+              {t('Enviar solicitud')}
             </Button>
           </ModalFooter>
         </ModalContent>

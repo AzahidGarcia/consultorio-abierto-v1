@@ -15,7 +15,8 @@ import { Avatar } from '@/components/ui/avatar'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PatientStatusBadge } from '@/components/shared/status-badge'
 import { toast } from '@/components/ui/toast'
-import { formatMxn } from '@/lib/utils'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
 
 interface TherapistData {
   therapist: {
@@ -41,9 +42,10 @@ interface Props {
 
 type TabKey = 'info' | 'pacientes' | 'editar'
 
-const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
+const DAYS = [marca('Lunes'), marca('Martes'), marca('Miércoles'), marca('Jueves'), marca('Viernes'), marca('Sábado'), marca('Domingo')]
 
 export function TherapistDrawer({ therapistId, open, onOpenChange, onUpdated, role = 'superadmin' }: Props) {
+  const { t, formatMxn } = useT()
   const [data, setData] = React.useState<TherapistData | null>(null)
   const [loading, setLoading] = React.useState(false)
   const [tab, setTab] = React.useState<TabKey>('info')
@@ -75,7 +77,7 @@ export function TherapistDrawer({ therapistId, open, onOpenChange, onUpdated, ro
           schedule_days: t.schedule_days || [],
         })
       })
-      .catch(() => toast.error('No se pudo cargar el registro.'))
+      .catch(() => toast.error(t('No se pudo cargar el registro.')))
       .finally(() => !cancelled && setLoading(false))
     return () => { cancelled = true }
   }, [therapistId, open])
@@ -101,12 +103,12 @@ export function TherapistDrawer({ therapistId, open, onOpenChange, onUpdated, ro
         body: JSON.stringify(payload),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo guardar.'); return }
-      toast.success('Datos actualizados.')
+      if (!res.ok) { toast.error(json?.error || t('No se pudo guardar.')); return }
+      toast.success(t('Datos actualizados.'))
       onUpdated?.()
       setData((prev) => prev ? { ...prev, therapist: { ...prev.therapist, ...json } } : prev)
       setTab('info')
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setSaving(false) }
   }
 
@@ -117,8 +119,8 @@ export function TherapistDrawer({ therapistId, open, onOpenChange, onUpdated, ro
   }
 
   const TABS: [TabKey, string][] = role === 'superadmin'
-    ? [['info', 'Info'], ['pacientes', `${ENTITY.Patients} (${data?.patients?.length ?? '…'})`], ['editar', 'Editar']]
-    : [['info', 'Info'], ['pacientes', `${ENTITY.Patients} (${data?.patients?.length ?? '…'})`]]
+    ? [['info', t('Info')], ['pacientes', `${ENTITY.Patients} (${data?.patients?.length ?? '…'})`], ['editar', t('Editar')]]
+    : [['info', t('Info')], ['pacientes', `${ENTITY.Patients} (${data?.patients?.length ?? '…'})`]]
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -129,18 +131,18 @@ export function TherapistDrawer({ therapistId, open, onOpenChange, onUpdated, ro
               <Avatar src={data.therapist.photo_url} name={data.therapist.preferred_name || data.therapist.full_name} size="lg" />
             )}
             <div>
-              <DrawerTitle>{data?.therapist?.preferred_name || data?.therapist?.full_name || ENTITY.Therapist}</DrawerTitle>
+              <DrawerTitle>{data?.therapist?.preferred_name || data?.therapist?.full_name || t('{Profesional}')}</DrawerTitle>
               <DrawerDescription>
                 {data?.therapist ? (
                   <span className="flex items-center gap-2 mt-1">
                     <Badge variant={data.therapist.status === 'active' ? 'success' : 'muted'}>
-                      {data.therapist.status === 'active' ? 'Activo' : 'Inactivo'}
+                      {data.therapist.status === 'active' ? t('Activo') : t('Inactivo')}
                     </Badge>
                     <Badge variant={data.therapist.is_public ? 'info' : 'muted'}>
-                      {data.therapist.is_public ? 'Visible público' : 'Oculto'}
+                      {data.therapist.is_public ? t('Visible público') : t('Oculto')}
                     </Badge>
                   </span>
-                ) : 'Cargando…'}
+                ) : t('Cargando…')}
               </DrawerDescription>
             </div>
           </div>
@@ -166,34 +168,34 @@ export function TherapistDrawer({ therapistId, open, onOpenChange, onUpdated, ro
 
               {tab === 'info' && (
                 <dl className="grid gap-3">
-                  <Row label="Nombre legal" value={data.therapist.full_name} />
-                  <Row label={FORM_LABEL.cedula} value={data.therapist.cedula || '—'} />
-                  <Row label="WhatsApp" value={data.therapist.whatsapp || '—'} />
-                  <Row label="Email" value={data.therapist.email || '—'} />
-                  <Row label="Especialidades" value={
+                  <Row label={t('Nombre legal')} value={data.therapist.full_name} />
+                  <Row label={t(FORM_LABEL.cedula)} value={data.therapist.cedula || '—'} />
+                  <Row label={t('WhatsApp')} value={data.therapist.whatsapp || '—'} />
+                  <Row label={t('Email')} value={data.therapist.email || '—'} />
+                  <Row label={t('Especialidades')} value={
                     data.therapist.specialties?.length > 0
                       ? <div className="flex flex-wrap gap-1">{data.therapist.specialties.map((s) => <Badge key={s} variant="teal">{s}</Badge>)}</div>
                       : '—'
                   } />
-                  <Row label="Días de atención" value={
+                  <Row label={t('Días de atención')} value={
                     data.therapist.schedule_days?.length > 0
                       ? data.therapist.schedule_days.join(', ')
                       : '—'
                   } />
-                  <Row label="Presentación" value={data.therapist.bio_short || '—'} />
+                  <Row label={t('Presentación')} value={data.therapist.bio_short || '—'} />
                 </dl>
               )}
 
               {tab === 'pacientes' && (
                 <div className="flex flex-col gap-2">
                   {data.patients.length === 0 ? (
-                    <p className="py-8 text-center text-sm text-brand-muted">{`Sin ${ENTITY.patients} a cargo.`}</p>
+                    <p className="py-8 text-center text-sm text-brand-muted">{t('Sin {personas} a cargo.')}</p>
                   ) : data.patients.map((p) => (
                     <div key={p.id} className="flex items-center justify-between gap-3 rounded-lg border border-brand-border px-3 py-2.5">
                       <div>
                         <p className="text-sm font-medium">{p.preferred_name || p.full_name}</p>
                         <p className="text-xs text-brand-muted">
-                          {p.is_free_tier ? 'Gratuito' : formatMxn(p.session_fee)}
+                          {p.is_free_tier ? t('Gratuito') : formatMxn(p.session_fee)}
                         </p>
                       </div>
                       <PatientStatusBadge status={p.status} />
@@ -205,24 +207,24 @@ export function TherapistDrawer({ therapistId, open, onOpenChange, onUpdated, ro
               {tab === 'editar' && role === 'superadmin' && (
                 <div className="flex flex-col gap-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <Input label="Nombre legal *" value={String(edit.full_name || '')}
+                    <Input label={t('Nombre legal *')} value={String(edit.full_name || '')}
                       onChange={(e) => setEdit((p) => ({ ...p, full_name: e.target.value }))} />
-                    <Input label="Nombre preferido" value={String(edit.preferred_name || '')}
+                    <Input label={t('Nombre preferido')} value={String(edit.preferred_name || '')}
                       onChange={(e) => setEdit((p) => ({ ...p, preferred_name: e.target.value }))} />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <Input label={FORM_LABEL.cedula} value={String(edit.cedula || '')}
+                    <Input label={t(FORM_LABEL.cedula)} value={String(edit.cedula || '')}
                       onChange={(e) => setEdit((p) => ({ ...p, cedula: e.target.value }))} />
-                    <Input label="WhatsApp" value={String(edit.whatsapp || '')}
+                    <Input label={t('WhatsApp')} value={String(edit.whatsapp || '')}
                       onChange={(e) => setEdit((p) => ({ ...p, whatsapp: e.target.value }))} />
                   </div>
-                  <Input label="Email" type="email" value={String(edit.email || '')}
+                  <Input label={t('Email')} type="email" value={String(edit.email || '')}
                     onChange={(e) => setEdit((p) => ({ ...p, email: e.target.value }))} />
-                  <Input label="Especialidades (separadas por coma)" value={String(edit.specialties || '')}
-                    placeholder="ej: Depresión, Ansiedad, Trauma"
+                  <Input label={t('Especialidades (separadas por coma)')} value={String(edit.specialties || '')}
+                    placeholder={t('ej: Depresión, Ansiedad, Trauma')}
                     onChange={(e) => setEdit((p) => ({ ...p, specialties: e.target.value }))} />
                   <div>
-                    <p className="text-sm font-medium text-brand-text mb-2">Días de atención</p>
+                    <p className="text-sm font-medium text-brand-text mb-2">{t('Días de atención')}</p>
                     <div className="flex flex-wrap gap-2">
                       {DAYS.map((day) => {
                         const active = ((edit.schedule_days as string[]) || []).includes(day)
@@ -235,19 +237,19 @@ export function TherapistDrawer({ therapistId, open, onOpenChange, onUpdated, ro
                       })}
                     </div>
                   </div>
-                  <Textarea label="Presentación pública (máx. 200 chars)" value={String(edit.bio_short || '')}
+                  <Textarea label={t('Presentación pública (máx. 200 chars)')} value={String(edit.bio_short || '')}
                     maxLength={200} onChange={(e) => setEdit((p) => ({ ...p, bio_short: e.target.value }))} />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <SelectField label="Estado" value={String(edit.status || 'active')}
+                    <SelectField label={t('Estado')} value={String(edit.status || 'active')}
                       onValueChange={(v) => setEdit((p) => ({ ...p, status: v }))}
-                      options={[{ value: 'active', label: 'Activo' }, { value: 'inactive', label: 'Inactivo' }]} />
-                    <SelectField label="Visibilidad pública" value={edit.is_public ? 'true' : 'false'}
+                      options={[{ value: 'active', label: t('Activo') }, { value: 'inactive', label: t('Inactivo') }]} />
+                    <SelectField label={t('Visibilidad pública')} value={edit.is_public ? 'true' : 'false'}
                       onValueChange={(v) => setEdit((p) => ({ ...p, is_public: v === 'true' }))}
-                      options={[{ value: 'true', label: 'Visible' }, { value: 'false', label: 'Oculto' }]} />
+                      options={[{ value: 'true', label: t('Visible') }, { value: 'false', label: t('Oculto') }]} />
                   </div>
                   <Button onClick={handleSave} disabled={saving}
                     leftIcon={saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}>
-                    {saving ? 'Guardando…' : 'Guardar cambios'}
+                    {saving ? t('Guardando…') : t('Guardar cambios')}
                   </Button>
                 </div>
               )}
@@ -260,7 +262,7 @@ export function TherapistDrawer({ therapistId, open, onOpenChange, onUpdated, ro
               href={`mailto:${data.therapist.email}`}
               className="flex items-center gap-2 px-4 py-2 text-sm rounded-lg border border-brand-border text-brand-text hover:bg-brand-surface-2 transition-colors"
             >
-              Enviar email
+              {t('Enviar email')}
               <ExternalLink size={14} />
             </a>
           </DrawerFooter>

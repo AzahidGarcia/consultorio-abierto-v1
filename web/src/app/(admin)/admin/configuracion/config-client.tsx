@@ -1,12 +1,12 @@
 'use client'
 
-import { ENTITY } from '@/lib/labels'
 import * as React from 'react'
 import { Settings, Percent, Clock, FileText, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
+import { useT } from '@/lib/idiomas/cliente'
 
 type ConfigRow = {
   key: string
@@ -29,12 +29,12 @@ const FIELDS: FieldSpec[] = [
   {
     key: 'transfer_therapist_pct',
     min: 0, max: 100, step: 1, suffix: '%',
-    preview: (v) => `${ENTITY.Therapist} ${v}% · ${ENTITY.Organization} ${100 - v}% (aplica a efectivo y transferencia)`,
+    preview: (v) => t('{Profesional} {v}% · {Organizacion} {valor}% (aplica a efectivo y transferencia)', { v, valor: 100 - v }),
   },
   {
     key: 'fee_threshold',
     min: 0, max: 10000, step: 50, suffix: 'MXN',
-    preview: (v) => `Cuotas < $${v}: 100% para ${ENTITY.therapist}. Cuotas ≥ $${v}: aplica el reparto.`,
+    preview: (v) => t('Cuotas < ${v}: 100% para {profesional}. Cuotas ≥ ${v}: aplica el reparto.', { v }),
   },
   { key: 'session_duration_minutes', min: 15, max: 180, step: 5, suffix: 'min' },
   { key: 'note_min_chars', min: 10, max: 2000, step: 10, suffix: 'chars' },
@@ -43,14 +43,14 @@ const FIELDS: FieldSpec[] = [
   {
     key: 'calendar_start_hour',
     min: 0, max: 12, step: 1, suffix: 'h',
-    preview: (v) => `Calendario inicia a las ${String(v).padStart(2, '0')}:00`,
+    preview: (v) => t('Calendario inicia a las {valor}:00', { valor: String(v).padStart(2, '0') }),
   },
   {
     key: 'calendar_end_hour',
     min: 13, max: 27, step: 1, suffix: 'h',
     preview: (v) => v > 24
-      ? `Calendario termina a las ${String(v - 24).padStart(2, '0')}:00 del día siguiente`
-      : `Calendario termina a las ${String(v).padStart(2, '0')}:00`,
+      ? t('Calendario termina a las {valor}:00 del día siguiente', { valor: String(v - 24).padStart(2, '0') })
+      : t('Calendario termina a las {valor}:00', { valor: String(v).padStart(2, '0') }),
   },
 ]
 
@@ -66,6 +66,7 @@ const SECTION_ICONS: Record<string, React.ElementType> = {
 }
 
 export function ConfigClient({ initialConfig }: { initialConfig: ConfigRow[] }) {
+  const { t } = useT()
   const [values, setValues] = React.useState<Record<string, string>>(() => {
     const map: Record<string, string> = {}
     for (const row of initialConfig) map[row.key] = String(row.value)
@@ -81,7 +82,7 @@ export function ConfigClient({ initialConfig }: { initialConfig: ConfigRow[] }) 
     if (!spec) return
     const num = Number(values[key])
     if (Number.isNaN(num) || num < spec.min || num > spec.max) {
-      toast.error(`Valor fuera del rango permitido (${spec.min}–${spec.max}).`)
+      toast.error(t('Valor fuera del rango permitido ({min}–{max}).', { min: spec.min, max: spec.max }))
       return
     }
     setSaving(key)
@@ -93,14 +94,14 @@ export function ConfigClient({ initialConfig }: { initialConfig: ConfigRow[] }) 
       })
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        toast.error(err.error || 'Error al guardar.')
+        toast.error(err.error || t('Error al guardar.'))
         return
       }
       setSaved((prev) => ({ ...prev, [key]: true }))
-      toast.success('Configuración guardada.')
+      toast.success(t('Configuración guardada.'))
       setTimeout(() => setSaved((prev) => ({ ...prev, [key]: false })), 2500)
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setSaving(null)
     }
@@ -171,28 +172,26 @@ export function ConfigClient({ initialConfig }: { initialConfig: ConfigRow[] }) 
                   {isSaving ? (
                     <span className="flex items-center gap-1.5">
                       <span className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin" />
-                      <span>Guardando</span>
+                      <span>{t('Guardando')}</span>
                     </span>
                   ) : isSaved ? (
                     <span className="flex items-center gap-1.5 text-brand-green">
                       <CheckCircle2 size={13} />
-                      <span>Guardado</span>
+                      <span>{t('Guardado')}</span>
                     </span>
                   ) : (
-                    'Guardar'
+                    t('Guardar')
                   )}
                 </Button>
               </div>
 
               {isInvalid && val !== '' && (
                 <p className="text-xs text-brand-red">
-                  Valor entre {spec.min} y {spec.max}
-                </p>
+                  {t('Valor entre {min} y {max}', { min: spec.min, max: spec.max })}</p>
               )}
 
               <p className="text-xs text-brand-muted">
-                Rango: {spec.min}–{spec.max} {spec.suffix}
-              </p>
+                {t('Rango: {min}–{max} {suffix}', { min: spec.min, max: spec.max, suffix: spec.suffix })}</p>
             </CardContent>
           </Card>
         )

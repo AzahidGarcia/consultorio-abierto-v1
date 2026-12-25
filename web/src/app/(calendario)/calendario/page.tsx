@@ -1,4 +1,3 @@
-import { ENTITY } from '@/lib/labels'
 import type { Metadata } from 'next'
 import { requireRole } from '@/lib/auth'
 import { createServerClient } from '@/lib/supabase/server'
@@ -8,11 +7,16 @@ import { EventosClient } from './eventos-client'
 import { getSystemConfig } from '@/lib/system-config'
 import { inicioDelDiaCDMX } from '@/lib/domain/tiempo'
 import { AsistenteDelPanel } from '@/components/asistente/asistente-del-panel'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Calendario de Eventos' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Calendario de Eventos') }
+}
 export const dynamic = 'force-dynamic'
 
 export default async function CalendarioPage() {
+  const { t } = await getT()
   const profile = await requireRole(['calendar'])
   const supabase = await createServerClient()
 
@@ -45,8 +49,8 @@ export default async function CalendarioPage() {
     <div className="flex flex-col gap-8">
       <div>
         <PageHeader
-          title="Calendario"
-          description={`Vista semanal de ${ENTITY.sessions} y eventos. Usa 'Solicitar evento' para pedir aprobación de coordinación.`}
+          title={t('Calendario')}
+          description={t('Vista semanal de {sesiones} y eventos. Usa \'Solicitar evento\' para pedir aprobación de coordinación.')}
         />
         <CalendarioClient
           sessions={(sessionsRes.data || []) as never[]}
@@ -58,7 +62,7 @@ export default async function CalendarioPage() {
         />
       </div>
       <div>
-        <h2 className="text-base font-titulos font-semibold text-brand-text mb-4">Eventos</h2>
+        <h2 className="text-base font-titulos font-semibold text-brand-text mb-4">{t('Eventos')}</h2>
         <EventosClient
           rooms={roomsRes.data ?? []}
           events={(eventsRes.data ?? []) as never[]}

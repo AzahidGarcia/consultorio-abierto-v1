@@ -1,4 +1,4 @@
-import { ENTITY, PATIENT_STATUS_LABEL } from '@/lib/labels'
+import { PATIENT_STATUS_LABEL } from '@/lib/labels'
 import type { Metadata } from 'next'
 import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
@@ -6,11 +6,16 @@ import { PageHeader } from '@/components/layout/header'
 import { PatientsClient } from './patients-client'
 import { ExportButton } from '@/components/shared/export-button'
 import type { Patient, Therapist } from '@/types/database'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: ENTITY.Patients }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('{Personas}') }
+}
 export const dynamic = 'force-dynamic'
 
 export default async function PacientesPage() {
+  const { t } = await getT()
   await requireRole(['superadmin'])
   const supabase = await createServerClient()
 
@@ -30,9 +35,9 @@ export default async function PacientesPage() {
   return (
     <div>
       <PageHeader
-        title={ENTITY.Patients}
-        description={`Listado de ${ENTITY.patients} en todos sus estados: ${Object.values(PATIENT_STATUS_LABEL).join(', ').toLowerCase()}.`}
-        actions={<ExportButton entity="patients" />}
+        title={t('{Personas}')}
+        description={t('Listado de {personas} en todos sus estados: {valor}.', { valor: Object.values(PATIENT_STATUS_LABEL).join(', ').toLowerCase() })}
+        actions={<ExportButton entity={t('patients')} />}
       />
       <PatientsClient
         initialPatients={(patientsRes.data || []) as Patient[]}

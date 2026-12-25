@@ -3,13 +3,16 @@ import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
 import { logAction, extractRequestMeta } from '@/lib/audit'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 export async function GET() {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active || (profile.role !== 'superadmin' && profile.role !== 'readonly')) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
   const supabase = await createServerClient()
   const { data, error } = await supabase
@@ -17,7 +20,7 @@ export async function GET() {
     .select('*')
     .order('created_at', { ascending: false })
     .limit(500)
-  if (error) return NextResponse.json({ error: GENERIC }, { status: 500 })
+  if (error) return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   return NextResponse.json(data || [])
 }
 
@@ -30,16 +33,17 @@ const createSchema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active || profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
   let body: unknown
   try { body = await request.json() } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = createSchema.safeParse(body)
-  if (!parsed.success) return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
 
   const supabase = await createServerClient()
   const { data, error } = await supabase
@@ -55,7 +59,7 @@ export async function POST(request: NextRequest) {
     .select()
     .single()
 
-  if (error || !data) return NextResponse.json({ error: GENERIC }, { status: 500 })
+  if (error || !data) return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
 
   const { ip, userAgent } = extractRequestMeta(request)
   await logAction({

@@ -3,17 +3,20 @@ import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
 import { logAction, extractRequestMeta } from '@/lib/audit'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { t } = await getT()
   const { id } = await params
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   const supabase = await createServerClient()
   const [therapistRes, patientsRes] = await Promise.all([
@@ -25,7 +28,7 @@ export async function GET(
       .order('created_at', { ascending: false }),
   ])
   if (!therapistRes.data) {
-    return NextResponse.json({ error: 'No encontrado.' }, { status: 404 })
+    return NextResponse.json({ error: t('No encontrado.') }, { status: 404 })
   }
   return NextResponse.json({
     therapist: therapistRes.data,
@@ -55,25 +58,26 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { t } = await getT()
   const { id } = await params
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
 
   // Admin (terapeuta) may only update their own balance_policy
   const isSelfUpdate = profile.role === 'admin' && profile.therapist_id === id
   if (profile.role !== 'superadmin' && !isSelfUpdate) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   let body: unknown
   try { body = await request.json() } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = patchSchema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
 
   // Restrict self-update to allowed fields only
@@ -82,16 +86,16 @@ export async function PATCH(
       (k) => !SELF_UPDATE_FIELDS.includes(k as keyof z.infer<typeof patchSchema>),
     )
     if (forbidden.length > 0) {
-      return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+      return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
     }
   }
   const supabase = await createServerClient()
   const { data: before } = await supabase.from('therapists').select('*').eq('id', id).single()
-  if (!before) return NextResponse.json({ error: 'No encontrado.' }, { status: 404 })
+  if (!before) return NextResponse.json({ error: t('No encontrado.') }, { status: 404 })
 
   const { data: after, error } = await supabase
     .from('therapists').update(parsed.data).eq('id', id).select().single()
-  if (error || !after) return NextResponse.json({ error: GENERIC }, { status: 500 })
+  if (error || !after) return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
 
   const { ip, userAgent } = extractRequestMeta(request)
   await logAction({

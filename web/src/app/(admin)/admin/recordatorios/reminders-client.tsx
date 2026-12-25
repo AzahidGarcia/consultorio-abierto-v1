@@ -1,6 +1,5 @@
 'use client'
 
-import { ENTITY } from '@/lib/labels'
 import * as React from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -13,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { formatDateTime } from '@/lib/utils'
+import { useT } from '@/lib/idiomas/cliente'
 
 export interface PatientBase {
   id: string
@@ -64,14 +63,14 @@ function sessionDayBadge(scheduledAt: string): React.ReactNode {
   if (isSameDay(sessionDate, today)) {
     return (
       <Badge variant="warning" dot>
-        Hoy
+        {t('Hoy')}
       </Badge>
     )
   }
   if (isSameDay(sessionDate, tomorrow)) {
     return (
       <Badge variant="info" dot>
-        Mañana
+        {t('Mañana')}
       </Badge>
     )
   }
@@ -82,6 +81,7 @@ export function RemindersClient({
   paymentReminders,
   sessionReminders,
 }: RemindersClientProps) {
+  const { t, locale, formatDateTime } = useT()
   // Filter: only patients with phone for payment reminders
   const paymentRows = paymentReminders.filter(
     (s) => s.patient && s.patient.phone,
@@ -98,29 +98,29 @@ export function RemindersClient({
       <Card className="card-lift border border-brand-border">
         <CardHeader className="flex flex-row items-center justify-between gap-4 pb-3">
           <CardTitle className="text-base font-semibold">
-            Recordatorios de pago esta semana
+            {t('Recordatorios de pago esta semana')}
           </CardTitle>
           <Badge variant={paymentRows.length > 0 ? 'warning' : 'muted'}>
             {paymentRows.length}{' '}
-            {paymentRows.length === 1 ? ENTITY.patient : ENTITY.patients}
+            {paymentRows.length === 1 ? t('{persona}') : t('{personas}')}
           </Badge>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{ENTITY.Patient}</TableHead>
-                <TableHead>Teléfono</TableHead>
-                <TableHead>Fecha de {ENTITY.session}</TableHead>
-                <TableHead>Cuota</TableHead>
-                <TableHead>Estado</TableHead>
+                <TableHead>{t('{Persona}')}</TableHead>
+                <TableHead>{t('Teléfono')}</TableHead>
+                <TableHead>{t('Fecha de {sesion}')}</TableHead>
+                <TableHead>{t('Cuota')}</TableHead>
+                <TableHead>{t('Estado')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {paymentRows.length === 0 ? (
                 <TableEmpty
                   colSpan={5}
-                  message="Sin recordatorios de pago esta semana."
+                  message={t('Sin recordatorios de pago esta semana.')}
                 />
               ) : (
                 paymentRows.map((session) => (
@@ -136,12 +136,12 @@ export function RemindersClient({
                     </TableCell>
                     <TableCell>
                       {session.patient?.session_fee != null
-                        ? `$${session.patient.session_fee.toLocaleString('es-MX')}`
+                        ? `$${session.patient.session_fee.toLocaleString(locale)}`
                         : '—'}
                     </TableCell>
                     <TableCell>
                       <Badge variant="warning" dot>
-                        Pendiente
+                        {t('Pendiente')}
                       </Badge>
                     </TableCell>
                   </TableRow>
@@ -156,28 +156,28 @@ export function RemindersClient({
       <Card className="card-lift border border-brand-border">
         <CardHeader className="flex flex-row items-center justify-between gap-4 pb-3">
           <CardTitle className="text-base font-semibold">
-            Recordatorios de {ENTITY.session} (próximas 48h)
+            {t('Recordatorios de {sesion} (próximas 48h)')}
           </CardTitle>
           <Badge variant={sessionRows.length > 0 ? 'info' : 'muted'}>
             {sessionRows.length}{' '}
-            {sessionRows.length === 1 ? ENTITY.session : ENTITY.sessions}
+            {sessionRows.length === 1 ? t('{sesion}') : t('{sesiones}')}
           </Badge>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{ENTITY.Patient}</TableHead>
-                <TableHead>Teléfono</TableHead>
-                <TableHead>Fecha y hora</TableHead>
-                <TableHead>Día</TableHead>
+                <TableHead>{t('{Persona}')}</TableHead>
+                <TableHead>{t('Teléfono')}</TableHead>
+                <TableHead>{t('Fecha y hora')}</TableHead>
+                <TableHead>{t('Día')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {sessionRows.length === 0 ? (
                 <TableEmpty
                   colSpan={4}
-                  message={`Sin ${ENTITY.sessions} en las próximas 48h.`}
+                  message={t('Sin {sesiones} en las próximas 48h.')}
                 />
               ) : (
                 sessionRows.map((session) => (

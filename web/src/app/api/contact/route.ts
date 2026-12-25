@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
 import { getClientIp, rateLimit } from '@/lib/rate-limit'
+import { getT } from '@/lib/idiomas/servidor'
 
 const schema = z.object({
   name: z.string().min(2).max(120),
@@ -11,6 +12,7 @@ const schema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  const { t } = await getT()
   const ip = getClientIp(request)
   const rl = rateLimit({
     key: `contact:${ip}`,
@@ -19,7 +21,7 @@ export async function POST(request: NextRequest) {
   })
   if (!rl.ok) {
     return NextResponse.json(
-      { error: 'Has alcanzado el límite. Intenta más tarde.' },
+      { error: t('Has alcanzado el límite. Intenta más tarde.') },
       { status: 429 },
     )
   }
@@ -28,12 +30,12 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
 
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
 
   const supabase = await createServerClient()
@@ -47,7 +49,7 @@ export async function POST(request: NextRequest) {
 
   if (error) {
     return NextResponse.json(
-      { error: 'No pudimos guardar tu mensaje.' },
+      { error: t('No pudimos guardar tu mensaje.') },
       { status: 500 },
     )
   }

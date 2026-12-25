@@ -1,6 +1,6 @@
 'use client'
 
-import { ENTITY, SELECT } from '@/lib/labels'
+import { SELECT } from '@/lib/labels'
 import * as React from 'react'
 import { CalendarPlus, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -8,20 +8,22 @@ import { Input, Textarea } from '@/components/ui/input'
 import { SelectField } from '@/components/ui/select'
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalDescription, ModalBody, ModalFooter } from '@/components/ui/modal'
 import { toast } from '@/components/ui/toast'
-import { formatDateTime } from '@/lib/utils'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
 
 interface Room { id: string; name: string; type: string }
 interface CalendarEvent { id: string; title: string; description: string | null; starts_at: string; ends_at: string | null; is_public: boolean }
 
 const DURATION_OPTIONS = [
-  { value: '60',  label: '1 hora' },
-  { value: '90',  label: '1.5 horas' },
-  { value: '120', label: '2 horas' },
-  { value: '180', label: '3 horas' },
-  { value: '240', label: '4 horas' },
+  { value: '60',  label: marca('1 hora') },
+  { value: '90',  label: marca('1.5 horas') },
+  { value: '120', label: marca('2 horas') },
+  { value: '180', label: marca('3 horas') },
+  { value: '240', label: marca('4 horas') },
 ]
 
 export function EventosClient({ rooms, events: initialEvents }: { rooms: Room[]; events: CalendarEvent[] }) {
+  const { t, locale, formatDateTime } = useT()
   const [events] = React.useState(initialEvents)
   const [showForm, setShowForm] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
@@ -57,8 +59,8 @@ export function EventosClient({ rooms, events: initialEvents }: { rooms: Room[];
   }
 
   const handleSubmit = async () => {
-    if (!form.title) { toast.error('El título es obligatorio.'); return }
-    if (!form.date || !form.slot) { toast.error('Selecciona fecha y hora.'); return }
+    if (!form.title) { toast.error(t('El título es obligatorio.')); return }
+    if (!form.date || !form.slot) { toast.error(t('Selecciona fecha y hora.')); return }
     setSaving(true)
     try {
       const starts_at = new Date(`${form.date}T${form.slot}:00`).toISOString()
@@ -76,12 +78,12 @@ export function EventosClient({ rooms, events: initialEvents }: { rooms: Room[];
       })
       const json = await res.json()
       if (!res.ok) {
-        toast.error(json?.error || 'No se pudo enviar la solicitud.')
+        toast.error(json?.error || t('No se pudo enviar la solicitud.'))
         return
       }
       setSubmitted(true)
     } catch {
-      toast.error('Error de red. Verifica tu conexión e intenta de nuevo.')
+      toast.error(t('Error de red. Verifica tu conexión e intenta de nuevo.'))
     } finally {
       setSaving(false)
     }
@@ -94,17 +96,17 @@ export function EventosClient({ rooms, events: initialEvents }: { rooms: Room[];
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <p className="text-sm text-brand-muted">
-          {upcoming.length === 0 ? 'No hay eventos próximos.' : `${upcoming.length} evento${upcoming.length !== 1 ? 's' : ''} próximo${upcoming.length !== 1 ? 's' : ''}.`}
+          {upcoming.length === 0 ? t('No hay eventos próximos.') : `${upcoming.length} evento${upcoming.length !== 1 ? 's' : ''} próximo${upcoming.length !== 1 ? 's' : ''}.`}
         </p>
         <Button onClick={() => setShowForm(true)} leftIcon={<CalendarPlus size={16} />}>
-          Solicitar evento
+          {t('Solicitar evento')}
         </Button>
       </div>
 
       {/* Upcoming events */}
       {upcoming.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="text-xs uppercase tracking-wide text-brand-muted font-medium">Próximos</p>
+          <p className="text-xs uppercase tracking-wide text-brand-muted font-medium">{t('Próximos')}</p>
           {upcoming.map((ev) => (
             <div key={ev.id} className="rounded-lg border border-brand-border bg-brand-surface-2 px-4 py-3">
               <div className="flex items-start justify-between gap-2">
@@ -112,12 +114,12 @@ export function EventosClient({ rooms, events: initialEvents }: { rooms: Room[];
                   <p className="text-sm font-medium text-brand-text">{ev.title}</p>
                   <p className="text-xs text-brand-muted mt-0.5">
                     {formatDateTime(ev.starts_at)}
-                    {ev.ends_at ? ` → ${new Date(ev.ends_at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' })}` : ''}
+                    {ev.ends_at ? ` → ${new Date(ev.ends_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' })}` : ''}
                   </p>
                   {ev.description && <p className="text-xs text-brand-muted mt-1">{ev.description}</p>}
                 </div>
                 {ev.is_public && (
-                  <span className="shrink-0 rounded text-[10px] px-1.5 py-0.5 bg-brand-teal/10 text-brand-teal border border-brand-teal/20">Público</span>
+                  <span className="shrink-0 rounded text-[10px] px-1.5 py-0.5 bg-brand-teal/10 text-brand-teal border border-brand-teal/20">{t('Público')}</span>
                 )}
               </div>
             </div>
@@ -127,7 +129,7 @@ export function EventosClient({ rooms, events: initialEvents }: { rooms: Room[];
 
       {past.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="text-xs uppercase tracking-wide text-brand-muted font-medium">Pasados</p>
+          <p className="text-xs uppercase tracking-wide text-brand-muted font-medium">{t('Pasados')}</p>
           {past.slice(0, 5).map((ev) => (
             <div key={ev.id} className="rounded-lg border border-brand-border/40 bg-brand-surface-2/40 px-4 py-2 opacity-60">
               <p className="text-sm text-brand-text">{ev.title}</p>
@@ -141,48 +143,48 @@ export function EventosClient({ rooms, events: initialEvents }: { rooms: Room[];
       <Modal open={showForm} onOpenChange={(o) => !o && resetForm()}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Solicitar evento</ModalTitle>
+            <ModalTitle>{t('Solicitar evento')}</ModalTitle>
             <ModalDescription>
-              Tu solicitud entra a coordinación para aprobación. Recibirás confirmación.
+              {t('Tu solicitud entra a coordinación para aprobación. Recibirás confirmación.')}
             </ModalDescription>
           </ModalHeader>
 
           {submitted ? (
             <ModalBody>
               <div className="flex flex-col gap-2 py-4 text-center">
-                <p className="text-brand-teal font-medium">¡Solicitud enviada!</p>
-                <p className="text-sm text-brand-muted">Coordinación revisará tu solicitud y te confirmará.</p>
+                <p className="text-brand-teal font-medium">{t('¡Solicitud enviada!')}</p>
+                <p className="text-sm text-brand-muted">{t('Coordinación revisará tu solicitud y te confirmará.')}</p>
               </div>
             </ModalBody>
           ) : (
             <ModalBody className="flex flex-col gap-3">
               <Input
-                label="Título del evento *"
+                label={t('Título del evento *')}
                 value={form.title}
                 onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-                placeholder="Ej. Taller de invierno"
+                placeholder={t('Ej. Taller de invierno')}
               />
               <Textarea
-                label="Descripción (opcional)"
+                label={t('Descripción (opcional)')}
                 value={form.description}
                 rows={2}
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
               />
               <SelectField
-                label={`${ENTITY.Room} (opcional)`}
+                label={t('{Sala} (opcional)')}
                 value={form.room_id}
                 onValueChange={(v) => setForm((f) => ({ ...f, room_id: v, slot: '' }))}
-                options={[{ value: '', label: SELECT.noRoomSpecific }, ...nonConsultorioRooms.map((r) => ({ value: r.id, label: r.name }))]}
+                options={[{ value: '', label: t(SELECT.noRoomSpecific) }, ...nonConsultorioRooms.map((r) => ({ value: r.id, label: r.name }))]}
               />
               <div className="grid grid-cols-2 gap-3">
                 <Input
-                  label="Fecha *"
+                  label={t('Fecha *')}
                   type="date"
                   value={form.date}
                   onChange={(e) => setForm((f) => ({ ...f, date: e.target.value, slot: '' }))}
                 />
                 <SelectField
-                  label="Duración *"
+                  label={t('Duración *')}
                   value={form.duration}
                   onValueChange={(v) => setForm((f) => ({ ...f, duration: v, slot: '' }))}
                   options={DURATION_OPTIONS}
@@ -191,11 +193,11 @@ export function EventosClient({ rooms, events: initialEvents }: { rooms: Room[];
               {form.date && (
                 loadingSlots ? (
                   <div className="flex items-center gap-2 text-xs text-brand-muted">
-                    <Loader2 size={14} className="animate-spin" />Cargando horarios…
+                    <Loader2 size={14} className="animate-spin" />{t('Cargando horarios…')}
                   </div>
                 ) : slots.length > 0 ? (
                   <div>
-                    <p className="text-xs font-medium text-brand-muted mb-1.5">Hora de inicio *</p>
+                    <p className="text-xs font-medium text-brand-muted mb-1.5">{t('Hora de inicio *')}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {slots.map((s) => (
                         <button key={s} type="button"
@@ -211,7 +213,7 @@ export function EventosClient({ rooms, events: initialEvents }: { rooms: Room[];
                   </div>
                 ) : form.date ? (
                   <div>
-                    <p className="text-xs font-medium text-brand-muted mb-1.5">Hora de inicio *</p>
+                    <p className="text-xs font-medium text-brand-muted mb-1.5">{t('Hora de inicio *')}</p>
                     <Input
                       type="time"
                       value={form.slot}
@@ -225,25 +227,25 @@ export function EventosClient({ rooms, events: initialEvents }: { rooms: Room[];
                   onChange={(e) => setForm((f) => ({ ...f, is_public: e.target.checked }))}
                   className="rounded border-brand-border accent-brand-teal"
                 />
-                <span>Mostrar en página web pública</span>
+                <span>{t('Mostrar en página web pública')}</span>
               </label>
               <Textarea
-                label="Nota para coordinación (opcional)"
+                label={t('Nota para coordinación (opcional)')}
                 value={form.requester_notes}
                 rows={2}
                 onChange={(e) => setForm((f) => ({ ...f, requester_notes: e.target.value }))}
-                placeholder="Ej. Es para el taller de invierno confirmado con la coordinación."
+                placeholder={t('Ej. Es para el taller de invierno confirmado con la coordinación.')}
               />
             </ModalBody>
           )}
 
           <ModalFooter>
             <Button variant="ghost" onClick={resetForm}>
-              {submitted ? 'Cerrar' : 'Cancelar'}
+              {submitted ? t('Cerrar') : t('Cancelar')}
             </Button>
             {!submitted && (
               <Button onClick={handleSubmit} loading={saving}>
-                Enviar solicitud
+                {t('Enviar solicitud')}
               </Button>
             )}
           </ModalFooter>

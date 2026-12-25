@@ -113,7 +113,7 @@ export function TableCaption({
 }
 
 export function TableEmpty({
-  message = 'Sin resultados.',
+  message = t('Sin resultados.'),
   colSpan = 1,
 }: {
   message?: string

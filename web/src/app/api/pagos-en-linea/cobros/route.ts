@@ -7,6 +7,8 @@ import { safeDbError } from '@/lib/log'
 import { proveedorActivo, monedaPagos, urlSitio } from '@/lib/pagos-en-linea'
 import { siteConfig } from '@/config/site'
 import { ENTITY } from '@/lib/labels'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
 // ============================================================
 // Ligas de pago en línea (opcional: PAGOS_EN_LINEA).
@@ -21,16 +23,17 @@ import { ENTITY } from '@/lib/labels'
 // cuando el proveedor avisa que se pagó (ver ../aviso/route.ts).
 // ============================================================
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 export async function GET(request: NextRequest) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   const patientId = request.nextUrl.searchParams.get('patient_id')
   if (!patientId || !z.string().uuid().safeParse(patientId).success) {
-    return NextResponse.json({ error: 'Falta patient_id.' }, { status: 400 })
+    return NextResponse.json({ error: t('Falta patient_id.') }, { status: 400 })
   }
   // Cliente con la sesión de quien llama: RLS decide qué cobros ve
   const supabase = await createServerClient()
@@ -40,7 +43,7 @@ export async function GET(request: NextRequest) {
     .eq('patient_id', patientId)
     .order('created_at', { ascending: false })
     .limit(20)
-  if (error) return NextResponse.json({ error: GENERIC }, { status: 500 })
+  if (error) return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   return NextResponse.json(data || [])
 }
 
@@ -52,25 +55,26 @@ const crearSchema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   if (profile.role !== 'superadmin' && profile.role !== 'admin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   const proveedor = proveedorActivo()
   if (!proveedor) {
-    return NextResponse.json({ error: 'El pago en línea no está activado en esta instalación.' }, { status: 409 })
+    return NextResponse.json({ error: t('El pago en línea no está activado en esta instalación.') }, { status: 409 })
   }
 
   let body: unknown
   try { body = await request.json() } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = crearSchema.safeParse(body)
-  if (!parsed.success) return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   const { patient_id, session_id, amount } = parsed.data
 
   // Se lee con la sesión de quien llama: si RLS no le deja ver a la
@@ -81,11 +85,11 @@ export async function POST(request: NextRequest) {
     .select('id, preferred_name, email, session_fee, therapist_id')
     .eq('id', patient_id)
     .maybeSingle()
-  if (!patient) return NextResponse.json({ error: "No se encontró el registro." }, { status: 404 })
+  if (!patient) return NextResponse.json({ error: t('No se encontró el registro.') }, { status: 404 })
 
   // Profesional: solo a personas que tiene asignadas
   if (profile.role === 'admin' && patient.therapist_id !== profile.therapist_id) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   // Si se cobra una sesión, debe ser de esta persona. El pago se registra
@@ -98,14 +102,14 @@ export async function POST(request: NextRequest) {
       .eq('id', session_id)
       .maybeSingle()
     if (!sesion || sesion.patient_id !== patient_id) {
-      return NextResponse.json({ error: 'La sesión no corresponde.' }, { status: 400 })
+      return NextResponse.json({ error: t('La sesión no corresponde.') }, { status: 400 })
     }
     therapistId = sesion.therapist_id
   }
 
   const monto = amount ?? Number(patient.session_fee)
   if (!Number.isFinite(monto) || monto < 1) {
-    return NextResponse.json({ error: 'Esta persona no tiene cuota que cobrar. Escribe el monto.' }, { status: 400 })
+    return NextResponse.json({ error: t('Esta persona no tiene cuota que cobrar. Escribe el monto.') }, { status: 400 })
   }
 
   // Ya se validaron permisos arriba: el renglón lo escribe el servidor
@@ -127,7 +131,7 @@ export async function POST(request: NextRequest) {
     .single()
   if (errCobro || !cobro) {
     console.error('[pagos] no se pudo guardar el cobro', safeDbError(errCobro))
-    return NextResponse.json({ error: GENERIC }, { status: 500 })
+    return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   }
 
   const base = urlSitio()!
@@ -155,6 +159,6 @@ export async function POST(request: NextRequest) {
     // El proveedor no respondió bien: el cobro queda cancelado y no se cobra nada
     console.error('[pagos] el proveedor no creó la liga', e instanceof Error ? e.message : e)
     await admin.from('cobros_en_linea').update({ estado: 'cancelado', updated_at: new Date().toISOString() }).eq('id', cobro.id)
-    return NextResponse.json({ error: 'El proveedor de pagos no respondió. Intenta de nuevo en unos minutos.' }, { status: 502 })
+    return NextResponse.json({ error: t('El proveedor de pagos no respondió. Intenta de nuevo en unos minutos.') }, { status: 502 })
   }
 }

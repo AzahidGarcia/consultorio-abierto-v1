@@ -1,4 +1,3 @@
-import { ENTITY } from '@/lib/labels'
 import type { Metadata } from 'next'
 import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
@@ -6,8 +5,12 @@ import { PageHeader } from '@/components/layout/header'
 import { ConsultoriosClient } from '@/app/(admin)/admin/consultorios/consultorios-client'
 import { PrivateSessionsClient } from './private-sessions-client'
 import { businessDayBounds, fechaCDMX } from '@/lib/domain/tiempo'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: ENTITY.Rooms }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('{Salas}') }
+}
 export const dynamic = 'force-dynamic'
 
 export default async function ConsultoriosTerapeutaPage({
@@ -15,6 +18,7 @@ export default async function ConsultoriosTerapeutaPage({
 }: {
   searchParams: Promise<Record<string, string>>
 }) {
+  const { t } = await getT()
   const profile = await requireRole(['admin'])
   const supabase = await createServerClient()
 
@@ -53,8 +57,8 @@ export default async function ConsultoriosTerapeutaPage({
   return (
     <div>
       <PageHeader
-        title={ENTITY.Rooms}
-        description={`Disponibilidad de ${ENTITY.rooms}. Para reservar, envía una solicitud a coordinación.`}
+        title={t('{Salas}')}
+        description={t('Disponibilidad de {salas}. Para reservar, envía una solicitud a coordinación.')}
       />
       <ConsultoriosClient
         viewDate={dateKey}

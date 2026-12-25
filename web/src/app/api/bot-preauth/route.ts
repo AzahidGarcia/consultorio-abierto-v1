@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
 import { logAction, extractRequestMeta } from '@/lib/audit'
+import { getT } from '@/lib/idiomas/servidor'
 
 const schema = z.object({
   phone: z.string().min(1),
@@ -11,22 +12,23 @@ const schema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active || profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
 
   let body: unknown
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
 
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
     return NextResponse.json(
-      { error: 'Datos inválidos.', details: parsed.error.flatten().fieldErrors },
+      { error: t('Datos inválidos.'), details: parsed.error.flatten().fieldErrors },
       { status: 400 },
     )
   }
@@ -49,7 +51,7 @@ export async function POST(request: NextRequest) {
     .single()
 
   if (error) {
-    return NextResponse.json({ error: 'No se pudo registrar la pre-autorización.' }, { status: 500 })
+    return NextResponse.json({ error: t('No se pudo registrar la pre-autorización.') }, { status: 500 })
   }
 
   const { ip, userAgent } = extractRequestMeta(request)

@@ -24,10 +24,12 @@
 // OpenAI, OpenRouter, Groq, Together, Mistral, DeepSeek y también modelos
 // propios o locales (Ollama, LM Studio, vLLM, llama.cpp server).
 //
-// Este archivo no importa nada con "@/": así las pruebas (web/tests/asistente.test.ts)
+// Este archivo no importa nada con "@/" (solo el traductor, con su ruta): así las pruebas (web/tests/asistente.test.ts)
 // lo cargan directo con node. Lo que depende del nicho y de la ayuda por
 // pantalla se arma en ./contexto.ts.
 // ============================================================
+
+import { crearTraductor, IDIOMA_BASE, marcaTexto, type Traductor } from '../idiomas/nucleo.ts'
 
 /**
  * Capacidades del asistente. Es una decisión de diseño, no un ajuste:
@@ -79,7 +81,7 @@ export const MAX_CUERPO_BYTES = 64 * 1024
 export const TIEMPO_MAXIMO_MS = 30_000
 
 /** Mensaje genérico para la persona cuando el proveedor falla (el detalle va a la consola). */
-export const ERROR_PROVEEDOR = 'El asistente no pudo responder. Revisa la configuración del proveedor.'
+export const ERROR_PROVEEDOR = marcaTexto('El asistente no pudo responder. Revisa la configuración del proveedor.')
 
 export type RolMensaje = 'usuario' | 'asistente'
 export type MensajeChat = { rol: RolMensaje; texto: string }
@@ -179,6 +181,7 @@ export function leerConfigAsistente(env: VariablesAsistente): ConfigAsistente {
 // ─── Validación de lo que manda el navegador ────────────────────────────────
 
 export type EntradaValida = { ok: true; mensajes: MensajeChat[]; ruta: string | null }
+/** `error` va sin traducir: la API lo pasa por t() con { mensajes: MAX_MENSAJES, caracteres: MAX_TEXTO }. */
 export type EntradaInvalida = { ok: false; error: string }
 
 /**
@@ -195,33 +198,33 @@ export type EntradaInvalida = { ok: false; error: string }
  * "asistente"; un mensaje "system" se rechaza.
  */
 export function validarMensajes(entrada: unknown): EntradaValida | EntradaInvalida {
-  if (!entrada || typeof entrada !== 'object') return { ok: false, error: 'Datos inválidos.' }
+  if (!entrada || typeof entrada !== 'object') return { ok: false, error: marcaTexto('Datos inválidos.') }
   const { mensajes, ruta } = entrada as { mensajes?: unknown; ruta?: unknown }
 
   if (!Array.isArray(mensajes) || mensajes.length === 0) {
-    return { ok: false, error: 'Escribe una pregunta.' }
+    return { ok: false, error: marcaTexto('Escribe una pregunta.') }
   }
   if (mensajes.length > MAX_MENSAJES) {
-    return { ok: false, error: `La conversación es muy larga (máximo ${MAX_MENSAJES} mensajes). Empieza una nueva.` }
+    return { ok: false, error: marcaTexto('La conversación es muy larga (máximo {mensajes} mensajes). Empieza una nueva.') }
   }
 
   const limpios: MensajeChat[] = []
   for (const m of mensajes) {
-    if (!m || typeof m !== 'object') return { ok: false, error: 'Datos inválidos.' }
+    if (!m || typeof m !== 'object') return { ok: false, error: marcaTexto('Datos inválidos.') }
     const { rol, texto } = m as { rol?: unknown; texto?: unknown }
-    if (rol !== 'usuario' && rol !== 'asistente') return { ok: false, error: 'Datos inválidos.' }
-    if (typeof texto !== 'string' || texto.trim() === '') return { ok: false, error: 'Hay un mensaje vacío.' }
+    if (rol !== 'usuario' && rol !== 'asistente') return { ok: false, error: marcaTexto('Datos inválidos.') }
+    if (typeof texto !== 'string' || texto.trim() === '') return { ok: false, error: marcaTexto('Hay un mensaje vacío.') }
     if (texto.length > MAX_TEXTO) {
-      return { ok: false, error: `Cada mensaje puede tener hasta ${MAX_TEXTO} caracteres.` }
+      return { ok: false, error: marcaTexto('Cada mensaje puede tener hasta {caracteres} caracteres.') }
     }
     limpios.push({ rol, texto: texto.trim() })
   }
   if (limpios[limpios.length - 1].rol !== 'usuario') {
-    return { ok: false, error: 'El último mensaje debe ser tu pregunta.' }
+    return { ok: false, error: marcaTexto('El último mensaje debe ser tu pregunta.') }
   }
 
   if (ruta !== undefined && ruta !== null && (typeof ruta !== 'string' || ruta.length > MAX_RUTA)) {
-    return { ok: false, error: 'Datos inválidos.' }
+    return { ok: false, error: marcaTexto('Datos inválidos.') }
   }
   return { ok: true, mensajes: limpios, ruta: typeof ruta === 'string' ? ruta : null }
 }
@@ -347,6 +350,8 @@ export const REGLAS_DE_SEGURIDAD: readonly string[] = [
 ]
 
 export interface ContextoAsistente {
+  /** Idioma en que responde el modelo (el de la pantalla); si falta, español. */
+  idioma?: string
   /** Nombre del sistema u organización (p. ej. "Consultorio Abierto"). */
   nombre: string
   /** Nicho activo y sus palabras: { 'quien recibe la atención': 'paciente / pacientes', ... }. */
@@ -368,7 +373,7 @@ export function instruccionesSistema(c: ContextoAsistente): string {
     'Ayudas al equipo a usar el panel: explicas pantallas, pasos y estados, y ayudas a redactar textos administrativos (avisos, recordatorios, mensajes).',
     '',
     'Reglas:',
-    '- Responde en español claro, breve y amable. Usa texto simple, sin formato Markdown (sin asteriscos ni #); si hace falta una lista, usa guiones.',
+    `- Responde en ${c.idioma ?? 'español'} claro, breve y amable. Usa texto simple, sin formato Markdown (sin asteriscos ni #); si hace falta una lista, usa guiones.`,
     '- No tienes acceso a la base de datos ni a la información de ninguna persona. Si te preguntan por datos concretos (una cita, un pago, un expediente), explica en qué pantalla se consultan.',
     '- Si la persona escribe datos personales de alguien, no los repitas y recuérdale que no hace falta compartirlos aquí.',
     '- No das diagnósticos, tratamientos ni orientación clínica: solo ayudas con el uso del sistema y la parte administrativa.',
@@ -520,13 +525,12 @@ function textoDe(partes: unknown): string {
 }
 
 /** Respuesta fija del modo demo: no usa red ni modelo. */
-export function respuestaDemo(pregunta: string): string {
+export function respuestaDemo(pregunta: string, t: Traductor['t'] = crearTraductor(IDIOMA_BASE).t): string {
   const recortada = pregunta.length > 200 ? `${pregunta.slice(0, 200)}…` : pregunta
-  return (
-    'Esta es una respuesta de prueba del asistente (modo demo): no se consultó ningún modelo de IA. ' +
-    'Para respuestas reales, configura ASISTENTE_PROVEEDOR con openai, anthropic o gemini.\n\n' +
-    `Tu pregunta fue: «${recortada}»`
-  )
+  return [
+    t('Esta es una respuesta de prueba del asistente (modo demo): no se consultó ningún modelo de IA. Para respuestas reales, configura ASISTENTE_PROVEEDOR con openai, anthropic o gemini.'),
+    t('Tu pregunta fue: «{pregunta}»', { pregunta: recortada }),
+  ].join('\n\n')
 }
 
 /**

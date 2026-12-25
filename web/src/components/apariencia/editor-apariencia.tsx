@@ -16,25 +16,28 @@ import {
 } from '@/config/apariencia'
 import { siteConfig } from '@/config/site'
 import { NICHO, T } from '@/config/nichos'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
 
 const COLORES: { clave: keyof Apariencia['colores']; etiqueta: string; ayuda: string }[] = [
-  { clave: 'acento', etiqueta: 'Acento', ayuda: 'Botones, enlaces y detalles' },
-  { clave: 'texto', etiqueta: 'Texto', ayuda: 'Títulos y texto principal' },
-  { clave: 'fondo', etiqueta: 'Fondo', ayuda: 'Fondo de las páginas' },
-  { clave: 'superficie', etiqueta: 'Tarjetas', ayuda: 'Fondo de tarjetas y paneles' },
-  { clave: 'borde', etiqueta: 'Bordes', ayuda: 'Líneas y separadores' },
-  { clave: 'secundario', etiqueta: 'Texto secundario', ayuda: 'Descripciones y notas' },
+  { clave: 'acento', etiqueta: marca('Acento'), ayuda: marca('Botones, enlaces y detalles') },
+  { clave: 'texto', etiqueta: marca('Texto'), ayuda: marca('Títulos y texto principal') },
+  { clave: 'fondo', etiqueta: marca('Fondo'), ayuda: marca('Fondo de las páginas') },
+  { clave: 'superficie', etiqueta: marca('Tarjetas'), ayuda: marca('Fondo de tarjetas y paneles') },
+  { clave: 'borde', etiqueta: marca('Bordes'), ayuda: marca('Líneas y separadores') },
+  { clave: 'secundario', etiqueta: marca('Texto secundario'), ayuda: marca('Descripciones y notas') },
 ]
 
 const ESQUINAS: { valor: Esquinas; etiqueta: string; radio: number }[] = [
-  { valor: 'rectas', etiqueta: 'Rectas', radio: 4 },
-  { valor: 'suaves', etiqueta: 'Suaves', radio: 10 },
-  { valor: 'redondas', etiqueta: 'Redondas', radio: 20 },
+  { valor: 'rectas', etiqueta: marca('Rectas'), radio: 4 },
+  { valor: 'suaves', etiqueta: marca('Suaves'), radio: 10 },
+  { valor: 'redondas', etiqueta: marca('Redondas'), radio: 20 },
 ]
 
 const HEX = /^#[0-9a-fA-F]{6}$/
 
 export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
+  const { t } = useT()
   const [guardada, setGuardada] = useState(inicial)
   const [a, setA] = useState(inicial)
   const [mensaje, setMensaje] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null)
@@ -48,11 +51,11 @@ export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
     if (Object.values(c).some(v => !HEX.test(v))) return []
     const lista: string[] = []
     if (contraste(c.texto, c.fondo) < 4.5 || contraste(c.texto, c.superficie) < 4.5)
-      lista.push('El texto se lee poco sobre el fondo o las tarjetas. Aumenta la diferencia entre ellos.')
+      lista.push(t('El texto se lee poco sobre el fondo o las tarjetas. Aumenta la diferencia entre ellos.'))
     if (contraste(c.fondo, c.acento) < 4.5)
-      lista.push('El texto de los botones se lee poco sobre el acento. Prueba un acento con más contraste.')
+      lista.push(t('El texto de los botones se lee poco sobre el acento. Prueba un acento con más contraste.'))
     if (contraste(c.secundario, c.superficie) < 4.5)
-      lista.push('El texto secundario se lee poco. Usa un tono con más contraste.')
+      lista.push(t('El texto secundario se lee poco. Usa un tono con más contraste.'))
     return lista
   }, [a.colores])
 
@@ -62,7 +65,7 @@ export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
   }
 
   function aplicarTema(id: string) {
-    const tema = TEMAS.find(t => t.id === id)
+    const tema = TEMAS.find(item => item.id === id)
     // El tema cambia colores, fuentes y forma; las secciones de inicio se quedan como están
     if (tema) cambiar({ ...tema.apariencia, inicio: a.inicio })
   }
@@ -81,7 +84,7 @@ export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
 
   async function guardar() {
     if (Object.values(a.colores).some(c => !HEX.test(c))) {
-      setMensaje({ tipo: 'error', texto: 'Revisa los colores: cada uno debe tener la forma #RRGGBB.' })
+      setMensaje({ tipo: 'error', texto: t('Revisa los colores: cada uno debe tener la forma #RRGGBB.') })
       return
     }
     setGuardando(true)
@@ -93,14 +96,14 @@ export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
       })
       const datos = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setMensaje({ tipo: 'error', texto: datos.error ?? 'No se pudo guardar.' })
+        setMensaje({ tipo: 'error', texto: datos.error ?? t('No se pudo guardar.') })
       } else {
         setGuardada(datos.apariencia)
         setA(datos.apariencia)
-        setMensaje({ tipo: 'ok', texto: 'Apariencia guardada. El sitio se actualiza en unos segundos.' })
+        setMensaje({ tipo: 'ok', texto: t('Apariencia guardada. El sitio se actualiza en unos segundos.') })
       }
     } catch {
-      setMensaje({ tipo: 'error', texto: 'No se pudo guardar. Revisa tu conexión.' })
+      setMensaje({ tipo: 'error', texto: t('No se pudo guardar. Revisa tu conexión.') })
     } finally {
       setGuardando(false)
     }
@@ -110,41 +113,41 @@ export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
     <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-6 items-start">
       {/* ── Controles ─────────────────────────────────────── */}
       <div className="space-y-5 min-w-0">
-        <Tarjeta titulo="Tema" ayuda="Un punto de partida completo. Después puedes ajustar cada detalle.">
+        <Tarjeta titulo={t('Tema')} ayuda={t('Un punto de partida completo. Después puedes ajustar cada detalle.')}>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {TEMAS.map(t => {
-              const activo = a.tema === t.id
+            {TEMAS.map(item => {
+              const activo = a.tema === item.id
               return (
                 <button
-                  key={t.id} type="button" onClick={() => aplicarTema(t.id)} aria-pressed={activo}
+                  key={item.id} type="button" onClick={() => aplicarTema(item.id)} aria-pressed={activo}
                   className={`text-left rounded-tema border p-3 transition-colors ${activo ? 'border-brand-teal ring-1 ring-brand-teal bg-brand-teal/5' : 'border-brand-border hover:border-brand-muted'}`}
                 >
                   <span className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-brand-text" style={{ fontFamily: `var(${FUENTES[t.apariencia.fuentes.titulos].variable})` }}>
-                      {t.nombre}
+                    <span className="font-semibold text-brand-text" style={{ fontFamily: `var(${FUENTES[item.apariencia.fuentes.titulos].variable})` }}>
+                      {item.nombre}
                     </span>
                     {activo && <Check size={16} className="text-brand-teal" aria-hidden />}
                   </span>
                   <span className="flex gap-1 my-2" aria-hidden>
-                    {Object.values(t.apariencia.colores).map((c, i) => (
+                    {Object.values(item.apariencia.colores).map((c, i) => (
                       <span key={i} className="w-5 h-5 rounded-full border border-black/10" style={{ backgroundColor: c }} />
                     ))}
                   </span>
-                  <span className="block text-xs text-brand-muted">{t.descripcion}</span>
+                  <span className="block text-xs text-brand-muted">{item.descripcion}</span>
                 </button>
               )
             })}
           </div>
         </Tarjeta>
 
-        <Tarjeta titulo="Colores" ayuda="Toca el cuadro para elegir un color, o escribe el código (#RRGGBB).">
+        <Tarjeta titulo={t('Colores')} ayuda={t('Toca el cuadro para elegir un color, o escribe el código (#RRGGBB).')}>
           <div className="space-y-3">
             {COLORES.map(({ clave, etiqueta, ayuda }) => (
               <div key={clave} className="flex items-center gap-3">
                 <input
                   type="color" value={HEX.test(a.colores[clave]) ? a.colores[clave] : '#000000'}
                   onChange={e => cambiarColor(clave, e.target.value.toUpperCase())}
-                  aria-label={`Color: ${etiqueta}`}
+                  aria-label={t('Color: {etiqueta}', { etiqueta })}
                   className="w-10 h-10 rounded-md border border-brand-border cursor-pointer bg-brand-surface p-0.5 shrink-0"
                 />
                 <div className="flex-1 min-w-0">
@@ -161,29 +164,29 @@ export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
           </div>
           {avisos.length > 0 && (
             <ul className="mt-4 space-y-2" aria-live="polite">
-              {avisos.map(t => (
-                <li key={t} className="flex gap-2 text-xs text-brand-yellow bg-brand-yellow/10 border border-brand-yellow/30 rounded-md px-3 py-2">
-                  <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden /> {t}
+              {avisos.map(item => (
+                <li key={item} className="flex gap-2 text-xs text-brand-yellow bg-brand-yellow/10 border border-brand-yellow/30 rounded-md px-3 py-2">
+                  <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden /> {item}
                 </li>
               ))}
             </ul>
           )}
         </Tarjeta>
 
-        <Tarjeta titulo="Tipografía" ayuda="Cada fuente se muestra con su propio estilo.">
+        <Tarjeta titulo={t('Tipografía')} ayuda={t('Cada fuente se muestra con su propio estilo.')}>
           <div className="grid sm:grid-cols-2 gap-4">
-            <SelectorFuente etiqueta="Fuente de títulos" valor={a.fuentes.titulos} onChange={titulos => cambiar({ fuentes: { ...a.fuentes, titulos } })} />
-            <SelectorFuente etiqueta="Fuente del texto" valor={a.fuentes.texto} onChange={texto => cambiar({ fuentes: { ...a.fuentes, texto } })} />
+            <SelectorFuente etiqueta={t('Fuente de títulos')} valor={a.fuentes.titulos} onChange={titulos => cambiar({ fuentes: { ...a.fuentes, titulos } })} />
+            <SelectorFuente etiqueta={t('Fuente del texto')} valor={a.fuentes.texto} onChange={texto => cambiar({ fuentes: { ...a.fuentes, texto } })} />
           </div>
           <label className="mt-4 flex items-center gap-2 text-sm text-brand-text">
             <input type="checkbox" checked={a.titulosMayusculas} onChange={e => cambiar({ titulosMayusculas: e.target.checked })} className="w-4 h-4 accent-brand-teal" />
-            Títulos en mayúsculas
+            {t('Títulos en mayúsculas')}
           </label>
         </Tarjeta>
 
-        <Tarjeta titulo="Forma">
+        <Tarjeta titulo={t('Forma')}>
           <fieldset>
-            <legend className="text-sm font-medium text-brand-text mb-2">Esquinas de botones y tarjetas</legend>
+            <legend className="text-sm font-medium text-brand-text mb-2">{t('Esquinas de botones y tarjetas')}</legend>
             <div className="flex flex-wrap gap-2">
               {ESQUINAS.map(({ valor, etiqueta, radio }) => (
                 <label key={valor} style={{ borderRadius: radio }}
@@ -196,7 +199,7 @@ export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
           </fieldset>
         </Tarjeta>
 
-        <Tarjeta titulo="Secciones de inicio" ayuda="Cambia el orden con las flechas y oculta las que no uses.">
+        <Tarjeta titulo={t('Secciones de inicio')} ayuda={t('Cambia el orden con las flechas y oculta las que no uses.')}>
           <ol className="space-y-2">
             {a.inicio.map((s, i) => (
               <li key={s.id} className="flex items-center gap-2 border border-brand-border rounded-md px-3 py-2 bg-brand-surface">
@@ -204,12 +207,12 @@ export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
                 <label className="flex-1 flex items-center gap-2 text-sm text-brand-text min-w-0">
                   <input type="checkbox" checked={s.visible} className="w-4 h-4 accent-brand-teal shrink-0"
                     onChange={e => cambiar({ inicio: a.inicio.map(x => x.id === s.id ? { ...x, visible: e.target.checked } : x) })}
-                    aria-label={`Mostrar ${SECCIONES_INICIO[s.id]}`} />
+                    aria-label={t('Mostrar {valor}', { valor: SECCIONES_INICIO[s.id] })} />
                   <span className={`truncate ${s.visible ? '' : 'text-brand-muted line-through'}`}>{SECCIONES_INICIO[s.id]}</span>
                 </label>
-                <button type="button" onClick={() => moverSeccion(i, -1)} disabled={i === 0} aria-label={`Subir ${SECCIONES_INICIO[s.id]}`}
+                <button type="button" onClick={() => moverSeccion(i, -1)} disabled={i === 0} aria-label={t('Subir {valor}', { valor: SECCIONES_INICIO[s.id] })}
                   className="p-1.5 rounded-md text-brand-muted hover:bg-brand-surface-2 disabled:opacity-30"><ArrowUp size={16} /></button>
-                <button type="button" onClick={() => moverSeccion(i, 1)} disabled={i === a.inicio.length - 1} aria-label={`Bajar ${SECCIONES_INICIO[s.id]}`}
+                <button type="button" onClick={() => moverSeccion(i, 1)} disabled={i === a.inicio.length - 1} aria-label={t('Bajar {valor}', { valor: SECCIONES_INICIO[s.id] })}
                   className="p-1.5 rounded-md text-brand-muted hover:bg-brand-surface-2 disabled:opacity-30"><ArrowDown size={16} /></button>
               </li>
             ))}
@@ -220,18 +223,18 @@ export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
         <div className="sticky bottom-0 z-10 -mx-4 sm:mx-0 bg-brand-surface/95 backdrop-blur border-t sm:border border-brand-border sm:rounded-tema px-4 py-3 flex flex-wrap items-center gap-2">
           <button type="button" onClick={guardar} disabled={guardando || !cambios}
             className="bg-brand-teal text-brand-bg px-4 py-2 rounded-tema text-sm font-semibold hover:opacity-90 disabled:opacity-50">
-            {guardando ? 'Guardando…' : 'Guardar cambios'}
+            {guardando ? t('Guardando…') : t('Guardar cambios')}
           </button>
           <button type="button" onClick={() => { setA(guardada); setMensaje(null) }} disabled={!cambios || guardando}
             className="px-3 py-2 rounded-tema text-sm text-brand-text border border-brand-border hover:bg-brand-surface-2 disabled:opacity-50">
-            Deshacer cambios
+            {t('Deshacer cambios')}
           </button>
           <button type="button" onClick={() => cambiar({ ...APARIENCIA_POR_DEFECTO })} disabled={guardando}
             className="px-3 py-2 rounded-tema text-sm text-brand-text hover:bg-brand-surface-2">
-            Volver al tema original
+            {t('Volver al tema original')}
           </button>
           <a href="/" target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 text-sm text-brand-teal hover:underline">
-            Ver sitio <ExternalLink size={14} aria-hidden />
+            {t('Ver sitio')}{' '}<ExternalLink size={14} aria-hidden />
           </a>
           {mensaje && (
             <p role={mensaje.tipo === 'error' ? 'alert' : 'status'} className={`w-full text-sm ${mensaje.tipo === 'ok' ? 'text-brand-green' : 'text-brand-red'}`}>
@@ -244,7 +247,7 @@ export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
       {/* ── Vista previa ──────────────────────────────────── */}
       <div className="lg:sticky lg:top-6 min-w-0">
         <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-2">
-          Vista previa {cambios && <span className="normal-case font-normal">· sin guardar</span>}
+          {t('Vista previa')}{' '}{cambios && <span className="normal-case font-normal">{t('· sin guardar')}</span>}
         </p>
         <VistaPrevia a={a} />
       </div>
@@ -263,6 +266,7 @@ function Tarjeta({ titulo, ayuda, children }: { titulo: string; ayuda?: string; 
 }
 
 function SelectorFuente({ etiqueta, valor, onChange }: { etiqueta: string; valor: FuenteId; onChange: (f: FuenteId) => void }) {
+  const { t } = useT()
   const id = etiqueta.toLowerCase().replace(/\s+/g, '-')
   return (
     <div>
@@ -272,7 +276,7 @@ function SelectorFuente({ etiqueta, valor, onChange }: { etiqueta: string; valor
         {FUENTE_IDS.map(f => <option key={f} value={f}>{FUENTES[f].nombre} · {FUENTES[f].estilo}</option>)}
       </select>
       <p className="mt-2 text-2xl text-brand-text truncate" style={{ fontFamily: `var(${FUENTES[valor].variable})` }} aria-hidden>
-        Aa Bb 123
+        {t('Aa Bb 123')}
       </p>
     </div>
   )
@@ -282,33 +286,34 @@ function SelectorFuente({ etiqueta, valor, onChange }: { etiqueta: string; valor
 // Las clases bg-brand-*, text-brand-* leen esas variables, así que el
 // recuadro se pinta con lo que se está editando, sin tocar el resto del panel.
 function VistaPrevia({ a }: { a: Apariencia }) {
+  const { t } = useT()
   const bloques: Record<SeccionId, ReactNode> = {
     hero: (
       <div className="px-5 py-8">
-        <p className="text-[10px] font-semibold tracking-[0.18em] uppercase text-brand-teal mb-2">{NICHO.sitio.etiqueta}</p>
+        <p className="text-[10px] font-semibold tracking-[0.18em] uppercase text-brand-teal mb-2">{t(NICHO.sitio.etiqueta)}</p>
         <p className="font-titulos text-2xl font-semibold leading-tight text-brand-text mb-2" style={{ textTransform: 'var(--titulos-transform)' as CSSProperties['textTransform'] }}>
-          {NICHO.sitio.heroTitulo} <span className="texto-destacado">{NICHO.sitio.heroResaltado}</span>
+          {t(NICHO.sitio.heroTitulo)} <span className="texto-destacado">{t(NICHO.sitio.heroResaltado)}</span>
         </p>
-        <p className="text-xs text-brand-muted mb-4 line-clamp-2">{NICHO.sitio.heroTexto}</p>
+        <p className="text-xs text-brand-muted mb-4 line-clamp-2">{t(NICHO.sitio.heroTexto)}</p>
         <div className="flex gap-2">
           <span className="inline-flex items-center gap-1 bg-brand-teal text-brand-bg text-xs font-semibold px-3 py-2 rounded-tema">
-            <MessageCircle size={12} aria-hidden /> Agendar
+            <MessageCircle size={12} aria-hidden />{' '}{t('Agendar')}
           </span>
-          <span className="border border-brand-border text-brand-text text-xs font-semibold px-3 py-2 rounded-tema">Conocer {T.profesional.plural}</span>
+          <span className="border border-brand-border text-brand-text text-xs font-semibold px-3 py-2 rounded-tema">{t('Conocer {profesionales}')}</span>
         </div>
       </div>
     ),
     mision: (
       <div className="px-5 py-5">
         <div className="bg-brand-surface border border-brand-border rounded-tema p-4">
-          <p className="font-titulos text-base font-semibold text-brand-text mb-1">{NICHO.sitio.misionTitulo}</p>
-          <p className="text-xs text-brand-muted line-clamp-2">{NICHO.sitio.misionTexto}</p>
+          <p className="font-titulos text-base font-semibold text-brand-text mb-1">{t(NICHO.sitio.misionTitulo)}</p>
+          <p className="text-xs text-brand-muted line-clamp-2">{t(NICHO.sitio.misionTexto)}</p>
         </div>
       </div>
     ),
     servicios: (
       <div className="px-5 py-5">
-        <p className="font-titulos text-base font-semibold text-brand-text mb-3">Áreas de atención</p>
+        <p className="font-titulos text-base font-semibold text-brand-text mb-3">{t('Áreas de atención')}</p>
         <div className="grid grid-cols-3 gap-2">
           {NICHO.sitio.servicios.slice(0, 3).map(s => (
             <div key={s.titulo} className="bg-brand-surface border border-brand-border rounded-tema p-2.5">
@@ -321,7 +326,7 @@ function VistaPrevia({ a }: { a: Apariencia }) {
     ),
     pasos: (
       <div className="px-5 py-5">
-        <p className="font-titulos text-base font-semibold text-brand-text mb-3">Cómo agendar</p>
+        <p className="font-titulos text-base font-semibold text-brand-text mb-3">{t('Cómo agendar')}</p>
         <div className="grid grid-cols-3 gap-2">
           {['01', '02', '03'].map(n => (
             <div key={n} className="bg-brand-surface border border-brand-border rounded-tema p-2.5">
@@ -335,7 +340,7 @@ function VistaPrevia({ a }: { a: Apariencia }) {
       <div className="px-5 py-5">
         <div className="bg-brand-surface border border-brand-border rounded-tema p-4 flex items-center gap-3">
           <CalendarCheck size={18} className="text-brand-teal shrink-0" aria-hidden />
-          <p className="text-xs text-brand-muted">Sección de donativos</p>
+          <p className="text-xs text-brand-muted">{t('Sección de donativos')}</p>
         </div>
       </div>
     ) : null,
@@ -354,11 +359,11 @@ function VistaPrevia({ a }: { a: Apariencia }) {
           </span>
           <span className="font-titulos text-sm font-semibold">{siteConfig.name}</span>
         </span>
-        <span className="hidden sm:flex gap-4 text-xs text-brand-text"><span>{T.profesional.Plural}</span><span>Contacto</span></span>
+        <span className="hidden sm:flex gap-4 text-xs text-brand-text"><span>{t('{Profesionales}')}</span><span>{t('Contacto')}</span></span>
       </div>
       {a.inicio.filter(s => s.visible).map(s => <div key={s.id}>{bloques[s.id]}</div>)}
       {a.inicio.every(s => !s.visible) && (
-        <p className="px-5 py-10 text-sm text-brand-muted text-center">La página de inicio no tiene secciones visibles.</p>
+        <p className="px-5 py-10 text-sm text-brand-muted text-center">{t('La página de inicio no tiene secciones visibles.')}</p>
       )}
     </div>
   )

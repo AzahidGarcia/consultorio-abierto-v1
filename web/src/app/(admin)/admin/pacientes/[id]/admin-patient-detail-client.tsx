@@ -19,15 +19,17 @@ import {
 import { PatientStatusBadge, SessionStatusBadge } from '@/components/shared/status-badge'
 import { toast } from '@/components/ui/toast'
 import { LigaDePago } from '@/components/modules/pagos/liga-de-pago'
-import { formatMxn, formatDateTime, formatTimeOfDayMx } from '@/lib/utils'
 import { ENTITY, FREQ_LABEL, PATIENT_STATUS_LABEL, SELECT } from '@/lib/labels'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
+import { Trans } from '@/lib/idiomas/trans'
 
 const DOC_TYPE_LABELS: Record<string, string> = {
-  comprobante_pago: 'Comprobante de pago',
-  carta_aceptacion: 'Carta de aceptación',
-  acuerdo_confidencialidad: 'Acuerdo de confidencialidad',
-  identificacion: 'Identificación (INE)',
-  otro: 'Otro',
+  comprobante_pago: marca('Comprobante de pago'),
+  carta_aceptacion: marca('Carta de aceptación'),
+  acuerdo_confidencialidad: marca('Acuerdo de confidencialidad'),
+  identificacion: marca('Identificación (INE)'),
+  otro: marca('Otro'),
 }
 
 const DOC_TYPE_OPTIONS = Object.entries(DOC_TYPE_LABELS).map(([value, label]) => ({ value, label }))
@@ -67,15 +69,15 @@ async function compressImageFile(file: File): Promise<File> {
 }
 
 const STATUS_OPTIONS = [
-  { value: 'active', label: PATIENT_STATUS_LABEL.active },
-  { value: 'paused', label: PATIENT_STATUS_LABEL.paused },
-  { value: 'discharged', label: PATIENT_STATUS_LABEL.discharged },
-  { value: 'archived', label: PATIENT_STATUS_LABEL.archived },
+  { value: 'active', label: t(PATIENT_STATUS_LABEL.active) },
+  { value: 'paused', label: t(PATIENT_STATUS_LABEL.paused) },
+  { value: 'discharged', label: t(PATIENT_STATUS_LABEL.discharged) },
+  { value: 'archived', label: t(PATIENT_STATUS_LABEL.archived) },
 ]
 
 const FREQ_OPTIONS = [
-  { value: 'weekly', label: FREQ_LABEL.weekly },
-  { value: 'biweekly', label: FREQ_LABEL.biweekly },
+  { value: 'weekly', label: t(FREQ_LABEL.weekly) },
+  { value: 'biweekly', label: t(FREQ_LABEL.biweekly) },
 ]
 
 interface Patient {
@@ -123,7 +125,7 @@ interface ActiveSeries {
   started_at: string; interval_weeks: number; therapist_id: string
 }
 
-const DAY_NAMES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
+const DAY_NAMES = ['domingo', 'lunes', 'martes', marca('miércoles'), 'jueves', 'viernes', marca('sábado')]
 
 interface Props {
   patient: Patient
@@ -136,6 +138,7 @@ interface Props {
 }
 
 export function AdminPatientDetailClient({ patient: initial, sessions, payments, documents: initialDocs, therapists, authorsMap, activeSeries: initialSeries }: Props) {
+  const { t, locale, formatMxn, formatDateTime, formatTimeOfDayMx } = useT()
   const router = useRouter()
   const [patient, setPatient] = React.useState(initial)
   const [docs, setDocs] = React.useState(initialDocs)
@@ -172,7 +175,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
   const [uploadType, setUploadType] = React.useState('otro')
   const [uploadDesc, setUploadDesc] = React.useState('')
   const [uploading, setUploading] = React.useState(false)
-  const [uploadMsg, setUploadMsg] = React.useState('Subiendo…')
+  const [uploadMsg, setUploadMsg] = React.useState(t('Subiendo…'))
 
   const [saving, setSaving] = React.useState(false)
   const [deletingDoc, setDeletingDoc] = React.useState<string | null>(null)
@@ -183,7 +186,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
 
   const handleCancelSeries = async () => {
     if (!currentSeries) return
-    if (!confirm(`¿Cancelar la serie recurrente? Esto cancelará todas las ${ENTITY.sessions} futuras pendientes.`)) return
+    if (!confirm(t('¿Cancelar la serie recurrente? Esto cancelará todas las {sesiones} futuras pendientes.'))) return
     setCancellingSeries(true)
     try {
       const res = await fetch(`/api/sessions/recurrence/${currentSeries.id}`, {
@@ -192,10 +195,10 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
         body: JSON.stringify({ action: 'cancel' }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo cancelar la serie.'); return }
-      toast.success(`Serie cancelada. Las ${ENTITY.sessions} futuras han sido canceladas.`)
+      if (!res.ok) { toast.error(json?.error || t('No se pudo cancelar la serie.')); return }
+      toast.success(t('Serie cancelada. Las {sesiones} futuras han sido canceladas.'))
       setCurrentSeries(null)
-    } catch { toast.error('Error de conexión.')
+    } catch { toast.error(t('Error de conexión.'))
     } finally { setCancellingSeries(false) }
   }
 
@@ -208,12 +211,12 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
         body: JSON.stringify(body),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo guardar.'); return false }
+      if (!res.ok) { toast.error(json?.error || t('No se pudo guardar.')); return false }
       setPatient((p) => ({ ...p, ...json }))
       router.refresh()
       return true
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
       return false
     } finally { setSaving(false) }
   }
@@ -228,7 +231,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
       emergency_contact_name: formPersonal.emergency_contact_name,
       emergency_contact_phone: formPersonal.emergency_contact_phone,
     })
-    if (ok) { setEditPersonal(false); toast.success('Datos personales actualizados.') }
+    if (ok) { setEditPersonal(false); toast.success(t('Datos personales actualizados.')) }
   }
 
   const handleSaveProcess = async () => {
@@ -243,23 +246,23 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
       referred_by: formProcess.referred_by || null,
       coordinator_notes: formProcess.coordinator_notes || null,
     })
-    if (ok) { setEditProcess(false); toast.success('Proceso actualizado.') }
+    if (ok) { setEditProcess(false); toast.success(t('Proceso actualizado.')) }
   }
 
   const handleUpload = async () => {
-    if (!uploadFile) { toast.error('Selecciona un archivo.'); return }
+    if (!uploadFile) { toast.error(t('Selecciona un archivo.')); return }
     setUploading(true)
     let fileToUpload = uploadFile
     if (fileToUpload.type.startsWith('image/') && fileToUpload.size > MAX_UPLOAD_TARGET) {
-      setUploadMsg('Comprimiendo imagen…')
+      setUploadMsg(t('Comprimiendo imagen…'))
       try { fileToUpload = await compressImageFile(fileToUpload) } catch { /* usa original */ }
     }
     if (fileToUpload.size > MAX_FILE_BYTES) {
-      toast.error(`El archivo pesa ${(fileToUpload.size / 1024 / 1024).toFixed(1)} MB. Usa un archivo de menos de 4 MB.`)
+      toast.error(t('El archivo pesa {valor} MB. Usa un archivo de menos de 4 MB.', { valor: (fileToUpload.size / 1024 / 1024).toFixed(1) }))
       setUploading(false)
       return
     }
-    setUploadMsg('Subiendo…')
+    setUploadMsg(t('Subiendo…'))
     try {
       const fd = new FormData()
       fd.append('file', fileToUpload)
@@ -267,30 +270,30 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
       if (uploadDesc) fd.append('description', uploadDesc)
       const res = await fetch(`/api/patients/${patient.id}/documents`, { method: 'POST', body: fd })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'Error al subir.'); return }
+      if (!res.ok) { toast.error(json?.error || t('Error al subir.')); return }
       setDocs((prev) => [json, ...prev])
-      toast.success('Documento subido correctamente.')
+      toast.success(t('Documento subido correctamente.'))
       setShowUpload(false)
       setUploadFile(null)
       setUploadType('otro')
       setUploadDesc('')
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setUploading(false)
-      setUploadMsg('Subiendo…')
+      setUploadMsg(t('Subiendo…'))
     }
   }
 
   const handleDeleteDoc = async (doc: Document) => {
-    if (!confirm(`¿Eliminar "${doc.file_name}"?`)) return
+    if (!confirm(t('¿Eliminar "{archivo}"?', { archivo: doc.file_name }))) return
     setDeletingDoc(doc.id)
     try {
       const res = await fetch(`/api/patients/${patient.id}/documents?doc_id=${doc.id}`, { method: 'DELETE' })
-      if (!res.ok) { toast.error('No se pudo eliminar.'); return }
+      if (!res.ok) { toast.error(t('No se pudo eliminar.')); return }
       setDocs((prev) => prev.filter((d) => d.id !== doc.id))
-      toast.success('Documento eliminado.')
-    } catch { toast.error('Error de red.')
+      toast.success(t('Documento eliminado.'))
+    } catch { toast.error(t('Error de red.'))
     } finally { setDeletingDoc(null) }
   }
 
@@ -299,9 +302,9 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
     try {
       const res = await fetch(`/api/patients/${patient.id}/documents?doc_id=${doc.id}`)
       const json = await res.json()
-      if (!res.ok || !json.url) { toast.error('No se pudo generar el enlace de descarga.'); return }
+      if (!res.ok || !json.url) { toast.error(t('No se pudo generar el enlace de descarga.')); return }
       window.open(json.url, '_blank', 'noopener,noreferrer')
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setDownloadingDoc(null) }
   }
 
@@ -311,7 +314,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
       <div className="flex items-center gap-1.5 text-xs text-brand-muted mb-5">
         <Link href="/admin/pacientes" className="hover:text-brand-text flex items-center gap-1">
           <ArrowLeft size={13} />
-          {ENTITY.Patients}
+          {t('{Personas}')}
         </Link>
         <ChevronRight size={12} />
         <span className="text-brand-text font-medium truncate max-w-[200px]">
@@ -331,13 +334,12 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
             )}
           </div>
           <p className="text-sm text-brand-muted mt-0.5">
-            Alta {formatDateTime(patient.created_at)} · {ENTITY.Therapist}: {therapistName}
-          </p>
+            {t('Alta {fecha} · {Profesional}: {therapistName}', { fecha: formatDateTime(patient.created_at), therapistName })}</p>
         </div>
         <div className="flex items-center gap-2">
           <PatientStatusBadge status={patient.status} />
           {patient.is_free_tier ? (
-            <Badge variant="purple">Gratuito</Badge>
+            <Badge variant="purple">{t('Gratuito')}</Badge>
           ) : (
             <Badge variant="teal">{formatMxn(patient.session_fee)}</Badge>
           )}
@@ -350,12 +352,12 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
           <div className="flex items-center gap-2.5 min-w-0">
             <Repeat2 size={16} className="text-brand-teal shrink-0" />
             <div className="text-sm text-brand-text">
-              <span className="font-medium">Serie semanal activa</span>
+              <span className="font-medium">{t('Serie semanal activa')}</span>
               <span className="text-brand-muted mx-1.5">·</span>
-              <span>Cada {DAY_NAMES[currentSeries.day_of_week]} a las {formatTimeOfDayMx(currentSeries.time_of_day)}</span>
+              <span>{t('Cada {valor} a las {hora}', { valor: DAY_NAMES[currentSeries.day_of_week], hora: formatTimeOfDayMx(currentSeries.time_of_day) })}</span>
               <span className="text-brand-muted mx-1.5">·</span>
               <span className="text-brand-muted text-xs">
-                desde {new Date(currentSeries.started_at + 'T12:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' })}
+                desde {new Date(currentSeries.started_at + 'T12:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}
               </span>
             </div>
           </div>
@@ -367,7 +369,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
             onClick={handleCancelSeries}
             className="text-brand-red hover:bg-brand-red/10 shrink-0"
           >
-            Cancelar serie
+            {t('Cancelar serie')}
           </Button>
         </div>
       )}
@@ -378,20 +380,20 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
         <Card className="card-lift border border-brand-border">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center justify-between gap-2 flex-wrap text-sm">
-              Datos personales
+              {t('Datos personales')}
               <Button size="sm" variant="ghost" leftIcon={<Pencil size={13} />}
                 onClick={() => { setFormPersonal({ full_name: patient.full_name, preferred_name: patient.preferred_name, phone: patient.phone, email: patient.email || '', age_range: patient.age_range || '', emergency_contact_name: patient.emergency_contact_name, emergency_contact_phone: patient.emergency_contact_phone }); setEditPersonal(true) }}>
-                Editar
+                {t('Editar')}
               </Button>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid gap-2">
-              <Row label="Nombre legal" value={patient.full_name} />
-              <Row label="Teléfono" value={patient.phone} />
-              <Row label="Email" value={patient.email || '—'} />
-              <Row label="Edad" value={patient.age_range || '—'} />
-              <Row label="Emergencia" value={`${patient.emergency_contact_name} · ${patient.emergency_contact_phone}`} />
+              <Row label={t('Nombre legal')} value={patient.full_name} />
+              <Row label={t('Teléfono')} value={patient.phone} />
+              <Row label={t('Email')} value={patient.email || '—'} />
+              <Row label={t('Edad')} value={patient.age_range || '—'} />
+              <Row label={t('Emergencia')} value={`${patient.emergency_contact_name} · ${patient.emergency_contact_phone}`} />
             </dl>
           </CardContent>
         </Card>
@@ -400,41 +402,41 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
         <Card className="card-lift border border-brand-border">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center justify-between gap-2 flex-wrap text-sm">
-              Proceso
+              {t('Proceso')}
               <Button size="sm" variant="ghost" leftIcon={<Pencil size={13} />}
                 onClick={() => { setFormProcess({ status: patient.status, session_fee: String(patient.session_fee), onboarding_completed: patient.onboarding_completed, therapist_id: patient.therapist_id, session_frequency: patient.session_frequency || '', frequency_notes: patient.frequency_notes || '', reason_for_consultation: patient.reason_for_consultation || '', referred_by: patient.referred_by || '', coordinator_notes: patient.coordinator_notes || '' }); setEditProcess(true) }}>
-                Editar
+                {t('Editar')}
               </Button>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid gap-2">
               <div className="grid grid-cols-3 gap-3 text-sm">
-                <dt className="text-xs uppercase tracking-wide text-brand-muted col-span-1">Estado</dt>
+                <dt className="text-xs uppercase tracking-wide text-brand-muted col-span-1">{t('Estado')}</dt>
                 <dd className="col-span-2"><PatientStatusBadge status={patient.status} /></dd>
               </div>
               <Row
-                label="Cuota"
+                label={t('Cuota')}
                 value={patient.is_free_tier ? SELECT.freeRoom : formatMxn(patient.session_fee)}
               />
-              <Row label="Motivo" value={patient.reason_for_consultation || '—'} />
-              <Row label={ENTITY.Therapist} value={therapistName} />
+              <Row label={t('Motivo')} value={patient.reason_for_consultation || '—'} />
+              <Row label={t('{Profesional}')} value={therapistName} />
               <div className="grid grid-cols-3 gap-3 text-sm">
-                <dt className="text-xs uppercase tracking-wide text-brand-muted col-span-1">Onboarding</dt>
+                <dt className="text-xs uppercase tracking-wide text-brand-muted col-span-1">{t('Onboarding')}</dt>
                 <dd className="col-span-2">
                   {patient.onboarding_completed
-                    ? <Badge variant="success">Completo</Badge>
-                    : <Badge variant="warning">Incompleto</Badge>}
+                    ? <Badge variant="success">{t('Completo')}</Badge>
+                    : <Badge variant="warning">{t('Incompleto')}</Badge>}
                 </dd>
               </div>
-              <Row label="Fuente" value={patient.intake_source || '—'} />
+              <Row label={t('Fuente')} value={patient.intake_source || '—'} />
               {patient.session_frequency && (
-                <Row label="Frecuencia" value={(FREQ_LABEL as Record<string, string>)[patient.session_frequency] ?? patient.session_frequency} />
+                <Row label={t('Frecuencia')} value={(FREQ_LABEL as Record<string, string>)[patient.session_frequency] ?? patient.session_frequency} />
               )}
               {patient.referred_by && (
-                <Row label="Referido por" value={patient.referred_by} />
+                <Row label={t('Referido por')} value={patient.referred_by} />
               )}
-              <Row label="Notas" value={patient.coordinator_notes || '—'} />
+              <Row label={t('Notas')} value={patient.coordinator_notes || '—'} />
             </dl>
           </CardContent>
         </Card>
@@ -443,10 +445,10 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
         <Card className="card-lift border border-brand-border">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center justify-between gap-2 flex-wrap text-sm">
-              Documentos
+              {t('Documentos')}
               <Button size="sm" variant="ghost" leftIcon={<Upload size={13} />}
                 onClick={() => setShowUpload(true)}>
-                Subir
+                {t('Subir')}
               </Button>
             </CardTitle>
           </CardHeader>
@@ -454,18 +456,18 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
             {/* INE / Acuerdo legacy fields */}
             <ul className="text-sm flex flex-col gap-2 mb-3">
               <li className="flex items-center justify-between">
-                <span className="text-xs text-brand-muted uppercase tracking-wide">INE</span>
-                {(patient as never as Record<string, unknown>).ine_url ? <Badge variant="success">Cargado</Badge> : <Badge variant="warning">Falta</Badge>}
+                <span className="text-xs text-brand-muted uppercase tracking-wide">{t('INE')}</span>
+                {(patient as never as Record<string, unknown>).ine_url ? <Badge variant="success">{t('Cargado')}</Badge> : <Badge variant="warning">{t('Falta')}</Badge>}
               </li>
               <li className="flex items-center justify-between">
-                <span className="text-xs text-brand-muted uppercase tracking-wide">Carta de acuerdo</span>
-                {(patient as never as Record<string, unknown>).agreement_url ? <Badge variant="success">Cargado</Badge> : <Badge variant="warning">Falta</Badge>}
+                <span className="text-xs text-brand-muted uppercase tracking-wide">{t('Carta de acuerdo')}</span>
+                {(patient as never as Record<string, unknown>).agreement_url ? <Badge variant="success">{t('Cargado')}</Badge> : <Badge variant="warning">{t('Falta')}</Badge>}
               </li>
             </ul>
             {docs.length > 0 && (
               <>
                 <div className="border-t border-brand-border pt-2 mt-1">
-                  <p className="text-xs text-brand-muted uppercase tracking-wide mb-2">Archivos adjuntos</p>
+                  <p className="text-xs text-brand-muted uppercase tracking-wide mb-2">{t('Archivos adjuntos')}</p>
                   <ul className="flex flex-col gap-1.5">
                     {docs.map((doc) => (
                       <li key={doc.id} className="flex items-center gap-2 group">
@@ -478,7 +480,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
                           onClick={() => handleDownloadDoc(doc)}
                           disabled={downloadingDoc === doc.id}
                           className="p-1 rounded text-brand-muted hover:text-brand-teal opacity-0 group-hover:opacity-100 transition-all shrink-0"
-                          title="Descargar"
+                          title={t('Descargar')}
                         >
                           {downloadingDoc === doc.id ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
                         </button>
@@ -486,7 +488,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
                           onClick={() => handleDeleteDoc(doc)}
                           disabled={deletingDoc === doc.id}
                           className="p-1 rounded text-brand-muted hover:text-brand-red opacity-0 group-hover:opacity-100 transition-all shrink-0"
-                          title="Eliminar"
+                          title={t('Eliminar')}
                         >
                           {deletingDoc === doc.id ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
                         </button>
@@ -508,12 +510,12 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
             <CardHeader>
               <CardTitle className="text-sm flex items-center gap-2">
                 <FileText size={14} className="text-brand-teal" />
-                Historial: {ENTITY.notes} ({noted.length})
+                {t('Historial: {notas} ({n})', { n: noted.length })}
               </CardTitle>
             </CardHeader>
             <CardContent>
               {noted.length === 0 ? (
-                <p className="text-sm text-brand-muted py-2">{`Sin ${ENTITY.notes} registradas.`}</p>
+                <p className="text-sm text-brand-muted py-2">{t('Sin {notas} registradas.')}</p>
               ) : (
                 <div className="flex flex-col gap-4">
                   {noted.map((s) => (
@@ -521,13 +523,12 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <div className="flex items-center gap-2">
                           <SessionStatusBadge status={s.status} />
-                          <span className="text-xs text-brand-muted">{formatDateTime(s.scheduled_at)} · {s.duration_minutes} min</span>
+                          <span className="text-xs text-brand-muted">{t('{fecha} · {duration_minutes} min', { fecha: formatDateTime(s.scheduled_at), duration_minutes: s.duration_minutes })}</span>
                         </div>
                         {s.session_notes_author_id && (
                           <span className="text-xs text-brand-muted">
-                            Escrita por{' '}
-                            <span className="font-medium text-brand-text">
-                              {authorsMap[s.session_notes_author_id] || ENTITY.Therapist}
+                            {t('Escrita por')}{' '}<span className="font-medium text-brand-text">
+                              {authorsMap[s.session_notes_author_id] || t('{Profesional}')}
                             </span>
                             {s.session_notes_updated_at && <> · {formatDateTime(s.session_notes_updated_at)}</>}
                           </span>
@@ -548,19 +549,19 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
       {/* Sessions + Payments */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 stagger-list">
         <Card className="card-lift border border-brand-border">
-          <CardHeader><CardTitle className="text-sm">{ENTITY.Sessions} recientes ({sessions.length})</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-sm">{t('{Sesiones} recientes ({n})', { n: sessions.length })}</CardTitle></CardHeader>
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Fecha</TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead>{ENTITY.Note}</TableHead>
+                  <TableHead>{t('Fecha')}</TableHead>
+                  <TableHead>{t('Estado')}</TableHead>
+                  <TableHead>{t('{Nota}')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {sessions.length === 0 ? (
-                  <TableEmpty colSpan={3} message={`Sin ${ENTITY.sessions}.`} />
+                  <TableEmpty colSpan={3} message={t('Sin {sesiones}.')} />
                 ) : sessions.map((s) => (
                   <TableRow key={s.id}>
                     <TableCell className="text-xs">{formatDateTime(s.scheduled_at)}</TableCell>
@@ -571,12 +572,12 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
                           onClick={() => setNotesSession(s)}
                           className="text-brand-teal hover:underline text-xs flex items-center gap-1"
                         >
-                          <FileText size={12} /> Ver nota
+                          <FileText size={12} />{' '}{t('Ver nota')}
                         </button>
                       ) : s.status === 'cancelled' ? (
                         <span className="text-xs text-brand-muted">—</span>
                       ) : (
-                        <span className="text-xs text-brand-muted">Sin nota</span>
+                        <span className="text-xs text-brand-muted">{t('Sin nota')}</span>
                       )}
                     </TableCell>
                   </TableRow>
@@ -587,29 +588,29 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
         </Card>
 
         <Card className="card-lift border border-brand-border">
-          <CardHeader><CardTitle className="text-sm">Pagos recientes</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-sm">{t('Pagos recientes')}</CardTitle></CardHeader>
           {/* Liga de pago en línea: solo aparece si PAGOS_EN_LINEA está activo */}
           <LigaDePago patientId={patient.id} cuota={Number(patient.session_fee) || 0} />
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Fecha</TableHead>
-                  <TableHead>Monto</TableHead>
-                  <TableHead>Método</TableHead>
-                  <TableHead>Verificado</TableHead>
+                  <TableHead>{t('Fecha')}</TableHead>
+                  <TableHead>{t('Monto')}</TableHead>
+                  <TableHead>{t('Método')}</TableHead>
+                  <TableHead>{t('Verificado')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {payments.length === 0 ? (
-                  <TableEmpty colSpan={4} message="Sin pagos." />
+                  <TableEmpty colSpan={4} message={t('Sin pagos.')} />
                 ) : payments.map((p) => (
                   <TableRow key={p.id}>
                     <TableCell>{formatDateTime(p.created_at)}</TableCell>
                     <TableCell>{formatMxn(p.amount)}</TableCell>
-                    <TableCell>{p.payment_method === 'transfer' ? 'Transferencia' : 'Efectivo'}</TableCell>
+                    <TableCell>{p.payment_method === 'transfer' ? t('Transferencia') : t('Efectivo')}</TableCell>
                     <TableCell>
-                      {p.receipt_verified ? <Badge variant="success">Sí</Badge> : <Badge variant="warning">Pendiente</Badge>}
+                      {p.receipt_verified ? <Badge variant="success">{t('Sí')}</Badge> : <Badge variant="warning">{t('Pendiente')}</Badge>}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -623,26 +624,26 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
       <Modal open={editPersonal} onOpenChange={(o) => !o && setEditPersonal(false)}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Editar datos personales</ModalTitle>
+            <ModalTitle>{t('Editar datos personales')}</ModalTitle>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input label="Nombre legal" value={formPersonal.full_name} onChange={(e) => setFormPersonal((p) => ({ ...p, full_name: e.target.value }))} />
-              <Input label="¿Cómo le llaman?" value={formPersonal.preferred_name} onChange={(e) => setFormPersonal((p) => ({ ...p, preferred_name: e.target.value }))} />
+              <Input label={t('Nombre legal')} value={formPersonal.full_name} onChange={(e) => setFormPersonal((p) => ({ ...p, full_name: e.target.value }))} />
+              <Input label={t('¿Cómo le llaman?')} value={formPersonal.preferred_name} onChange={(e) => setFormPersonal((p) => ({ ...p, preferred_name: e.target.value }))} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input label="Teléfono" value={formPersonal.phone} onChange={(e) => setFormPersonal((p) => ({ ...p, phone: e.target.value }))} />
-              <Input label="Email" type="email" value={formPersonal.email} onChange={(e) => setFormPersonal((p) => ({ ...p, email: e.target.value }))} />
+              <Input label={t('Teléfono')} value={formPersonal.phone} onChange={(e) => setFormPersonal((p) => ({ ...p, phone: e.target.value }))} />
+              <Input label={t('Email')} type="email" value={formPersonal.email} onChange={(e) => setFormPersonal((p) => ({ ...p, email: e.target.value }))} />
             </div>
-            <Input label="Edad" value={formPersonal.age_range} placeholder="ej: 32 años" onChange={(e) => setFormPersonal((p) => ({ ...p, age_range: e.target.value }))} />
+            <Input label={t('Edad')} value={formPersonal.age_range} placeholder={t('ej: 32 años')} onChange={(e) => setFormPersonal((p) => ({ ...p, age_range: e.target.value }))} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input label="Contacto emergencia" value={formPersonal.emergency_contact_name} onChange={(e) => setFormPersonal((p) => ({ ...p, emergency_contact_name: e.target.value }))} />
-              <Input label="Tel. emergencia" value={formPersonal.emergency_contact_phone} onChange={(e) => setFormPersonal((p) => ({ ...p, emergency_contact_phone: e.target.value }))} />
+              <Input label={t('Contacto emergencia')} value={formPersonal.emergency_contact_name} onChange={(e) => setFormPersonal((p) => ({ ...p, emergency_contact_name: e.target.value }))} />
+              <Input label={t('Tel. emergencia')} value={formPersonal.emergency_contact_phone} onChange={(e) => setFormPersonal((p) => ({ ...p, emergency_contact_phone: e.target.value }))} />
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setEditPersonal(false)} disabled={saving}>Cancelar</Button>
-            <Button onClick={handleSavePersonal} loading={saving}>Guardar cambios</Button>
+            <Button variant="ghost" onClick={() => setEditPersonal(false)} disabled={saving}>{t('Cancelar')}</Button>
+            <Button onClick={handleSavePersonal} loading={saving}>{t('Guardar cambios')}</Button>
           </ModalFooter>
         </ModalContent>
       </Modal>
@@ -651,51 +652,51 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
       <Modal open={editProcess} onOpenChange={(o) => !o && setEditProcess(false)}>
         <ModalContent className="max-w-lg">
           <ModalHeader>
-            <ModalTitle>Editar: {NICHO.terminos.proceso}</ModalTitle>
+            <ModalTitle>{t('Editar: {proceso}')}</ModalTitle>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <SelectField
-                label="Estado"
+                label={t('Estado')}
                 value={formProcess.status}
                 onValueChange={(v) => setFormProcess((p) => ({ ...p, status: v }))}
                 options={STATUS_OPTIONS}
               />
               <Input
-                label="Cuota (MXN)"
+                label={t('Cuota (MXN)')}
                 type="number"
                 min={0}
                 value={formProcess.session_fee}
                 onChange={(e) => setFormProcess((p) => ({ ...p, session_fee: e.target.value }))}
-                helper="0 = sin costo"
+                helper={t('0 = sin costo')}
               />
             </div>
             <SelectField
-              label={ENTITY.Therapist}
+              label={t('{Profesional}')}
               value={formProcess.therapist_id}
               onValueChange={(v) => setFormProcess((p) => ({ ...p, therapist_id: v }))}
-              options={therapists.map((t) => ({ value: t.id, label: t.preferred_name || t.full_name }))}
+              options={therapists.map((item) => ({ value: item.id, label: item.preferred_name || item.full_name }))}
             />
             <SelectField
-              label={`Frecuencia de ${ENTITY.sessions}`}
+              label={t('Frecuencia de {sesiones}')}
               value={formProcess.session_frequency}
               onValueChange={(v) => setFormProcess((p) => ({ ...p, session_frequency: v }))}
               options={FREQ_OPTIONS.filter((o) => o.value !== '')}
             />
             <Input
-              label="Notas de frecuencia"
+              label={t('Notas de frecuencia')}
               value={formProcess.frequency_notes}
-              placeholder="ej: Lunes y jueves 11:00"
+              placeholder={t('ej: Lunes y jueves 11:00')}
               onChange={(e) => setFormProcess((p) => ({ ...p, frequency_notes: e.target.value }))}
             />
             <Textarea
-              label="Motivo de consulta"
+              label={t('Motivo de consulta')}
               value={formProcess.reason_for_consultation}
               rows={2}
               onChange={(e) => setFormProcess((p) => ({ ...p, reason_for_consultation: e.target.value }))}
             />
             <Input
-              label="Referido por"
+              label={t('Referido por')}
               value={formProcess.referred_by}
               onChange={(e) => setFormProcess((p) => ({ ...p, referred_by: e.target.value }))}
             />
@@ -707,18 +708,18 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
                 onChange={(e) => setFormProcess((p) => ({ ...p, onboarding_completed: e.target.checked }))}
                 className="rounded border-brand-border"
               />
-              <label htmlFor="onboarding" className="text-sm cursor-pointer">Onboarding completado</label>
+              <label htmlFor="onboarding" className="text-sm cursor-pointer">{t('Onboarding completado')}</label>
             </div>
             <Textarea
-              label="Notas de coordinación"
+              label={t('Notas de coordinación')}
               value={formProcess.coordinator_notes}
               rows={2}
               onChange={(e) => setFormProcess((p) => ({ ...p, coordinator_notes: e.target.value }))}
             />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setEditProcess(false)} disabled={saving}>Cancelar</Button>
-            <Button onClick={handleSaveProcess} loading={saving}>Guardar cambios</Button>
+            <Button variant="ghost" onClick={() => setEditProcess(false)} disabled={saving}>{t('Cancelar')}</Button>
+            <Button onClick={handleSaveProcess} loading={saving}>{t('Guardar cambios')}</Button>
           </ModalFooter>
         </ModalContent>
       </Modal>
@@ -727,18 +728,18 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
       <Modal open={showUpload} onOpenChange={(o) => !o && setShowUpload(false)}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Subir documento</ModalTitle>
-            <ModalDescription>PDF, imagen (JPG/PNG) o Word. Máx. 10 MB.</ModalDescription>
+            <ModalTitle>{t('Subir documento')}</ModalTitle>
+            <ModalDescription>{t('PDF, imagen (JPG/PNG) o Word. Máx. 10 MB.')}</ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-4">
             <SelectField
-              label="Tipo de documento"
+              label={t('Tipo de documento')}
               value={uploadType}
               onValueChange={setUploadType}
               options={DOC_TYPE_OPTIONS}
             />
             <div>
-              <label className="text-sm font-medium text-brand-text block mb-1.5">Archivo *</label>
+              <label className="text-sm font-medium text-brand-text block mb-1.5">{t('Archivo *')}</label>
               <input
                 type="file"
                 accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
@@ -751,28 +752,28 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
                 const tooBig = !isImg && uploadFile.size > MAX_FILE_BYTES
                 return (
                   <p className={`text-xs mt-1 ${tooBig ? 'text-brand-red' : willCompress ? 'text-brand-teal' : 'text-brand-muted'}`}>
-                    {uploadFile.name} · {(uploadFile.size / 1024).toFixed(0)} KB
-                    {tooBig && ' — demasiado grande'}
-                    {willCompress && ' — se comprimirá automáticamente'}
+                    {t('{nombre} · {valor} KB', { nombre: uploadFile.name, valor: (uploadFile.size / 1024).toFixed(0) })}
+                    {tooBig && t(' — demasiado grande')}
+                    {willCompress && t(' — se comprimirá automáticamente')}
                   </p>
                 )
               })()}
             </div>
             <Input
-              label="Descripción (opcional)"
+              label={t('Descripción (opcional)')}
               value={uploadDesc}
-              placeholder="ej: INE escaneado, frente y reverso"
+              placeholder={t('ej: INE escaneado, frente y reverso')}
               onChange={(e) => setUploadDesc(e.target.value)}
             />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setShowUpload(false)} disabled={uploading}>Cancelar</Button>
+            <Button variant="ghost" onClick={() => setShowUpload(false)} disabled={uploading}>{t('Cancelar')}</Button>
             <Button
               onClick={handleUpload}
               disabled={uploading || !uploadFile}
               leftIcon={uploading ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
             >
-              {uploading ? uploadMsg : 'Subir documento'}
+              {uploading ? uploadMsg : t('Subir documento')}
             </Button>
           </ModalFooter>
         </ModalContent>
@@ -782,19 +783,17 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
       <Modal open={!!notesSession} onOpenChange={(o) => !o && setNotesSession(null)}>
         <ModalContent className="max-w-lg">
           <ModalHeader>
-            <ModalTitle>{ENTITY.Note}</ModalTitle>
+            <ModalTitle>{t('{Nota}')}</ModalTitle>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             {notesSession && (
               <>
                 <div className="p-3 rounded-xl bg-brand-surface-2 text-sm">
                   <p className="font-medium">{therapistName}</p>
-                  <p className="text-brand-muted">{formatDateTime(notesSession.scheduled_at)} · {notesSession.duration_minutes} min</p>
+                  <p className="text-brand-muted">{t('{fecha} · {duration_minutes} min', { fecha: formatDateTime(notesSession.scheduled_at), duration_minutes: notesSession.duration_minutes })}</p>
                   {notesSession.session_notes_author_id && (
                     <p className="text-xs text-brand-muted mt-1">
-                      Escrita por: <span className="font-medium text-brand-text">
-                        {authorsMap[notesSession.session_notes_author_id] || ENTITY.Therapist}
-                      </span>
+                      <Trans texto={t('Escrita por: <1>{valor}</1>', { valor: authorsMap[notesSession.session_notes_author_id] || ENTITY.Therapist })} partes={[<span className="font-medium text-brand-text" />]} />
                       {notesSession.session_notes_updated_at && (
                         <> · {formatDateTime(notesSession.session_notes_updated_at)}</>
                       )}
@@ -808,7 +807,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
             )}
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setNotesSession(null)}>Cerrar</Button>
+            <Button variant="ghost" onClick={() => setNotesSession(null)}>{t('Cerrar')}</Button>
           </ModalFooter>
         </ModalContent>
       </Modal>

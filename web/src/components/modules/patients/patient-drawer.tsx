@@ -16,8 +16,9 @@ import {
   ApprovalStatusBadge, ApprovalTypeBadge,
 } from '@/components/shared/status-badge'
 import { toast } from '@/components/ui/toast'
-import { formatDateTime, formatMxn } from '@/lib/utils'
 import { ENTITY, FORM_LABEL, FREQ_LABEL, PATIENT_STATUS_LABEL, SELECT } from '@/lib/labels'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
 
 interface DrawerData {
   patient: {
@@ -48,6 +49,7 @@ interface Props {
 type TabKey = 'info' | 'editar' | 'documents' | 'sessions' | 'payments' | 'approvals'
 
 export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], onUpdated }: Props) {
+  const { t, formatMxn, formatDateTime } = useT()
   const [data, setData] = React.useState<DrawerData | null>(null)
   const [loading, setLoading] = React.useState(false)
   const [tab, setTab] = React.useState<TabKey>('info')
@@ -85,7 +87,7 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
           is_internal_referral: res.patient.is_internal_referral || false,
         })
       })
-      .catch(() => toast.error('No se pudo cargar el registro.'))
+      .catch(() => toast.error(t('No se pudo cargar el registro.')))
       .finally(() => !cancelled && setLoading(false))
     return () => { cancelled = true }
   }, [patientId, open])
@@ -95,24 +97,24 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
       const res = await fetch(`/api/patients/${patientId}/signed-url?path=${encodeURIComponent(path)}`)
       const json = await res.json()
       if (json?.url) window.open(json.url, '_blank', 'noopener,noreferrer')
-      else toast.error(`No se pudo generar enlace para ${label}.`)
-    } catch { toast.error('Error generando enlace.') }
+      else toast.error(t('No se pudo generar enlace para {etiqueta}.', { etiqueta: label }))
+    } catch { toast.error(t('Error generando enlace.')) }
   }
 
   const handleStatusChange = async (status: 'paused' | 'discharged' | 'archived') => {
     if (!patientId) return
     // Pregunta con la etiqueta del estado (cambia según el nicho)
-    if (!confirm(`¿Confirmas cambiar el estado a "${PATIENT_STATUS_LABEL[status]}"?`)) return
+    if (!confirm(t('¿Confirmas cambiar el estado a "{valor}"?', { valor: t(PATIENT_STATUS_LABEL[status]) }))) return
     try {
       const res = await fetch(`/api/patients/${patientId}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
       })
-      if (!res.ok) { const j = await res.json().catch(() => ({})); toast.error(j?.error || 'No se pudo actualizar.'); return }
-      toast.success('Actualizado.')
+      if (!res.ok) { const j = await res.json().catch(() => ({})); toast.error(j?.error || t('No se pudo actualizar.')); return }
+      toast.success(t('Actualizado.'))
       onUpdated?.(patientId)
       onOpenChange(false)
-    } catch { toast.error('Error de red.') }
+    } catch { toast.error(t('Error de red.')) }
   }
 
   const handleSaveEdit = async () => {
@@ -142,32 +144,32 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
         body: JSON.stringify(payload),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo guardar.'); return }
-      toast.success('Cambios guardados.')
+      if (!res.ok) { toast.error(json?.error || t('No se pudo guardar.')); return }
+      toast.success(t('Cambios guardados.'))
       onUpdated?.(patientId)
       setData((prev) => prev ? { ...prev, patient: { ...prev.patient, ...payload, ...json } } : prev)
       setTab('info')
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setSaving(false) }
   }
 
   const TABS: [TabKey, string][] = [
-    ['info', 'Info'], ['editar', 'Editar'], ['documents', 'Documentos'],
-    ['sessions', ENTITY.Sessions], ['payments', 'Pagos'], ['approvals', 'Aprobaciones'],
+    ['info', t('Info')], ['editar', t('Editar')], ['documents', t('Documentos')],
+    ['sessions', ENTITY.Sessions], ['payments', t('Pagos')], ['approvals', t('Aprobaciones')],
   ]
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent>
         <DrawerHeader>
-          <DrawerTitle>{data?.patient?.preferred_name || ENTITY.Patient}</DrawerTitle>
+          <DrawerTitle>{data?.patient?.preferred_name || t('{Persona}')}</DrawerTitle>
           <DrawerDescription>
             {data?.patient ? (
               <span className="flex items-center gap-2">
                 <PatientStatusBadge status={data.patient.status} />
-                {data.patient.is_free_tier && <Badge variant="purple">Gratuito</Badge>}
+                {data.patient.is_free_tier && <Badge variant="purple">{t('Gratuito')}</Badge>}
               </span>
-            ) : 'Cargando…'}
+            ) : t('Cargando…')}
           </DrawerDescription>
         </DrawerHeader>
         <DrawerBody>
@@ -191,97 +193,97 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
 
               {tab === 'info' && (
                 <dl className="grid gap-3">
-                  <Row label="Nombre legal" value={data.patient.full_name} />
-                  <Row label="Nombre preferido" value={data.patient.preferred_name} />
-                  <Row label="Edad" value={data.patient.age_range || '—'} />
-                  <Row label="Teléfono" value={data.patient.phone} />
-                  <Row label="Email" value={data.patient.email || '—'} />
-                  <Row label="Contacto de emergencia" value={`${data.patient.emergency_contact_name} · ${data.patient.emergency_contact_phone}`} />
-                  <Row label="Motivo de consulta" value={data.patient.reason_for_consultation || '—'} />
-                  <Row label={ENTITY.Therapist} value={data.patient.therapist?.preferred_name || data.patient.therapist?.full_name || '—'} />
-                  <Row label={`Cuota de ${ENTITY.session}`} value={data.patient.is_free_tier ? SELECT.freeRoom : formatMxn(data.patient.session_fee)} />
-                  <Row label={`Frecuencia de ${ENTITY.sessions}`} value={(FREQ_LABEL as Record<string, string>)[data.patient.session_frequency ?? ''] || '—'} />
+                  <Row label={t('Nombre legal')} value={data.patient.full_name} />
+                  <Row label={t('Nombre preferido')} value={data.patient.preferred_name} />
+                  <Row label={t('Edad')} value={data.patient.age_range || '—'} />
+                  <Row label={t('Teléfono')} value={data.patient.phone} />
+                  <Row label={t('Email')} value={data.patient.email || '—'} />
+                  <Row label={t('Contacto de emergencia')} value={`${data.patient.emergency_contact_name} · ${data.patient.emergency_contact_phone}`} />
+                  <Row label={t('Motivo de consulta')} value={data.patient.reason_for_consultation || '—'} />
+                  <Row label={t('{Profesional}')} value={data.patient.therapist?.preferred_name || data.patient.therapist?.full_name || '—'} />
+                  <Row label={t('Cuota de {sesion}')} value={data.patient.is_free_tier ? SELECT.freeRoom : formatMxn(data.patient.session_fee)} />
+                  <Row label={t('Frecuencia de {sesiones}')} value={(FREQ_LABEL as Record<string, string>)[data.patient.session_frequency ?? ''] || '—'} />
                   {data.patient.frequency_notes && (
-                    <Row label="Nota de frecuencia" value={data.patient.frequency_notes} />
+                    <Row label={t('Nota de frecuencia')} value={data.patient.frequency_notes} />
                   )}
-                  <Row label="Referido por" value={data.patient.referred_by || '—'} />
+                  <Row label={t('Referido por')} value={data.patient.referred_by || '—'} />
                   {data.patient.referred_by && (
-                    <Row label="Referido interno" value={data.patient.is_internal_referral ? `Sí (de la ${ENTITY.organization})` : 'No'} />
+                    <Row label={t('Referido interno')} value={data.patient.is_internal_referral ? t('Sí (de la {organizacion})') : 'No'} />
                   )}
-                  <Row label="Fuente de alta" value={data.patient.intake_source} />
-                  <Row label="Notas de coordinación" value={data.patient.coordinator_notes || '—'} />
-                  <Row label="Alta" value={formatDateTime(data.patient.created_at)} />
+                  <Row label={t('Fuente de alta')} value={data.patient.intake_source} />
+                  <Row label={t('Notas de coordinación')} value={data.patient.coordinator_notes || '—'} />
+                  <Row label={t('Alta')} value={formatDateTime(data.patient.created_at)} />
                 </dl>
               )}
 
               {tab === 'editar' && (
                 <div className="flex flex-col gap-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <Input label="Nombre preferido *" value={String(edit.preferred_name || '')}
+                    <Input label={t('Nombre preferido *')} value={String(edit.preferred_name || '')}
                       onChange={(e) => setEdit((p) => ({ ...p, preferred_name: e.target.value }))} />
-                    <Input label="Nombre legal *" value={String(edit.full_name || '')}
+                    <Input label={t('Nombre legal *')} value={String(edit.full_name || '')}
                       onChange={(e) => setEdit((p) => ({ ...p, full_name: e.target.value }))} />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <Input label="Teléfono *" value={String(edit.phone || '')}
+                    <Input label={t('Teléfono *')} value={String(edit.phone || '')}
                       onChange={(e) => setEdit((p) => ({ ...p, phone: e.target.value }))} />
-                    <Input label="Email" type="email" value={String(edit.email || '')}
+                    <Input label={t('Email')} type="email" value={String(edit.email || '')}
                       onChange={(e) => setEdit((p) => ({ ...p, email: e.target.value }))} />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <Input label="Edad" value={String(edit.age_range || '')}
-                      placeholder="ej: 32 años"
+                    <Input label={t('Edad')} value={String(edit.age_range || '')}
+                      placeholder={t('ej: 32 años')}
                       onChange={(e) => setEdit((p) => ({ ...p, age_range: e.target.value }))} />
-                    <Input label={FORM_LABEL.sessionFee} type="number" min={0} value={String(edit.session_fee ?? '')}
+                    <Input label={t(FORM_LABEL.sessionFee)} type="number" min={0} value={String(edit.session_fee ?? '')}
                       onChange={(e) => setEdit((p) => ({ ...p, session_fee: e.target.value }))} />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <Input label="Contacto emergencia (nombre)" value={String(edit.emergency_contact_name || '')}
+                    <Input label={t('Contacto emergencia (nombre)')} value={String(edit.emergency_contact_name || '')}
                       onChange={(e) => setEdit((p) => ({ ...p, emergency_contact_name: e.target.value }))} />
-                    <Input label="Contacto emergencia (tel)" value={String(edit.emergency_contact_phone || '')}
+                    <Input label={t('Contacto emergencia (tel)')} value={String(edit.emergency_contact_phone || '')}
                       onChange={(e) => setEdit((p) => ({ ...p, emergency_contact_phone: e.target.value }))} />
                   </div>
                   {therapists.length > 0 && (
-                    <SelectField label={FORM_LABEL.therapistAssigned}
+                    <SelectField label={t(FORM_LABEL.therapistAssigned)}
                       value={String(edit.therapist_id || '')}
                       onValueChange={(v) => setEdit((p) => ({ ...p, therapist_id: v }))}
-                      options={therapists.map((t) => ({ value: t.id, label: t.preferred_name || t.full_name }))} />
+                      options={therapists.map((item) => ({ value: item.id, label: item.preferred_name || item.full_name }))} />
                   )}
-                  <SelectField label="Estado"
+                  <SelectField label={t('Estado')}
                     value={String(edit.status || 'active')}
                     onValueChange={(v) => setEdit((p) => ({ ...p, status: v }))}
                     options={[
-                      { value: 'active', label: PATIENT_STATUS_LABEL.active },
-                      { value: 'paused', label: PATIENT_STATUS_LABEL.paused },
-                      { value: 'discharged', label: PATIENT_STATUS_LABEL.discharged },
-                      { value: 'archived', label: PATIENT_STATUS_LABEL.archived },
+                      { value: 'active', label: t(PATIENT_STATUS_LABEL.active) },
+                      { value: 'paused', label: t(PATIENT_STATUS_LABEL.paused) },
+                      { value: 'discharged', label: t(PATIENT_STATUS_LABEL.discharged) },
+                      { value: 'archived', label: t(PATIENT_STATUS_LABEL.archived) },
                     ]} />
-                  <SelectField label="Onboarding"
+                  <SelectField label={t('Onboarding')}
                     value={edit.onboarding_completed ? 'true' : 'false'}
                     onValueChange={(v) => setEdit((p) => ({ ...p, onboarding_completed: v === 'true' }))}
-                    options={[{ value: 'true', label: 'Completo' }, { value: 'false', label: 'Incompleto' }]} />
-                  <Textarea label="Motivo de consulta" value={String(edit.reason_for_consultation || '')}
+                    options={[{ value: 'true', label: t('Completo') }, { value: 'false', label: t('Incompleto') }]} />
+                  <Textarea label={t('Motivo de consulta')} value={String(edit.reason_for_consultation || '')}
                     onChange={(e) => setEdit((p) => ({ ...p, reason_for_consultation: e.target.value }))} />
-                  <SelectField label={`Frecuencia de ${ENTITY.sessions}`}
+                  <SelectField label={t('Frecuencia de {sesiones}')}
                     value={String(edit.session_frequency || '')}
                     onValueChange={(v) => setEdit((p) => ({ ...p, session_frequency: v || null }))}
                     options={[
-                      { value: 'weekly', label: FREQ_LABEL.weekly },
-                      { value: 'biweekly', label: FREQ_LABEL.biweekly },
+                      { value: 'weekly', label: t(FREQ_LABEL.weekly) },
+                      { value: 'biweekly', label: t(FREQ_LABEL.biweekly) },
                     ]} />
-                  <Input label="Referido por (nombre)" value={String(edit.referred_by || '')}
-                    placeholder="Nombre de quien lo refirió"
+                  <Input label={t('Referido por (nombre)')} value={String(edit.referred_by || '')}
+                    placeholder={t('Nombre de quien lo refirió')}
                     onChange={(e) => setEdit((p) => ({ ...p, referred_by: e.target.value }))} />
                   {Boolean(edit.referred_by) && (
-                    <SelectField label={`¿Referido desde dentro de la ${ENTITY.organization}?`}
+                    <SelectField label={t('¿Referido desde dentro de la {organizacion}?')}
                       value={edit.is_internal_referral ? 'true' : 'false'}
                       onValueChange={(v) => setEdit((p) => ({ ...p, is_internal_referral: v === 'true' }))}
-                      options={[{ value: 'false', label: 'No (externo)' }, { value: 'true', label: `Sí (de la ${ENTITY.organization})` }]} />
+                      options={[{ value: 'false', label: t('No (externo)') }, { value: 'true', label: t('Sí (de la {organizacion})') }]} />
                   )}
-                  <Textarea label="Notas de coordinación" value={String(edit.coordinator_notes || '')}
+                  <Textarea label={t('Notas de coordinación')} value={String(edit.coordinator_notes || '')}
                     onChange={(e) => setEdit((p) => ({ ...p, coordinator_notes: e.target.value }))} />
                   <Button onClick={handleSaveEdit} disabled={saving} leftIcon={saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}>
-                    {saving ? 'Guardando…' : 'Guardar cambios'}
+                    {saving ? t('Guardando…') : t('Guardar cambios')}
                   </Button>
                 </div>
               )}
@@ -289,9 +291,9 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
               {tab === 'documents' && (
                 <div className="flex flex-col gap-4">
                   <div className="flex flex-col gap-2">
-                    <p className="text-xs uppercase tracking-wide text-brand-muted font-medium">Documentos de alta</p>
-                    <DocumentRow label="INE / Identificación" url={data.patient.ine_url} onView={(p) => handleSignedUrl(p, 'INE')} />
-                    <DocumentRow label="Carta de acuerdo" url={data.patient.agreement_url} onView={(p) => handleSignedUrl(p, 'Carta de acuerdo')} />
+                    <p className="text-xs uppercase tracking-wide text-brand-muted font-medium">{t('Documentos de alta')}</p>
+                    <DocumentRow label={t('INE / Identificación')} url={data.patient.ine_url} onView={(p) => handleSignedUrl(p, 'INE')} />
+                    <DocumentRow label={t('Carta de acuerdo')} url={data.patient.agreement_url} onView={(p) => handleSignedUrl(p, t('Carta de acuerdo'))} />
                   </div>
                   <DocumentsSection patientId={patientId!} />
                 </div>
@@ -300,7 +302,7 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
               {tab === 'sessions' && (
                 <ul className="divide-y divide-brand-border">
                   {data.sessions.length === 0 ? (
-                    <li className="py-8 text-center text-sm text-brand-muted">Sin {ENTITY.sessions} registradas.</li>
+                    <li className="py-8 text-center text-sm text-brand-muted">{t('Sin {sesiones} registradas.')}</li>
                   ) : data.sessions.map((s) => (
                     <li key={s.id} className="py-3 flex items-center justify-between gap-3">
                       <span className="text-sm text-brand-text">{formatDateTime(s.scheduled_at)}</span>
@@ -313,14 +315,14 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
               {tab === 'payments' && (
                 <ul className="divide-y divide-brand-border">
                   {data.payments.length === 0 ? (
-                    <li className="py-8 text-center text-sm text-brand-muted">Sin pagos registrados.</li>
+                    <li className="py-8 text-center text-sm text-brand-muted">{t('Sin pagos registrados.')}</li>
                   ) : data.payments.map((p) => (
                     <li key={p.id} className="py-3 flex items-center justify-between gap-3">
                       <div>
                         <p className="text-sm font-medium">{formatMxn(p.amount)}</p>
-                        <p className="text-xs text-brand-muted">{formatDateTime(p.created_at)} · {p.payment_method === 'transfer' ? 'Transferencia' : 'Efectivo'}</p>
+                        <p className="text-xs text-brand-muted">{formatDateTime(p.created_at)} · {p.payment_method === 'transfer' ? t('Transferencia') : t('Efectivo')}</p>
                       </div>
-                      {p.receipt_verified ? <Badge variant="success">Verificado</Badge> : <Badge variant="warning">Pendiente</Badge>}
+                      {p.receipt_verified ? <Badge variant="success">{t('Verificado')}</Badge> : <Badge variant="warning">{t('Pendiente')}</Badge>}
                     </li>
                   ))}
                 </ul>
@@ -329,7 +331,7 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
               {tab === 'approvals' && (
                 <ul className="divide-y divide-brand-border">
                   {data.approvals.length === 0 ? (
-                    <li className="py-8 text-center text-sm text-brand-muted">Sin solicitudes asociadas.</li>
+                    <li className="py-8 text-center text-sm text-brand-muted">{t('Sin solicitudes asociadas.')}</li>
                   ) : data.approvals.map((a) => (
                     <li key={a.id} className="py-3 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2">
@@ -347,13 +349,13 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
         <DrawerFooter>
           {data?.patient.status === 'active' && tab !== 'editar' && (
             <>
-              <Button variant="ghost" onClick={() => handleStatusChange('paused')}>Pausar</Button>
-              <Button variant="subtle" onClick={() => handleStatusChange('discharged')}>Dar de alta</Button>
+              <Button variant="ghost" onClick={() => handleStatusChange('paused')}>{t('Pausar')}</Button>
+              <Button variant="subtle" onClick={() => handleStatusChange('discharged')}>{t('Dar de alta')}</Button>
             </>
           )}
           {tab !== 'editar' && (
             <Button variant="danger" onClick={() => handleStatusChange('archived')}
-              disabled={!data || data.patient.status === 'archived'}>Archivar</Button>
+              disabled={!data || data.patient.status === 'archived'}>{t('Archivar')}</Button>
           )}
         </DrawerFooter>
       </DrawerContent>
@@ -371,14 +373,15 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 const DOC_TYPE_LABELS: Record<string, string> = {
-  comprobante_pago: 'Comprobante de pago',
-  carta_aceptacion: 'Carta de aceptación',
-  acuerdo_confidencialidad: 'Acuerdo de confidencialidad',
-  identificacion: 'Identificación',
-  otro: 'Otro',
+  comprobante_pago: marca('Comprobante de pago'),
+  carta_aceptacion: marca('Carta de aceptación'),
+  acuerdo_confidencialidad: marca('Acuerdo de confidencialidad'),
+  identificacion: marca('Identificación'),
+  otro: marca('Otro'),
 }
 
 function DocumentsSection({ patientId }: { patientId: string }) {
+  const { t, locale } = useT()
   const [docs, setDocs] = React.useState<Array<{ id: string; document_type: string; description: string | null; file_name: string; created_at: string }>>([])
   const [loading, setLoading] = React.useState(true)
 
@@ -393,11 +396,11 @@ function DocumentsSection({ patientId }: { patientId: string }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs uppercase tracking-wide text-brand-muted font-medium">Documentos adicionales</p>
+      <p className="text-xs uppercase tracking-wide text-brand-muted font-medium">{t('Documentos adicionales')}</p>
       {loading ? (
-        <p className="text-xs text-brand-muted py-2">Cargando…</p>
+        <p className="text-xs text-brand-muted py-2">{t('Cargando…')}</p>
       ) : docs.length === 0 ? (
-        <p className="text-xs text-brand-muted py-2">Sin documentos adjuntos aún.</p>
+        <p className="text-xs text-brand-muted py-2">{t('Sin documentos adjuntos aún.')}</p>
       ) : (
         docs.map((d) => (
           <div key={d.id} className="flex items-center justify-between gap-3 rounded-lg border border-brand-border bg-brand-surface-2 px-3 py-2.5">
@@ -405,20 +408,21 @@ function DocumentsSection({ patientId }: { patientId: string }) {
               <FileText size={14} className="text-brand-muted shrink-0" />
               <div className="min-w-0">
                 <p className="text-sm truncate">{d.description || d.file_name}</p>
-                <p className="text-xs text-brand-muted">{DOC_TYPE_LABELS[d.document_type] || d.document_type} · {new Date(d.created_at).toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City' })}</p>
+                <p className="text-xs text-brand-muted">{DOC_TYPE_LABELS[d.document_type] || d.document_type} · {new Date(d.created_at).toLocaleDateString(locale, { timeZone: 'America/Mexico_City' })}</p>
               </div>
             </div>
           </div>
         ))
       )}
       <p className="text-xs text-brand-muted italic mt-1">
-        Para subir documentos, configura Supabase Storage (bucket: patient-documents).
+        {t('Para subir documentos, configura Supabase Storage (bucket: patient-documents).')}
       </p>
     </div>
   )
 }
 
 function DocumentRow({ label, url, onView }: { label: string; url: string | null; onView: (path: string) => void }) {
+  const { t } = useT()
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg border border-brand-border bg-brand-surface-2 px-3 py-2.5">
       <div className="flex items-center gap-2 min-w-0">
@@ -426,9 +430,9 @@ function DocumentRow({ label, url, onView }: { label: string; url: string | null
         <span className="text-sm truncate">{label}</span>
       </div>
       {url ? (
-        <Button size="sm" variant="outline" onClick={() => onView(url)} rightIcon={<ExternalLink size={14} />}>Ver</Button>
+        <Button size="sm" variant="outline" onClick={() => onView(url)} rightIcon={<ExternalLink size={14} />}>{t('Ver')}</Button>
       ) : (
-        <Badge variant="warning">Falta</Badge>
+        <Badge variant="warning">{t('Falta')}</Badge>
       )}
     </div>
   )

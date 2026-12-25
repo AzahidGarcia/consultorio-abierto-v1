@@ -1,10 +1,11 @@
-import { ENTITY } from '@/lib/labels'
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 const createSchema = z.object({
   room_id: z.string().uuid(),
@@ -15,23 +16,24 @@ const createSchema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   if (!['superadmin', 'admin', 'calendar'].includes(profile.role)) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
   let body: unknown
   try { body = await request.json() } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = createSchema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   if (new Date(parsed.data.ends_at) <= new Date(parsed.data.starts_at)) {
-    return NextResponse.json({ error: 'La hora de fin debe ser posterior al inicio.' }, { status: 400 })
+    return NextResponse.json({ error: t('La hora de fin debe ser posterior al inicio.') }, { status: 400 })
   }
 
   const supabase = await createServerClient()
@@ -44,7 +46,7 @@ export async function POST(request: NextRequest) {
       .eq('id', parsed.data.room_id)
       .single()
     if (!room || room.type === 'consultorio') {
-      return NextResponse.json({ error: `Solo puedes reservar lugares que no sean de tipo ${ENTITY.room}.` }, { status: 403 })
+      return NextResponse.json({ error: t('Solo puedes reservar lugares que no sean de tipo {sala}.') }, { status: 403 })
     }
   }
 
@@ -62,7 +64,7 @@ export async function POST(request: NextRequest) {
       })
       .select()
       .single()
-    if (error || !data) return NextResponse.json({ error: GENERIC }, { status: 500 })
+    if (error || !data) return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
     return NextResponse.json(data, { status: 201 })
   }
 
@@ -85,7 +87,7 @@ export async function POST(request: NextRequest) {
     .single()
 
   if (approvalError || !approval) {
-    return NextResponse.json({ error: GENERIC }, { status: 500 })
+    return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   }
   return NextResponse.json(approval, { status: 201 })
 }

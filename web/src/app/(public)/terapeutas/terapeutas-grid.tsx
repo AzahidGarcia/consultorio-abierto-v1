@@ -7,6 +7,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { T } from '@/config/nichos'
 import { Input } from '@/components/ui/input'
 import type { PublicTherapist } from '@/types/database'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
 
 const SPECIALTY_COLORS: BadgeVariant[] = [
   'teal',
@@ -24,34 +26,35 @@ function colorForSpecialty(s: string): BadgeVariant {
 }
 
 const DAY_LABELS: Record<string, string> = {
-  monday: 'Lun',
-  tuesday: 'Mar',
-  wednesday: 'Mié',
-  thursday: 'Jue',
-  friday: 'Vie',
-  saturday: 'Sáb',
-  sunday: 'Dom',
+  monday: marca('Lun'),
+  tuesday: marca('Mar'),
+  wednesday: marca('Mié'),
+  thursday: marca('Jue'),
+  friday: marca('Vie'),
+  saturday: marca('Sáb'),
+  sunday: marca('Dom'),
 }
 
 export function TerapeutasGrid({ therapists }: { therapists: PublicTherapist[] }) {
+  const { t } = useT()
   const [filter, setFilter] = React.useState<string>('all')
   const [query, setQuery] = React.useState('')
 
   const allSpecialties = React.useMemo(() => {
     const set = new Set<string>()
-    therapists.forEach((t) =>
-      (t.specialties || []).forEach((s) => set.add(s)),
+    therapists.forEach((item) =>
+      (item.specialties || []).forEach((s) => set.add(s)),
     )
     return Array.from(set).sort()
   }, [therapists])
 
-  const filtered = therapists.filter((t) => {
-    if (filter !== 'all' && !(t.specialties || []).includes(filter)) {
+  const filtered = therapists.filter((item) => {
+    if (filter !== 'all' && !(item.specialties || []).includes(filter)) {
       return false
     }
     if (query) {
       const q = query.toLowerCase()
-      const name = (t.preferred_name || t.full_name || '').toLowerCase()
+      const name = (item.preferred_name || item.full_name || '').toLowerCase()
       if (!name.includes(q)) return false
     }
     return true
@@ -61,8 +64,8 @@ export function TerapeutasGrid({ therapists }: { therapists: PublicTherapist[] }
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
         <Input
-          label="Buscar por nombre"
-          placeholder="Ej. Lucía"
+          label={t('Buscar por nombre')}
+          placeholder={t('Ej. Lucía')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -72,7 +75,7 @@ export function TerapeutasGrid({ therapists }: { therapists: PublicTherapist[] }
               active={filter === 'all'}
               onClick={() => setFilter('all')}
             >
-              Todas
+              {t('Todas')}
             </FilterChip>
             {allSpecialties.map((s) => (
               <FilterChip
@@ -90,13 +93,13 @@ export function TerapeutasGrid({ therapists }: { therapists: PublicTherapist[] }
       {filtered.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center text-brand-muted">
-            {`No encontramos ${T.profesional.plural} con ese criterio.`}
+            {t('No encontramos {profesionales} con ese criterio.')}
           </CardContent>
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 stagger-list">
-          {filtered.map((t) => (
-            <PublicTherapistCard key={t.id} therapist={t} />
+          {filtered.map((item) => (
+            <PublicTherapistCard key={item.id} therapist={item} />
           ))}
         </div>
       )}
@@ -130,6 +133,7 @@ function FilterChip({
 }
 
 function PublicTherapistCard({ therapist }: { therapist: PublicTherapist }) {
+  const { t } = useT()
   const name = therapist.preferred_name || therapist.full_name
   return (
     <Card className="card-spotlight hover:border-brand-teal/35 border border-brand-border bg-brand-surface">
@@ -142,7 +146,7 @@ function PublicTherapistCard({ therapist }: { therapist: PublicTherapist }) {
             </h3>
             {therapist.cedula && (
               <p className="text-xs text-brand-muted">
-                {T.credencial} {therapist.cedula}
+                {t(T.credencial)} {therapist.cedula}
               </p>
             )}
           </div>
@@ -163,7 +167,7 @@ function PublicTherapistCard({ therapist }: { therapist: PublicTherapist }) {
         )}
         {therapist.schedule_days && therapist.schedule_days.length > 0 && (
           <div className="pt-2 border-t border-brand-border">
-            <p className="text-xs text-brand-muted mb-1.5">Días disponibles</p>
+            <p className="text-xs text-brand-muted mb-1.5">{t('Días disponibles')}</p>
             <div className="flex flex-wrap gap-1">
               {therapist.schedule_days.map((d) => (
                 <span

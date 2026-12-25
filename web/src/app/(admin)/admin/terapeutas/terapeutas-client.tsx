@@ -11,7 +11,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalBody, ModalFooter } from '@/components/ui/modal'
 import { toast } from '@/components/ui/toast'
-import { ACTION, ENTITY, ERROR, SUCCESS } from '@/lib/labels'
+import { ACTION, ERROR, SUCCESS } from '@/lib/labels'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
 
 interface Therapist {
   id: string; full_name: string; preferred_name: string | null
@@ -25,7 +27,7 @@ interface Props {
   role: 'superadmin' | 'readonly'
 }
 
-const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
+const DAYS = [marca('Lunes'), marca('Martes'), marca('Miércoles'), marca('Jueves'), marca('Viernes'), marca('Sábado'), marca('Domingo')]
 
 const EMPTY_FORM = {
   full_name: '',
@@ -38,6 +40,7 @@ const EMPTY_FORM = {
 }
 
 export function TerapeutasClient({ therapists: initial, role }: Props) {
+  const { t } = useT()
   const router = useRouter()
   const [therapists, setTherapists] = React.useState(initial)
   const [createOpen, setCreateOpen] = React.useState(false)
@@ -54,28 +57,28 @@ export function TerapeutasClient({ therapists: initial, role }: Props) {
 
   const [togglingId, setTogglingId] = React.useState<string | null>(null)
 
-  const handleToggleStatus = async (t: Therapist, e: React.MouseEvent) => {
+  const handleToggleStatus = async (item: Therapist, e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
-    if (!confirm(`¿${t.status === 'active' ? 'Inactivar' : 'Activar'} a ${t.preferred_name || t.full_name}?`)) return
-    setTogglingId(t.id)
+    if (!confirm(`¿${item.status === 'active' ? 'Inactivar' : 'Activar'} a ${item.preferred_name || item.full_name}?`)) return
+    setTogglingId(item.id)
     try {
-      const newStatus = t.status === 'active' ? 'inactive' : 'active'
-      const res = await fetch(`/api/therapists/${t.id}`, {
+      const newStatus = item.status === 'active' ? 'inactive' : 'active'
+      const res = await fetch(`/api/therapists/${item.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || ERROR.updateFail); return }
-      setTherapists((prev) => prev.map((th) => th.id === t.id ? { ...th, status: newStatus } : th))
-      toast.success(newStatus === 'active' ? SUCCESS.therapistActivated : SUCCESS.therapistDeactivated)
-    } catch { toast.error('Error de red.')
+      if (!res.ok) { toast.error(json?.error || t(ERROR.updateFail)); return }
+      setTherapists((prev) => prev.map((th) => th.id === item.id ? { ...th, status: newStatus } : th))
+      toast.success(newStatus === 'active' ? t(SUCCESS.therapistActivated) : t(SUCCESS.therapistDeactivated))
+    } catch { toast.error(t('Error de red.'))
     } finally { setTogglingId(null) }
   }
 
   const handleCreate = async () => {
-    if (!form.full_name.trim()) { toast.error(ERROR.therapistLegalNameRequired); return }
+    if (!form.full_name.trim()) { toast.error(t(ERROR.therapistLegalNameRequired)); return }
     setSaving(true)
     try {
       const res = await fetch('/api/therapists', {
@@ -92,13 +95,13 @@ export function TerapeutasClient({ therapists: initial, role }: Props) {
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || ERROR.therapistCreateFail); return }
+      if (!res.ok) { toast.error(json?.error || t(ERROR.therapistCreateFail)); return }
       setTherapists((prev) => [{ ...json, _patient_count: 0 }, ...prev])
       setCreateOpen(false)
       setForm(EMPTY_FORM)
-      toast.success(SUCCESS.therapistCreated)
+      toast.success(t(SUCCESS.therapistCreated))
       router.refresh()
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setSaving(false) }
   }
 
@@ -107,7 +110,7 @@ export function TerapeutasClient({ therapists: initial, role }: Props) {
       {role === 'superadmin' && (
         <div className="flex justify-end mb-4">
           <Button leftIcon={<Plus size={15} />} onClick={() => { setForm(EMPTY_FORM); setCreateOpen(true) }}>
-            {ACTION.newTherapist}
+            {t(ACTION.newTherapist)}
           </Button>
         </div>
       )}
@@ -116,63 +119,63 @@ export function TerapeutasClient({ therapists: initial, role }: Props) {
         {therapists.length === 0 ? (
           <Card>
             <CardContent className="py-12 text-center text-brand-muted">
-              {`Aún no hay ${ENTITY.therapists} en el registro.`}
+              {t('Aún no hay {profesionales} en el registro.')}
             </CardContent>
           </Card>
         ) : (
-          therapists.map((t) => (
-            <Link key={t.id} href={`/admin/terapeutas/${t.id}`}>
+          therapists.map((item) => (
+            <Link key={item.id} href={`/admin/terapeutas/${item.id}`}>
               <Card className="card-spotlight h-full border border-brand-border cursor-pointer">
                 <CardContent className="p-5 flex flex-col gap-3">
                   <div className="flex items-center gap-3">
-                    <Avatar src={t.photo_url} name={t.preferred_name || t.full_name} size="lg" />
+                    <Avatar src={item.photo_url} name={item.preferred_name || item.full_name} size="lg" />
                     <div className="min-w-0">
                       <div className="flex items-baseline gap-1.5">
                         <h3 className="font-titulos text-base font-semibold truncate">
-                          {t.preferred_name || t.full_name}
+                          {item.preferred_name || item.full_name}
                         </h3>
-                        {t.display_id && (
-                          <span className="text-[10px] font-mono text-brand-muted/60 shrink-0">{t.display_id}</span>
+                        {item.display_id && (
+                          <span className="text-[10px] font-mono text-brand-muted/60 shrink-0">{item.display_id}</span>
                         )}
                       </div>
-                      <p className="text-xs text-brand-muted truncate">{t.email || '—'}</p>
+                      <p className="text-xs text-brand-muted truncate">{item.email || '—'}</p>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {(t.specialties || []).slice(0, 3).map((s: string) => (
+                    {(item.specialties || []).slice(0, 3).map((s: string) => (
                       <Badge key={s} variant="teal">{s}</Badge>
                     ))}
-                    {(t.specialties || []).length > 3 && (
-                      <Badge variant="muted">+{t.specialties.length - 3}</Badge>
+                    {(item.specialties || []).length > 3 && (
+                      <Badge variant="muted">+{item.specialties.length - 3}</Badge>
                     )}
                   </div>
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
-                      <Badge variant={t.status === 'active' ? 'success' : 'muted'}>
-                        {t.status === 'active' ? 'Activo' : 'Inactivo'}
+                      <Badge variant={item.status === 'active' ? 'success' : 'muted'}>
+                        {item.status === 'active' ? t('Activo') : t('Inactivo')}
                       </Badge>
-                      <Badge variant={t.is_public ? 'info' : 'muted'}>
-                        {t.is_public ? 'Público' : 'Oculto'}
+                      <Badge variant={item.is_public ? 'info' : 'muted'}>
+                        {item.is_public ? t('Público') : t('Oculto')}
                       </Badge>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-brand-muted font-medium">
-                        {t._patient_count} {t._patient_count !== 1 ? ENTITY.patients : ENTITY.patient}
+                        {item._patient_count} {item._patient_count !== 1 ? t('{personas}') : t('{persona}')}
                       </span>
                       {role === 'superadmin' && (
                         <button
-                          onClick={(e) => handleToggleStatus(t, e)}
-                          disabled={togglingId === t.id}
+                          onClick={(e) => handleToggleStatus(item, e)}
+                          disabled={togglingId === item.id}
                           className={`p-1 rounded transition-colors ${
-                            t.status === 'active'
+                            item.status === 'active'
                               ? 'text-brand-muted hover:text-brand-red'
                               : 'text-brand-muted hover:text-brand-green'
                           }`}
-                          title={t.status === 'active' ? 'Inactivar' : 'Activar'}
+                          title={item.status === 'active' ? t('Inactivar') : t('Activar')}
                         >
-                          {togglingId === t.id
+                          {togglingId === item.id
                             ? <Loader2 size={13} className="animate-spin" />
-                            : t.status === 'active' ? <PowerOff size={13} /> : <Power size={13} />}
+                            : item.status === 'active' ? <PowerOff size={13} /> : <Power size={13} />}
                         </button>
                       )}
                     </div>
@@ -186,30 +189,30 @@ export function TerapeutasClient({ therapists: initial, role }: Props) {
 
       <Modal open={createOpen} onOpenChange={(o) => !o && setCreateOpen(false)}>
         <ModalContent className="max-w-lg">
-          <ModalHeader><ModalTitle>{ACTION.newTherapist}</ModalTitle></ModalHeader>
+          <ModalHeader><ModalTitle>{t(ACTION.newTherapist)}</ModalTitle></ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input label="Nombre legal *" value={form.full_name}
-                placeholder="Nombre completo"
+              <Input label={t('Nombre legal *')} value={form.full_name}
+                placeholder={t('Nombre completo')}
                 onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))} />
-              <Input label="Nombre preferido" value={form.preferred_name}
-                placeholder="Nombre de pila / alias"
+              <Input label={t('Nombre preferido')} value={form.preferred_name}
+                placeholder={t('Nombre de pila / alias')}
                 onChange={(e) => setForm((f) => ({ ...f, preferred_name: e.target.value }))} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input label="Email" type="email" value={form.email}
+              <Input label={t('Email')} type="email" value={form.email}
                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} />
-              <Input label="WhatsApp" value={form.whatsapp}
+              <Input label={t('WhatsApp')} value={form.whatsapp}
                 placeholder="+52 55 1234 5678"
                 onChange={(e) => setForm((f) => ({ ...f, whatsapp: e.target.value }))} />
             </div>
-            <Input label="Cédula profesional" value={form.cedula}
+            <Input label={t('Cédula profesional')} value={form.cedula}
               onChange={(e) => setForm((f) => ({ ...f, cedula: e.target.value }))} />
-            <Input label="Especialidades (separadas por coma)" value={form.specialties}
-              placeholder="ej: Depresión, Ansiedad, Trauma"
+            <Input label={t('Especialidades (separadas por coma)')} value={form.specialties}
+              placeholder={t('ej: Depresión, Ansiedad, Trauma')}
               onChange={(e) => setForm((f) => ({ ...f, specialties: e.target.value }))} />
             <div>
-              <p className="text-sm font-medium text-brand-text mb-2">Días de atención</p>
+              <p className="text-sm font-medium text-brand-text mb-2">{t('Días de atención')}</p>
               <div className="flex flex-wrap gap-2">
                 {DAYS.map((day) => (
                   <button key={day} type="button" onClick={() => toggleDay(day)}
@@ -225,13 +228,13 @@ export function TerapeutasClient({ therapists: initial, role }: Props) {
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setCreateOpen(false)} disabled={saving}>{ACTION.cancel}</Button>
+            <Button variant="ghost" onClick={() => setCreateOpen(false)} disabled={saving}>{t(ACTION.cancel)}</Button>
             <Button
               onClick={handleCreate}
               disabled={saving || !form.full_name.trim()}
               leftIcon={saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
             >
-              {saving ? ACTION.creating : ACTION.createTherapist}
+              {saving ? t(ACTION.creating) : t(ACTION.createTherapist)}
             </Button>
           </ModalFooter>
         </ModalContent>

@@ -3,6 +3,7 @@
 import * as React from 'react'
 import * as RSelect from '@radix-ui/react-select'
 import { cn } from '@/lib/utils'
+import { useT } from '@/lib/idiomas/cliente'
 
 export const Select = RSelect.Root
 export const SelectGroup = RSelect.Group
@@ -29,7 +30,7 @@ export function SelectField({
   label,
   error,
   helper,
-  placeholder = 'Selecciona…',
+  placeholder = t('Selecciona…'),
   value,
   defaultValue,
   onValueChange,
@@ -38,6 +39,7 @@ export function SelectField({
   className,
   name,
 }: SelectFieldProps) {
+  const { t } = useT()
   const id = React.useId()
   // Map '' → undefined so Radix shows the placeholder; map sentinel back to '' on change
   const radixValue = value !== '' ? value : undefined

@@ -1,36 +1,37 @@
-import { ENTITY } from '@/lib/labels'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createServerClient, createAdminClient } from '@/lib/supabase/server'
 import { BUCKETS, validateUpload } from '@/lib/storage'
 import { getProfile } from '@/lib/auth'
 import { registrarPago } from '@/lib/domain/pagos'
+import { getT } from '@/lib/idiomas/servidor'
 
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { t } = await getT()
   const { id } = await params
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   if (profile.role !== 'admin' && profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   let formData: FormData
   try {
     formData = await request.formData()
   } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
 
   const file = formData.get('file') as File | null
   const notes = (formData.get('notes') as string | null)?.trim() || null
 
-  if (!file) return NextResponse.json({ error: 'Comprobante requerido.' }, { status: 400 })
+  if (!file) return NextResponse.json({ error: t('Comprobante requerido.') }, { status: 400 })
   // Validación en servidor: PDF/JPG/PNG/WEBP de máximo 4 MB
-  const check = validateUpload(file)
+  const check = validateUpload(t, file)
   if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status })
 
   const supabase = await createServerClient()
@@ -41,10 +42,10 @@ export async function POST(
     .eq('id', id)
     .single()
 
-  if (!session) return NextResponse.json({ error: `${ENTITY.Session} no encontrada.` }, { status: 404 })
+  if (!session) return NextResponse.json({ error: t('{Sesion} no encontrada.') }, { status: 404 })
 
   if (profile.role === 'admin' && session.therapist_id !== profile.therapist_id) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   // Carpeta = therapist_id de la sesión (convención de las políticas de Storage).
@@ -62,7 +63,7 @@ export async function POST(
 
   if (uploadError) {
     console.error('[sessions/receipt] upload:', uploadError.message)
-    return NextResponse.json({ error: 'No se pudo subir el archivo.' }, { status: 500 })
+    return NextResponse.json({ error: t('No se pudo subir el archivo.') }, { status: 500 })
   }
 
   // Se guarda la RUTA del objeto; para verlo se usa GET /api/payments/[id]/receipt
@@ -87,7 +88,7 @@ export async function POST(
 
   if (payError || !payment) {
     await storage.from(BUCKETS.paymentReceipts).remove([filePath])
-    return NextResponse.json({ error: 'No se pudo registrar el pago.' }, { status: 500 })
+    return NextResponse.json({ error: t('No se pudo registrar el pago.') }, { status: 500 })
   }
 
   const sessionUpdate: Record<string, unknown> = { status: 'attended' }

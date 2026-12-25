@@ -1,7 +1,7 @@
 'use client'
 
 import { NICHO } from '@/config/nichos'
-import { APPROVAL_TYPE_LABEL, ENTITY, ERROR } from '@/lib/labels'
+import { APPROVAL_TYPE_LABEL, ERROR } from '@/lib/labels'
 import * as React from 'react'
 import { LogOut, Loader2, CalendarDays, Repeat2 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
@@ -26,7 +26,9 @@ import {
 import { HelpTooltip, APPROVAL_STATUS_HELP, APPROVAL_TYPE_HELP } from '@/components/ui/tooltip'
 import { toast } from '@/components/ui/toast'
 import { createBrowserClient } from '@/lib/supabase/browser'
-import { formatDateTime, relativeTime, formatMxn } from '@/lib/utils'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
+import { Trans } from '@/lib/idiomas/trans'
 
 interface Approval {
   id: string
@@ -61,10 +63,10 @@ interface MyPatient {
 interface Room { id: string; name: string }
 
 const DURATION_OPTIONS = [
-  { value: '50', label: '50 min' },
-  { value: '60', label: '60 min' },
-  { value: '90', label: '90 min' },
-  { value: '120', label: '2 horas' },
+  { value: '50', label: marca('50 min') },
+  { value: '60', label: marca('60 min') },
+  { value: '90', label: marca('90 min') },
+  { value: '120', label: marca('2 horas') },
 ]
 
 interface Props {
@@ -77,12 +79,13 @@ interface Props {
 }
 
 const STATUS_LABEL: Record<string, string> = {
-  pending: 'Pendiente',
-  approved: 'Aprobado',
-  rejected: 'Rechazado',
+  pending: marca('Pendiente'),
+  approved: marca('Aprobado'),
+  rejected: marca('Rechazado'),
 }
 
 export function MisSolicitudesClient({ initial, initialIntake, myPatients, userId, therapistId, rooms }: Props) {
+  const { t, formatMxn, formatDateTime, relativeTime } = useT()
   const [tab, setTab] = React.useState<'approvals' | 'intake'>('approvals')
   const [items, setItems] = React.useState(initial)
   const [intakeItems] = React.useState(initialIntake)
@@ -188,8 +191,8 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
 
   const handleSubmitSessionReq = async () => {
     const { patient_id, date, time, duration, room_id, notes } = sessionReqForm
-    if (!patient_id || !date || !time) { toast.error(`${ENTITY.Patient}, fecha y hora son obligatorios.`); return }
-    if (notes.trim().length < 10) { toast.error('El motivo debe tener al menos 10 caracteres.'); return }
+    if (!patient_id || !date || !time) { toast.error(t('{Persona}, fecha y hora son obligatorios.')); return }
+    if (notes.trim().length < 10) { toast.error(t('El motivo debe tener al menos 10 caracteres.')); return }
     setSaving(true)
     try {
       const scheduled_at = new Date(`${date}T${time}:00`).toISOString()
@@ -207,18 +210,18 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'Error al enviar.'); return }
-      toast.success(`Solicitud de ${ENTITY.session} enviada a coordinación.`)
+      if (!res.ok) { toast.error(json?.error || t('Error al enviar.')); return }
+      toast.success(t('Solicitud de {sesion} enviada a coordinación.'))
       resetSessionReq()
       setTab('approvals')
-    } catch { toast.error('Error de conexión.')
+    } catch { toast.error(t('Error de conexión.'))
     } finally { setSaving(false) }
   }
 
   const handleSubmitRecurrenceReq = async () => {
     const { patient_id, first_date, first_time, duration, room_id, notes } = recurrenceReqForm
-    if (!patient_id || !first_date || !first_time) { toast.error(`${ENTITY.Patient}, fecha y hora son obligatorios.`); return }
-    if (notes.trim().length < 10) { toast.error('El motivo debe tener al menos 10 caracteres.'); return }
+    if (!patient_id || !first_date || !first_time) { toast.error(t('{Persona}, fecha y hora son obligatorios.')); return }
+    if (notes.trim().length < 10) { toast.error(t('El motivo debe tener al menos 10 caracteres.')); return }
     setSaving(true)
     try {
       const first_session_at = new Date(`${first_date}T${first_time}:00`).toISOString()
@@ -237,11 +240,11 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'Error al enviar.'); return }
-      toast.success('Solicitud de serie semanal enviada a coordinación.')
+      if (!res.ok) { toast.error(json?.error || t('Error al enviar.')); return }
+      toast.success(t('Solicitud de serie semanal enviada a coordinación.'))
       resetRecurrenceReq()
       setTab('approvals')
-    } catch { toast.error('Error de conexión.')
+    } catch { toast.error(t('Error de conexión.'))
     } finally { setSaving(false) }
   }
 
@@ -253,11 +256,11 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
 
   const handleSubmitDischarge = async () => {
     if (!selectedPatient) {
-      toast.error(ERROR.selectPatient)
+      toast.error(t(ERROR.selectPatient))
       return
     }
     if (motivo.trim().length < 10) {
-      toast.error('El motivo debe tener al menos 10 caracteres.')
+      toast.error(t('El motivo debe tener al menos 10 caracteres.'))
       return
     }
     setSaving(true)
@@ -274,12 +277,12 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'Error al enviar.'); return }
-      toast.success('Solicitud de alta enviada a coordinación.')
+      if (!res.ok) { toast.error(json?.error || t('Error al enviar.')); return }
+      toast.success(t('Solicitud de alta enviada a coordinación.'))
       setModalOpen(false)
       setTab('approvals')
     } catch {
-      toast.error('Error de conexión.')
+      toast.error(t('Error de conexión.'))
     } finally {
       setSaving(false)
     }
@@ -290,27 +293,26 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="flex gap-1 border-b border-brand-border flex-1 min-w-0 overflow-x-auto">
           <TabBtn active={tab === 'approvals'} onClick={() => setTab('approvals')}>
-            Solicitudes ({items.length})
+            {t('Solicitudes ({n})', { n: items.length })}
           </TabBtn>
           <TabBtn active={tab === 'intake'} onClick={() => setTab('intake')}>
-            Ingresos enviados ({intakeItems.length})
+            {t('Ingresos enviados ({n})', { n: intakeItems.length })}
           </TabBtn>
         </div>
         <div className="flex gap-2 flex-wrap">
           <Button size="sm" variant="outline" leftIcon={<CalendarDays size={15} />} onClick={() => setShowSessionReq(true)}>
-            Nueva {ENTITY.session}
-          </Button>
+            {t('Nueva {sesion}')}</Button>
           <Button size="sm" variant="outline" leftIcon={<Repeat2 size={15} />} onClick={() => setShowRecurrenceReq(true)}>
-            Nueva serie
+            {t('Nueva serie')}
           </Button>
           <Button
             size="sm"
             variant="outline"
             leftIcon={<LogOut size={15} />}
             onClick={openModal}
-            title={`Solicitar: ${APPROVAL_TYPE_LABEL.patient_discharge}`}
+            title={t('Solicitar: {patient_discharge}', { patient_discharge: t(APPROVAL_TYPE_LABEL.patient_discharge) })}
           >
-            {`Solicitar ${NICHO.estados.accionAlta}`}
+            {t('Solicitar {accionAlta}', { accionAlta: t(NICHO.estados.accionAlta) })}
           </Button>
         </div>
       </div>
@@ -318,14 +320,14 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
       {tab === 'approvals' && (
         <div className="flex flex-col gap-3 stagger-list">
           <div className="flex items-center gap-2 mb-1">
-            <p className="text-xs text-brand-muted">Estado de tus solicitudes</p>
-            <HelpTooltip title="Estados de solicitud" items={APPROVAL_STATUS_HELP} side="right" />
-            <HelpTooltip title="Tipos de solicitud" items={APPROVAL_TYPE_HELP} side="right" />
+            <p className="text-xs text-brand-muted">{t('Estado de tus solicitudes')}</p>
+            <HelpTooltip title={t('Estados de solicitud')} items={APPROVAL_STATUS_HELP} side="right" />
+            <HelpTooltip title={t('Tipos de solicitud')} items={APPROVAL_TYPE_HELP} side="right" />
           </div>
           {items.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center text-brand-muted">
-                No has enviado solicitudes.
+                {t('No has enviado solicitudes.')}
               </CardContent>
             </Card>
           ) : (
@@ -341,20 +343,20 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
                   </div>
                   {a.patient && (
                     <p className="text-sm">
-                      <span className="text-brand-muted">{ENTITY.Patient}:</span>{' '}
+                      <span className="text-brand-muted">{t('{Persona}')}:</span>{' '}
                       {a.patient.preferred_name || a.patient.full_name}
                     </p>
                   )}
                   {a.requester_notes && (
                     <div className="mt-2 rounded-lg bg-brand-surface-2 p-3 text-sm">
-                      <p className="text-xs uppercase tracking-wide text-brand-muted mb-1">Tu motivo</p>
+                      <p className="text-xs uppercase tracking-wide text-brand-muted mb-1">{t('Tu motivo')}</p>
                       <p>{a.requester_notes}</p>
                     </div>
                   )}
                   {a.reviewer_notes && (
                     <div className="mt-2 rounded-lg border border-brand-border bg-brand-bg p-3 text-sm">
                       <p className="text-xs uppercase tracking-wide text-brand-muted mb-1">
-                        Respuesta de coordinación
+                        {t('Respuesta de coordinación')}
                       </p>
                       <p>{a.reviewer_notes}</p>
                       {a.reviewed_at && (
@@ -375,7 +377,7 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
         intakeItems.length === 0 ? (
           <Card>
             <CardContent className="py-12 text-center text-brand-muted">
-              {`No has enviado solicitudes de ingreso de ${ENTITY.patients}.`}
+              {t('No has enviado solicitudes de ingreso de {personas}.')}
             </CardContent>
           </Card>
         ) : (
@@ -405,7 +407,7 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
                     {item.reviewer_notes && (
                       <div className="mt-2 rounded-lg border border-brand-border bg-brand-bg p-3 text-sm">
                         <p className="text-xs uppercase tracking-wide text-brand-muted mb-1">
-                          Respuesta de coordinación
+                          {t('Respuesta de coordinación')}
                         </p>
                         <p>{item.reviewer_notes}</p>
                         {item.reviewed_at && (
@@ -427,14 +429,14 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
       <Modal open={showSessionReq} onOpenChange={(o) => !o && resetSessionReq()}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Solicitar {ENTITY.session} individual</ModalTitle>
+            <ModalTitle>{t('Solicitar {sesion} individual')}</ModalTitle>
             <ModalDescription>
-              La coordinación revisará y creará la {ENTITY.session} si hay disponibilidad.
+              {t('La coordinación revisará y creará la {sesion} si hay disponibilidad.')}
             </ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <div>
-              <p className="text-sm font-medium text-brand-text mb-2">{ENTITY.Patient} *</p>
+              <p className="text-sm font-medium text-brand-text mb-2">{t('{Persona}')} *</p>
               <div className="flex flex-col gap-2 max-h-36 overflow-y-auto pr-1">
                 {myPatients.map((p) => (
                   <button
@@ -456,55 +458,55 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
             </div>
             <div className="grid grid-cols-2 gap-3">
               <Input
-                label="Fecha *" type="date"
+                label={t('Fecha *')} type="date"
                 value={sessionReqForm.date}
                 onChange={(e) => setSessionReqForm((f) => ({ ...f, date: e.target.value, time: '' }))}
               />
               {loadingSessionReqSlots ? (
                 <div className="flex items-end pb-2">
                   <Loader2 size={16} className="animate-spin text-brand-muted" />
-                  <span className="text-xs text-brand-muted ml-2">Cargando…</span>
+                  <span className="text-xs text-brand-muted ml-2">{t('Cargando…')}</span>
                 </div>
               ) : sessionReqSlots.length > 0 ? (
                 <SelectField
-                  label="Hora disponible *"
+                  label={t('Hora disponible *')}
                   value={sessionReqForm.time}
                   onValueChange={(v) => setSessionReqForm((f) => ({ ...f, time: v }))}
                   options={sessionReqSlots.map((s) => ({ value: s, label: s }))}
-                  placeholder="Selecciona horario…"
+                  placeholder={t('Selecciona horario…')}
                 />
               ) : sessionReqForm.date ? (
                 <div className="flex items-end pb-2">
-                  <p className="text-xs text-brand-orange">Sin horarios libres ese día.</p>
+                  <p className="text-xs text-brand-orange">{t('Sin horarios libres ese día.')}</p>
                 </div>
               ) : null}
             </div>
             <div className="grid grid-cols-2 gap-3">
               <SelectField
-                label="Duración"
+                label={t('Duración')}
                 value={sessionReqForm.duration}
                 onValueChange={(v) => setSessionReqForm((f) => ({ ...f, duration: v }))}
                 options={DURATION_OPTIONS}
               />
               <SelectField
-                label={`${ENTITY.Room} (opcional)`}
+                label={t('{Sala} (opcional)')}
                 value={sessionReqForm.room_id}
                 onValueChange={(v) => setSessionReqForm((f) => ({ ...f, room_id: v }))}
-                options={[{ value: '', label: 'Sin preferencia' }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]}
+                options={[{ value: '', label: t('Sin preferencia') }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]}
               />
             </div>
             <Textarea
-              label="Motivo / contexto *"
+              label={t('Motivo / contexto *')}
               value={sessionReqForm.notes}
               onChange={(e) => setSessionReqForm((f) => ({ ...f, notes: e.target.value }))}
               rows={3}
-              placeholder={`Explica brevemente por qué necesitas esta ${ENTITY.session} extra o en qué consiste.`}
+              placeholder={t('Explica brevemente por qué necesitas esta {sesion} extra o en qué consiste.')}
             />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={resetSessionReq} disabled={saving}>Cancelar</Button>
+            <Button variant="ghost" onClick={resetSessionReq} disabled={saving}>{t('Cancelar')}</Button>
             <Button onClick={handleSubmitSessionReq} loading={saving} leftIcon={<CalendarDays size={16} />}>
-              Enviar solicitud
+              {t('Enviar solicitud')}
             </Button>
           </ModalFooter>
         </ModalContent>
@@ -514,14 +516,14 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
       <Modal open={showRecurrenceReq} onOpenChange={(o) => !o && resetRecurrenceReq()}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Solicitar serie semanal</ModalTitle>
+            <ModalTitle>{t('Solicitar serie semanal')}</ModalTitle>
             <ModalDescription>
-              La coordinación revisará y creará hasta 52 {ENTITY.sessions} semanales a partir de la primera fecha.
+              {t('La coordinación revisará y creará hasta 52 {sesiones} semanales a partir de la primera fecha.')}
             </ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <div>
-              <p className="text-sm font-medium text-brand-text mb-2">{ENTITY.Patient} *</p>
+              <p className="text-sm font-medium text-brand-text mb-2">{t('{Persona}')} *</p>
               <div className="flex flex-col gap-2 max-h-36 overflow-y-auto pr-1">
                 {myPatients.map((p) => (
                   <button
@@ -543,55 +545,55 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
             </div>
             <div className="grid grid-cols-2 gap-3">
               <Input
-                label={`Primera ${ENTITY.session} *`} type="date"
+                label={t('Primera {sesion} *')} type="date"
                 value={recurrenceReqForm.first_date}
                 onChange={(e) => setRecurrenceReqForm((f) => ({ ...f, first_date: e.target.value, first_time: '' }))}
               />
               {loadingRecurrenceReqSlots ? (
                 <div className="flex items-end pb-2">
                   <Loader2 size={16} className="animate-spin text-brand-muted" />
-                  <span className="text-xs text-brand-muted ml-2">Cargando…</span>
+                  <span className="text-xs text-brand-muted ml-2">{t('Cargando…')}</span>
                 </div>
               ) : recurrenceReqSlots.length > 0 ? (
                 <SelectField
-                  label="Hora disponible *"
+                  label={t('Hora disponible *')}
                   value={recurrenceReqForm.first_time}
                   onValueChange={(v) => setRecurrenceReqForm((f) => ({ ...f, first_time: v }))}
                   options={recurrenceReqSlots.map((s) => ({ value: s, label: s }))}
-                  placeholder="Selecciona horario…"
+                  placeholder={t('Selecciona horario…')}
                 />
               ) : recurrenceReqForm.first_date ? (
                 <div className="flex items-end pb-2">
-                  <p className="text-xs text-brand-orange">Sin horarios libres ese día.</p>
+                  <p className="text-xs text-brand-orange">{t('Sin horarios libres ese día.')}</p>
                 </div>
               ) : null}
             </div>
             <div className="grid grid-cols-2 gap-3">
               <SelectField
-                label="Duración"
+                label={t('Duración')}
                 value={recurrenceReqForm.duration}
                 onValueChange={(v) => setRecurrenceReqForm((f) => ({ ...f, duration: v }))}
                 options={DURATION_OPTIONS}
               />
               <SelectField
-                label={`${ENTITY.Room} (opcional)`}
+                label={t('{Sala} (opcional)')}
                 value={recurrenceReqForm.room_id}
                 onValueChange={(v) => setRecurrenceReqForm((f) => ({ ...f, room_id: v }))}
-                options={[{ value: '', label: 'Sin preferencia' }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]}
+                options={[{ value: '', label: t('Sin preferencia') }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]}
               />
             </div>
             <Textarea
-              label="Motivo / contexto *"
+              label={t('Motivo / contexto *')}
               value={recurrenceReqForm.notes}
               onChange={(e) => setRecurrenceReqForm((f) => ({ ...f, notes: e.target.value }))}
               rows={3}
-              placeholder="Describe brevemente el motivo de la serie: inicio de proceso, cambio de horario, etc."
+              placeholder={t('Describe brevemente el motivo de la serie: inicio de proceso, cambio de horario, etc.')}
             />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={resetRecurrenceReq} disabled={saving}>Cancelar</Button>
+            <Button variant="ghost" onClick={resetRecurrenceReq} disabled={saving}>{t('Cancelar')}</Button>
             <Button onClick={handleSubmitRecurrenceReq} loading={saving} leftIcon={<Repeat2 size={16} />}>
-              Enviar solicitud
+              {t('Enviar solicitud')}
             </Button>
           </ModalFooter>
         </ModalContent>
@@ -601,20 +603,20 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
       <Modal open={modalOpen} onOpenChange={setModalOpen}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>{`Solicitar: ${APPROVAL_TYPE_LABEL.patient_discharge}`}</ModalTitle>
+            <ModalTitle>{t('Solicitar: {patient_discharge}', { patient_discharge: t(APPROVAL_TYPE_LABEL.patient_discharge) })}</ModalTitle>
             <ModalDescription>
-              {`Esta solicitud notifica a coordinación que deseas cerrar formalmente el ${NICHO.terminos.proceso} de ${ENTITY.patient}. Será revisada antes de hacerse efectiva.`}
+              {t('Esta solicitud notifica a coordinación que deseas cerrar formalmente el {proceso} de {persona}. Será revisada antes de hacerse efectiva.')}
             </ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-4">
             {myPatients.length === 0 ? (
               <p className="text-sm text-brand-muted text-center py-4">
-                {`No tienes ${ENTITY.patients} en curso o en pausa para cerrar.`}
+                {t('No tienes {personas} en curso o en pausa para cerrar.')}
               </p>
             ) : (
               <>
                 <div>
-                  <p className="text-sm font-medium text-brand-text mb-2">{`Selecciona ${ENTITY.patient} *`}</p>
+                  <p className="text-sm font-medium text-brand-text mb-2">{t('Selecciona {persona} *')}</p>
                   <div className="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1">
                     {myPatients.map((p) => (
                       <button
@@ -636,7 +638,7 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
                         <div className="flex items-center gap-2 shrink-0">
                           <PatientStatusBadge status={p.status} />
                           <Badge variant="muted">
-                            {p.is_free_tier ? 'Libre' : formatMxn(p.session_fee)}
+                            {p.is_free_tier ? t('Libre') : formatMxn(p.session_fee)}
                           </Badge>
                         </div>
                       </button>
@@ -650,24 +652,24 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
                       {selectedPatient.preferred_name || selectedPatient.full_name}
                     </p>
                     <p className="text-brand-muted text-xs mt-0.5">
-                      Al aprobarse, el estado cambiará a <strong>De alta</strong> y se cerrará su proceso.
+                      <Trans texto={t('Al aprobarse, el estado cambiará a <1>De alta</1> y se cerrará su proceso.')} partes={[<strong />]} />
                     </p>
                   </div>
                 )}
 
                 <Textarea
-                  label="Motivo del alta *"
+                  label={t('Motivo del alta *')}
                   value={motivo}
                   onChange={(e) => setMotivo(e.target.value)}
                   rows={4}
-                  placeholder="Describe brevemente el motivo del cierre: objetivos alcanzados, decisión de la persona, derivación a otro servicio, etc."
+                  placeholder={t('Describe brevemente el motivo del cierre: objetivos alcanzados, decisión de la persona, derivación a otro servicio, etc.')}
                 />
               </>
             )}
           </ModalBody>
           <ModalFooter>
             <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={saving}>
-              Cancelar
+              {t('Cancelar')}
             </Button>
             {myPatients.length > 0 && (
               <Button
@@ -675,7 +677,7 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
                 disabled={saving || !selectedPatient}
                 leftIcon={saving ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} />}
               >
-                {saving ? 'Enviando…' : 'Enviar solicitud'}
+                {saving ? t('Enviando…') : t('Enviar solicitud')}
               </Button>
             )}
           </ModalFooter>

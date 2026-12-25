@@ -11,13 +11,13 @@ export const metadata: Metadata = {
     default: `${siteConfig.name} — ${siteConfig.tagline}`,
     template: `%s · ${siteConfig.name}`,
   },
-  description: siteConfig.description,
+  description: t(siteConfig.description),
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
   ),
   openGraph: {
     title: siteConfig.name,
-    description: siteConfig.tagline,
+    description: t(siteConfig.tagline),
     locale: 'es_MX',
     type: 'website',
   },

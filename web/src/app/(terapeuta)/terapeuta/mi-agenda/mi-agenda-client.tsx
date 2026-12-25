@@ -1,6 +1,6 @@
 'use client'
 
-import { ENTITY, ERROR, SELECT } from '@/lib/labels'
+import { ERROR, SELECT } from '@/lib/labels'
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { ChevronLeft, ChevronRight, CheckCircle2, AlertCircle, Clock, CalendarDays, Repeat2, Loader2, Filter } from 'lucide-react'
@@ -20,8 +20,9 @@ import {
 } from '@/components/ui/modal'
 import { SessionStatusBadge, PatientStatusBadge } from '@/components/shared/status-badge'
 import { toast } from '@/components/ui/toast'
-import { formatDateTime } from '@/lib/utils'
 import { BUSINESS_TIMEZONE, fechaCDMX, semanaISO, sumarDiasAFecha } from '@/lib/domain/tiempo'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
 
 interface MySession {
   id: string
@@ -56,10 +57,10 @@ interface MyPatient {
 }
 
 const DURATION_OPTIONS_AGENDA = [
-  { value: '50', label: '50 min' },
-  { value: '60', label: '60 min' },
-  { value: '90', label: '90 min' },
-  { value: '120', label: '2 horas' },
+  { value: '50', label: marca('50 min') },
+  { value: '60', label: marca('60 min') },
+  { value: '90', label: marca('90 min') },
+  { value: '120', label: marca('2 horas') },
 ]
 
 interface Props {
@@ -95,12 +96,13 @@ function weekLabel(mondayStr: string): string {
   const mon = new Date(mondayStr + 'T12:00:00')
   const sat = new Date(sumarDiasAFecha(mondayStr, 5) + 'T12:00:00')
   const week = semanaISO(mondayStr).semana
-  const monDay = new Intl.DateTimeFormat('es-MX', { day: 'numeric' }).format(mon)
-  const satFmt = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }).format(sat)
-  return `Sem ${week} · ${monDay}–${satFmt}`
+  const monDay = new Intl.DateTimeFormat(locale, { day: 'numeric' }).format(mon)
+  const satFmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(sat)
+  return t('Sem {week} · {monDay}–{satFmt}', { week, monDay, satFmt })
 }
 
 export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, therapistId, myPatients, orphanPayments = [] }: Props) {
+  const { t, locale } = useT()
   const router = useRouter()
   const [filterNoPago, setFilterNoPago] = React.useState(false)
   const [requestTarget, setRequestTarget] = React.useState<{
@@ -150,8 +152,8 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
 
   const handleSubmitSessionReq = async () => {
     const { patient_id, date, time, duration, room_id, notes } = sessionReqForm
-    if (!patient_id || !date || !time) { toast.error(`${ENTITY.Patient}, fecha y hora son obligatorios.`); return }
-    if (notes.trim().length < 10) { toast.error('El motivo debe tener al menos 10 caracteres.'); return }
+    if (!patient_id || !date || !time) { toast.error(t('{Persona}, fecha y hora son obligatorios.')); return }
+    if (notes.trim().length < 10) { toast.error(t('El motivo debe tener al menos 10 caracteres.')); return }
     setSavingSession(true)
     try {
       const scheduled_at = new Date(`${date}T${time}:00`).toISOString()
@@ -165,18 +167,18 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'Error al enviar.'); return }
-      toast.success(`Solicitud de ${ENTITY.session} enviada. Coordinación la revisará y creará.`)
+      if (!res.ok) { toast.error(json?.error || t('Error al enviar.')); return }
+      toast.success(t('Solicitud de {sesion} enviada. Coordinación la revisará y creará.'))
       setSessionReqForm({ patient_id: '', date: '', time: '', duration: '50', room_id: '', notes: '' })
       setShowSessionReq(false)
-    } catch { toast.error('Error de conexión.')
+    } catch { toast.error(t('Error de conexión.'))
     } finally { setSavingSession(false) }
   }
 
   const handleSubmitRecurrenceReq = async () => {
     const { patient_id, first_date, first_time, duration, room_id, notes } = recurrenceReqForm
-    if (!patient_id || !first_date || !first_time) { toast.error(`${ENTITY.Patient}, fecha y hora son obligatorios.`); return }
-    if (notes.trim().length < 10) { toast.error('El motivo debe tener al menos 10 caracteres.'); return }
+    if (!patient_id || !first_date || !first_time) { toast.error(t('{Persona}, fecha y hora son obligatorios.')); return }
+    if (notes.trim().length < 10) { toast.error(t('El motivo debe tener al menos 10 caracteres.')); return }
     setSavingRecurrence(true)
     try {
       const first_session_at = new Date(`${first_date}T${first_time}:00`).toISOString()
@@ -190,11 +192,11 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'Error al enviar.'); return }
-      toast.success('Solicitud de serie semanal enviada. Coordinación la revisará y creará.')
+      if (!res.ok) { toast.error(json?.error || t('Error al enviar.')); return }
+      toast.success(t('Solicitud de serie semanal enviada. Coordinación la revisará y creará.'))
       setRecurrenceReqForm({ patient_id: '', first_date: '', first_time: '', duration: '50', room_id: '', notes: '' })
       setShowRecurrenceReq(false)
-    } catch { toast.error('Error de conexión.')
+    } catch { toast.error(t('Error de conexión.'))
     } finally { setSavingRecurrence(false) }
   }
 
@@ -263,7 +265,7 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
             leftIcon={<ChevronLeft size={16} />}
             onClick={() => router.push(`?week=${shiftMonday(weekMonday, -1)}`)}
           >
-            Anterior
+            {t('Anterior')}
           </Button>
           <p className="text-sm font-medium text-brand-text text-center">{weekLabel(weekMonday)}</p>
           <Button
@@ -271,7 +273,7 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
             size="sm"
             onClick={() => router.push(`?week=${shiftMonday(weekMonday, 1)}`)}
           >
-            Siguiente
+            {t('Siguiente')}
             <ChevronRight size={16} className="ml-1 inline-block" />
           </Button>
         </div>
@@ -283,16 +285,15 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
               leftIcon={<Filter size={14} />}
               onClick={() => setFilterNoPago((v) => !v)}
             >
-              Sin pago ({unpaidCount})
+              {t('Sin pago ({unpaidCount})', { unpaidCount })}
             </Button>
           )}
           {myPatients.length > 0 && (
             <>
               <Button size="sm" variant="outline" leftIcon={<CalendarDays size={14} />} onClick={() => setShowSessionReq(true)}>
-                Nueva {ENTITY.session}
-              </Button>
+                {t('Nueva {sesion}')}</Button>
               <Button size="sm" variant="outline" leftIcon={<Repeat2 size={14} />} onClick={() => setShowRecurrenceReq(true)}>
-                Nueva serie
+                {t('Nueva serie')}
               </Button>
             </>
           )}
@@ -303,7 +304,7 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
       <div className="flex flex-col gap-3 stagger-list">
         {days.map((dateStr) => {
           const dayDate = new Date(dateStr + 'T12:00:00')
-          const dayLabel = new Intl.DateTimeFormat('es-MX', {
+          const dayLabel = new Intl.DateTimeFormat(locale, {
             weekday: 'long',
             day: 'numeric',
             month: 'short',
@@ -358,21 +359,21 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
                             {hasPayment ? (
                               <p className={`text-xs flex items-center gap-1 ${verified ? 'text-brand-green' : 'text-brand-yellow'}`}>
                                 {verified ? (
-                                  <><CheckCircle2 size={10} /> Pago verificado</>
+                                  <><CheckCircle2 size={10} />{' '}{t('Pago verificado')}</>
                                 ) : (
-                                  <><AlertCircle size={10} /> Pago pendiente</>
+                                  <><AlertCircle size={10} />{' '}{t('Pago pendiente')}</>
                                 )}
                               </p>
                             ) : isFree ? (
-                              <Badge variant="purple" className="text-[10px] py-0">Gratuito</Badge>
+                              <Badge variant="purple" className="text-[10px] py-0">{t('Gratuito')}</Badge>
                             ) : isAttended ? (
                               hasNearbyOrphan ? (
                                 <p className="text-xs flex items-center gap-1 text-brand-yellow">
-                                  <AlertCircle size={10} /> Pago posible sin ligar
+                                  <AlertCircle size={10} />{' '}{t('Pago posible sin ligar')}
                                 </p>
                               ) : (
                                 <p className="text-xs flex items-center gap-1 text-brand-orange">
-                                  <Clock size={10} /> Sin pago registrado
+                                  <Clock size={10} />{' '}{t('Sin pago registrado')}
                                 </p>
                               )
                             ) : null}
@@ -387,14 +388,14 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
                                 variant="outline"
                                 onClick={() => setRequestTarget({ session, kind: 'reschedule_once' })}
                               >
-                                Reagendar
+                                {t('Reagendar')}
                               </Button>
                               <Button
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => setRequestTarget({ session, kind: 'cancellation' })}
                               >
-                                Cancelar
+                                {t('Cancelar')}
                               </Button>
                             </>
                           )}
@@ -411,7 +412,7 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
                         </span>
                         <span className="text-xs text-brand-muted flex items-center gap-1.5">
                           <span className="h-1.5 w-1.5 rounded-full bg-brand-border shrink-0" />
-                          Sin disponibilidad
+                          {t('Sin disponibilidad')}
                         </span>
                       </div>
                     )
@@ -422,7 +423,7 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
                       <span className="text-xs text-brand-muted font-mono w-10 shrink-0">
                         {timeLabel}
                       </span>
-                      <span className="text-xs text-brand-border/70">Vacío</span>
+                      <span className="text-xs text-brand-border/70">{t('Vacío')}</span>
                     </div>
                   )
                 })}
@@ -442,14 +443,14 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
       <Modal open={showSessionReq} onOpenChange={(o) => { if (!o) { setSessionReqForm({ patient_id: '', date: '', time: '', duration: '50', room_id: '', notes: '' }); setShowSessionReq(false) } }}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Solicitar {ENTITY.session} individual</ModalTitle>
+            <ModalTitle>{t('Solicitar {sesion} individual')}</ModalTitle>
             <ModalDescription>
-              Coordinación revisará y creará la {ENTITY.session}. La solicitud quedará pendiente de aprobación.
+              {t('Coordinación revisará y creará la {sesion}. La solicitud quedará pendiente de aprobación.')}
             </ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <div>
-              <p className="text-sm font-medium text-brand-text mb-2">{ENTITY.Patient} *</p>
+              <p className="text-sm font-medium text-brand-text mb-2">{t('{Persona}')} *</p>
               <div className="flex flex-col gap-2 max-h-36 overflow-y-auto pr-1">
                 {myPatients.map((p) => (
                   <button key={p.id} type="button"
@@ -463,34 +464,34 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Input label="Fecha *" type="date" value={sessionReqForm.date}
+              <Input label={t('Fecha *')} type="date" value={sessionReqForm.date}
                 onChange={(e) => setSessionReqForm((f) => ({ ...f, date: e.target.value, time: '' }))} />
               {loadingSessionSlots ? (
-                <div className="flex items-end pb-2"><Loader2 size={16} className="animate-spin text-brand-muted" /><span className="text-xs text-brand-muted ml-2">Cargando…</span></div>
+                <div className="flex items-end pb-2"><Loader2 size={16} className="animate-spin text-brand-muted" /><span className="text-xs text-brand-muted ml-2">{t('Cargando…')}</span></div>
               ) : sessionSlots.length > 0 ? (
-                <SelectField label="Hora disponible *" value={sessionReqForm.time}
+                <SelectField label={t('Hora disponible *')} value={sessionReqForm.time}
                   onValueChange={(v) => setSessionReqForm((f) => ({ ...f, time: v }))}
-                  options={sessionSlots.map((s) => ({ value: s, label: s }))} placeholder="Selecciona horario…" />
+                  options={sessionSlots.map((s) => ({ value: s, label: s }))} placeholder={t('Selecciona horario…')} />
               ) : sessionReqForm.date ? (
-                <div className="flex items-end pb-2"><p className="text-xs text-brand-orange">Sin horarios libres ese día.</p></div>
+                <div className="flex items-end pb-2"><p className="text-xs text-brand-orange">{t('Sin horarios libres ese día.')}</p></div>
               ) : null}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <SelectField label="Duración" value={sessionReqForm.duration}
+              <SelectField label={t('Duración')} value={sessionReqForm.duration}
                 onValueChange={(v) => setSessionReqForm((f) => ({ ...f, duration: v }))}
                 options={DURATION_OPTIONS_AGENDA} />
-              <SelectField label={`${ENTITY.Room} (opcional)`} value={sessionReqForm.room_id}
+              <SelectField label={t('{Sala} (opcional)')} value={sessionReqForm.room_id}
                 onValueChange={(v) => setSessionReqForm((f) => ({ ...f, room_id: v }))}
-                options={[{ value: '', label: 'Sin preferencia' }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]} />
+                options={[{ value: '', label: t('Sin preferencia') }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]} />
             </div>
-            <Textarea label="Motivo / contexto *" value={sessionReqForm.notes}
+            <Textarea label={t('Motivo / contexto *')} value={sessionReqForm.notes}
               onChange={(e) => setSessionReqForm((f) => ({ ...f, notes: e.target.value }))}
-              rows={3} placeholder={`Explica brevemente por qué necesitas esta ${ENTITY.session}.`} />
+              rows={3} placeholder={t('Explica brevemente por qué necesitas esta {sesion}.')} />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setShowSessionReq(false)} disabled={savingSession}>Cancelar</Button>
+            <Button variant="ghost" onClick={() => setShowSessionReq(false)} disabled={savingSession}>{t('Cancelar')}</Button>
             <Button onClick={handleSubmitSessionReq} loading={savingSession} leftIcon={<CalendarDays size={16} />}>
-              Enviar solicitud
+              {t('Enviar solicitud')}
             </Button>
           </ModalFooter>
         </ModalContent>
@@ -500,14 +501,14 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
       <Modal open={showRecurrenceReq} onOpenChange={(o) => { if (!o) { setRecurrenceReqForm({ patient_id: '', first_date: '', first_time: '', duration: '50', room_id: '', notes: '' }); setShowRecurrenceReq(false) } }}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Solicitar serie semanal</ModalTitle>
+            <ModalTitle>{t('Solicitar serie semanal')}</ModalTitle>
             <ModalDescription>
-              Coordinación creará {ENTITY.sessions} semanales a partir de la primera fecha. La solicitud quedará pendiente de aprobación.
+              {t('Coordinación creará {sesiones} semanales a partir de la primera fecha. La solicitud quedará pendiente de aprobación.')}
             </ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <div>
-              <p className="text-sm font-medium text-brand-text mb-2">{ENTITY.Patient} *</p>
+              <p className="text-sm font-medium text-brand-text mb-2">{t('{Persona}')} *</p>
               <div className="flex flex-col gap-2 max-h-36 overflow-y-auto pr-1">
                 {myPatients.map((p) => (
                   <button key={p.id} type="button"
@@ -521,34 +522,34 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Input label={`Primera ${ENTITY.session} *`} type="date" value={recurrenceReqForm.first_date}
+              <Input label={t('Primera {sesion} *')} type="date" value={recurrenceReqForm.first_date}
                 onChange={(e) => setRecurrenceReqForm((f) => ({ ...f, first_date: e.target.value, first_time: '' }))} />
               {loadingRecurrenceSlots ? (
-                <div className="flex items-end pb-2"><Loader2 size={16} className="animate-spin text-brand-muted" /><span className="text-xs text-brand-muted ml-2">Cargando…</span></div>
+                <div className="flex items-end pb-2"><Loader2 size={16} className="animate-spin text-brand-muted" /><span className="text-xs text-brand-muted ml-2">{t('Cargando…')}</span></div>
               ) : recurrenceSlots.length > 0 ? (
-                <SelectField label="Hora disponible *" value={recurrenceReqForm.first_time}
+                <SelectField label={t('Hora disponible *')} value={recurrenceReqForm.first_time}
                   onValueChange={(v) => setRecurrenceReqForm((f) => ({ ...f, first_time: v }))}
-                  options={recurrenceSlots.map((s) => ({ value: s, label: s }))} placeholder="Selecciona horario…" />
+                  options={recurrenceSlots.map((s) => ({ value: s, label: s }))} placeholder={t('Selecciona horario…')} />
               ) : recurrenceReqForm.first_date ? (
-                <div className="flex items-end pb-2"><p className="text-xs text-brand-orange">Sin horarios libres ese día.</p></div>
+                <div className="flex items-end pb-2"><p className="text-xs text-brand-orange">{t('Sin horarios libres ese día.')}</p></div>
               ) : null}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <SelectField label="Duración" value={recurrenceReqForm.duration}
+              <SelectField label={t('Duración')} value={recurrenceReqForm.duration}
                 onValueChange={(v) => setRecurrenceReqForm((f) => ({ ...f, duration: v }))}
                 options={DURATION_OPTIONS_AGENDA} />
-              <SelectField label={`${ENTITY.Room} (opcional)`} value={recurrenceReqForm.room_id}
+              <SelectField label={t('{Sala} (opcional)')} value={recurrenceReqForm.room_id}
                 onValueChange={(v) => setRecurrenceReqForm((f) => ({ ...f, room_id: v }))}
-                options={[{ value: '', label: 'Sin preferencia' }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]} />
+                options={[{ value: '', label: t('Sin preferencia') }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]} />
             </div>
-            <Textarea label="Motivo / contexto *" value={recurrenceReqForm.notes}
+            <Textarea label={t('Motivo / contexto *')} value={recurrenceReqForm.notes}
               onChange={(e) => setRecurrenceReqForm((f) => ({ ...f, notes: e.target.value }))}
-              rows={3} placeholder="Describe el motivo: inicio de proceso, cambio de horario, etc." />
+              rows={3} placeholder={t('Describe el motivo: inicio de proceso, cambio de horario, etc.')} />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setShowRecurrenceReq(false)} disabled={savingRecurrence}>Cancelar</Button>
+            <Button variant="ghost" onClick={() => setShowRecurrenceReq(false)} disabled={savingRecurrence}>{t('Cancelar')}</Button>
             <Button onClick={handleSubmitRecurrenceReq} loading={savingRecurrence} leftIcon={<Repeat2 size={16} />}>
-              Enviar solicitud
+              {t('Enviar solicitud')}
             </Button>
           </ModalFooter>
         </ModalContent>
@@ -566,6 +567,7 @@ function RequestModal({
   rooms: Room[]
   onClose: () => void
 }) {
+  const { t, formatDateTime } = useT()
   const router = useRouter()
   const [loading, setLoading] = React.useState(false)
   const [newDate, setNewDate] = React.useState('')
@@ -605,7 +607,7 @@ function RequestModal({
 
   const fetchAvailableSlots = async () => {
     if (!selectedRoomId || !newDate) {
-      toast.error(ERROR.selectRoomDate)
+      toast.error(t(ERROR.selectRoomDate))
       return
     }
     setLoadingSlots(true)
@@ -615,15 +617,15 @@ function RequestModal({
       )
       const json = await res.json()
       if (!res.ok) {
-        toast.error(json?.error || 'No se pudo consultar disponibilidad.')
+        toast.error(json?.error || t('No se pudo consultar disponibilidad.'))
         return
       }
       setAvailableSlots(json.available || [])
       if ((json.available || []).length === 0) {
-        toast.error(ERROR.noSlots)
+        toast.error(t(ERROR.noSlots))
       }
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setLoadingSlots(false)
     }
@@ -631,11 +633,11 @@ function RequestModal({
 
   const submit = async () => {
     if (reason.trim().length < 5) {
-      toast.error('Describe brevemente el motivo.')
+      toast.error(t('Describe brevemente el motivo.'))
       return
     }
     if (isReschedule && (!newDate || !selectedSlot)) {
-      toast.error('Elige fecha y horario para reagendar.')
+      toast.error(t('Elige fecha y horario para reagendar.'))
       return
     }
     setLoading(true)
@@ -674,21 +676,21 @@ function RequestModal({
       })
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        toast.error(j?.error || 'No se pudo enviar la solicitud.')
+        toast.error(j?.error || t('No se pudo enviar la solicitud.'))
         return
       }
-      toast.success('Solicitud enviada. Espera la aprobación.')
+      toast.success(t('Solicitud enviada. Espera la aprobación.'))
       onClose()
       router.refresh()
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setLoading(false)
     }
   }
 
   const roomOptions = [
-    { value: '', label: SELECT.noRoom },
+    { value: '', label: t(SELECT.noRoom) },
     ...rooms.map((r) => ({ value: r.id, label: r.name })),
   ]
 
@@ -697,11 +699,10 @@ function RequestModal({
       <ModalContent>
         <ModalHeader>
           <ModalTitle>
-            {isReschedule ? 'Solicitar reagendar' : 'Solicitar cancelación'}
+            {isReschedule ? t('Solicitar reagendar') : t('Solicitar cancelación')}
           </ModalTitle>
           <ModalDescription>
-            {ENTITY.Session} actual: {formatDateTime(target.session.scheduled_at)} con{' '}
-            {target.session.patient?.preferred_name || '—'}.
+            {t('{Sesion} actual: {fecha} con {nombre}.', { fecha: formatDateTime(target.session.scheduled_at), nombre: target.session.patient?.preferred_name || '—' })}
           </ModalDescription>
         </ModalHeader>
         <ModalBody>
@@ -709,14 +710,14 @@ function RequestModal({
             {isReschedule && (
               <>
                 <SelectField
-                  label={ENTITY.Room}
+                  label={t('{Sala}')}
                   value={selectedRoomId}
                   onValueChange={setSelectedRoomId}
                   options={roomOptions}
                 />
                 <Input
                   type="date"
-                  label="Nueva fecha"
+                  label={t('Nueva fecha')}
                   value={newDate}
                   onChange={(e) => setNewDate(e.target.value)}
                 />
@@ -728,12 +729,12 @@ function RequestModal({
                   onClick={fetchAvailableSlots}
                   loading={loadingSlots}
                 >
-                  Ver horarios disponibles
+                  {t('Ver horarios disponibles')}
                 </Button>
                 {availableSlots.length > 0 && (
                   <div>
                     <p className="text-xs text-brand-muted mb-2">
-                      Selecciona un horario disponible:
+                      {t('Selecciona un horario disponible:')}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {availableSlots.map((slot) => (
@@ -754,32 +755,32 @@ function RequestModal({
                   </div>
                 )}
                 <SelectField
-                  label="Tipo de cambio"
+                  label={t('Tipo de cambio')}
                   value={permanent ? 'permanent' : 'once'}
                   onValueChange={(v) => setPermanent(v === 'permanent')}
                   options={[
-                    { value: 'once', label: 'Sólo esta vez' },
-                    { value: 'permanent', label: 'Permanente (recurrencia)' },
+                    { value: 'once', label: t('Sólo esta vez') },
+                    { value: 'permanent', label: t('Permanente (recurrencia)') },
                   ]}
                 />
               </>
             )}
             <Textarea
-              label="Motivo"
+              label={t('Motivo')}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               rows={4}
               required
-              placeholder="Cuéntale a la coordinación por qué necesitas este cambio."
+              placeholder={t('Cuéntale a la coordinación por qué necesitas este cambio.')}
             />
           </div>
         </ModalBody>
         <ModalFooter>
           <Button variant="ghost" onClick={onClose} disabled={loading}>
-            Cancelar
+            {t('Cancelar')}
           </Button>
           <Button onClick={submit} loading={loading}>
-            Enviar solicitud
+            {t('Enviar solicitud')}
           </Button>
         </ModalFooter>
       </ModalContent>

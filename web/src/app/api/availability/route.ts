@@ -6,6 +6,7 @@ import {
   BUSINESS_TIMEZONE, BUSINESS_UTC_OFFSET, SLOT_STEP,
   businessDayBounds, businessHours, dayOfWeek, minutesSince, slotIso, slotLabel,
 } from '@/lib/availability'
+import { getT } from '@/lib/idiomas/servidor'
 
 // Todos los minutos de este archivo son "minutos desde la medianoche en CDMX"
 // de la fecha pedida (ver lib/availability.ts). Antes se calculaban en UTC y
@@ -28,9 +29,10 @@ import {
  *     therapist_busy so the UI can mark them and ask for confirmation.
  */
 export async function GET(request: NextRequest) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
 
   const { searchParams } = request.nextUrl
@@ -41,7 +43,7 @@ export async function GET(request: NextRequest) {
   const duration = Math.max(15, Math.min(240, Number(durationRaw) || 50))
 
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    return NextResponse.json({ error: 'Parámetro date requerido (YYYY-MM-DD).' }, { status: 400 })
+    return NextResponse.json({ error: t('Parámetro date requerido (YYYY-MM-DD).') }, { status: 400 })
   }
 
   const supabase = await createServerClient()
@@ -49,7 +51,7 @@ export async function GET(request: NextRequest) {
   // Enforce ownership for therapist role: can only query their own availability
   if (profile.role === 'admin') {
     if (therapistId && therapistId !== profile.therapist_id) {
-      return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+      return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
     }
   }
 

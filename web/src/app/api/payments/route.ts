@@ -5,13 +5,16 @@ import { getProfile } from '@/lib/auth'
 import { logAction, extractRequestMeta } from '@/lib/audit'
 import { registrarPago } from '@/lib/domain/pagos'
 import { safeDbError } from '@/lib/log'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 export async function GET(request: NextRequest) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   const supabase = await createServerClient()
   let query = supabase
@@ -29,11 +32,11 @@ export async function GET(request: NextRequest) {
     if (!profile.therapist_id) return NextResponse.json([])
     query = query.eq('therapist_id', profile.therapist_id)
   } else if (profile.role !== 'superadmin' && profile.role !== 'readonly') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   const { data, error } = await query
-  if (error) return NextResponse.json({ error: GENERIC }, { status: 500 })
+  if (error) return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   return NextResponse.json(data || [])
 }
 
@@ -47,25 +50,26 @@ const createSchema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   if (profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
   let body: unknown
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = createSchema.safeParse(body)
   if (!parsed.success) {
     console.error('[POST /api/payments] validation failed:', parsed.error.issues)
     const first = parsed.error.issues[0]
     const field = first?.path.join('.') || 'campo'
-    return NextResponse.json({ error: `Datos inválidos: ${field}.` }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos: {campo}.', { campo: field }) }, { status: 400 })
   }
   const supabase = await createServerClient()
 
@@ -75,7 +79,7 @@ export async function POST(request: NextRequest) {
     .eq('id', parsed.data.patient_id)
     .single()
   if (!patient) {
-    return NextResponse.json({ error: 'Paciente no encontrado.' }, { status: 404 })
+    return NextResponse.json({ error: t('Paciente no encontrado.') }, { status: 404 })
   }
 
   // Use the session's therapist_id (who attended) rather than the patient's current
@@ -109,9 +113,9 @@ export async function POST(request: NextRequest) {
   if (error || !data) {
     console.error('[POST /api/payments] insert failed:', JSON.stringify(safeDbError(error)))
     if (error?.code === '23514') {
-      return NextResponse.json({ error: 'El monto registrado no es válido (debe ser mayor a $0).' }, { status: 400 })
+      return NextResponse.json({ error: t('El monto registrado no es válido (debe ser mayor a $0).') }, { status: 400 })
     }
-    return NextResponse.json({ error: GENERIC }, { status: 500 })
+    return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   }
 
   const { ip, userAgent } = extractRequestMeta(request)

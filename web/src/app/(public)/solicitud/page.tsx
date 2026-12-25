@@ -3,11 +3,15 @@ import { createServerClient } from '@/lib/supabase/server'
 import { SolicitudForm } from './solicitud-form'
 import { siteConfig } from '@/config/site'
 import { T } from '@/config/nichos'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = {
-  title: 'Solicitud de Atención',
-  description: `Formulario de primer contacto para solicitar ${T.servicio} en ${siteConfig.name}.`,
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return {
+  title: t('Solicitud de Atención'),
+  description: t('Formulario de primer contacto para solicitar {servicio} en {nombre}.', { nombre: siteConfig.name }),
   robots: 'noindex',
+}
 }
 
 export default async function SolicitudPage() {

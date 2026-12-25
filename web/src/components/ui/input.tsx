@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import { cn } from '@/lib/utils'
+import { marca } from '@/lib/idiomas/nucleo'
 
 export interface InputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -68,7 +69,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     )
   },
 )
-Input.displayName = 'Input'
+Input.displayName = marca('Input')
 
 export interface TextareaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -114,4 +115,4 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     )
   },
 )
-Textarea.displayName = 'Textarea'
+Textarea.displayName = marca('Textarea')

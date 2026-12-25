@@ -1,7 +1,7 @@
 'use client'
 
 import { NICHO } from '@/config/nichos'
-import { ENTITY, SELECT, mayuscula } from '@/lib/labels'
+import { SELECT, mayuscula } from '@/lib/labels'
 import * as React from 'react'
 import { Loader2, Save } from 'lucide-react'
 import {
@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/input'
 import { SessionStatusBadge, PatientStatusBadge } from '@/components/shared/status-badge'
 import { HelpTooltip, SESSION_STATUS_HELP, PATIENT_STATUS_HELP } from '@/components/ui/tooltip'
 import { toast } from '@/components/ui/toast'
-import { formatMxn, formatDateTime } from '@/lib/utils'
+import { useT } from '@/lib/idiomas/cliente'
 
 type TabKey = 'info' | 'notas' | 'sesiones'
 
@@ -58,6 +58,7 @@ interface Props {
 }
 
 export function TherapistPatientDrawer({ patient, onClose }: Props) {
+  const { t, formatMxn, formatDateTime } = useT()
   const [tab, setTab] = React.useState<TabKey>('info')
   const [detail, setDetail] = React.useState<PatientDetail | null>(null)
   const [sessions, setSessions] = React.useState<Session[]>([])
@@ -78,7 +79,7 @@ export function TherapistPatientDrawer({ patient, onClose }: Props) {
         setSessions(json.sessions || [])
         setNotes(json.patient?.therapist_notes || '')
       })
-      .catch(() => toast.error(`No se pudo cargar: ${ENTITY.record}.`))
+      .catch(() => toast.error(t('No se pudo cargar: {expediente}.')))
       .finally(() => setLoading(false))
   }, [patient])
 
@@ -93,22 +94,22 @@ export function TherapistPatientDrawer({ patient, onClose }: Props) {
       })
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        toast.error(j?.error || 'No se pudieron guardar las notas.')
+        toast.error(j?.error || t('No se pudieron guardar las notas.'))
         return
       }
-      toast.success('Notas guardadas.')
+      toast.success(t('Notas guardadas.'))
       setNotesDirty(false)
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setSavingNotes(false)
     }
   }
 
   const TABS: { key: TabKey; label: string }[] = [
-    { key: 'info', label: 'Información' },
-    { key: 'notas', label: ENTITY.Notes },
-    { key: 'sesiones', label: `${ENTITY.Sessions} (${sessions.length})` },
+    { key: 'info', label: t('Información') },
+    { key: 'notas', label: t('{Notas}') },
+    { key: 'sesiones', label: t('{Sesiones} ({n})', { n: sessions.length }) },
   ]
 
   return (
@@ -116,28 +117,28 @@ export function TherapistPatientDrawer({ patient, onClose }: Props) {
       <DrawerContent>
         <DrawerHeader>
           <DrawerTitle>
-            {patient?.preferred_name || patient?.full_name || ENTITY.Patient}
+            {patient?.preferred_name || patient?.full_name || t('{Persona}')}
           </DrawerTitle>
           <div className="flex items-center gap-2 mt-1">
             {patient && <PatientStatusBadge status={patient.status} />}
-            <HelpTooltip title={`Estados de ${ENTITY.patient}`} items={PATIENT_STATUS_HELP} side="right" />
+            <HelpTooltip title={t('Estados de {persona}')} items={PATIENT_STATUS_HELP} side="right" />
           </div>
         </DrawerHeader>
 
         {/* Tabs */}
         <div className="flex gap-1 px-5 border-b border-brand-border">
-          {TABS.map((t) => (
+          {TABS.map((item) => (
             <button
-              key={t.key}
-              onClick={() => setTab(t.key)}
+              key={item.key}
+              onClick={() => setTab(item.key)}
               className={
                 'px-3 py-2.5 text-sm border-b-2 transition-colors ' +
-                (tab === t.key
+                (tab === item.key
                   ? 'border-brand-teal text-brand-teal'
                   : 'border-transparent text-brand-muted hover:text-brand-text')
               }
             >
-              {t.label}
+              {item.label}
             </button>
           ))}
         </div>
@@ -146,48 +147,48 @@ export function TherapistPatientDrawer({ patient, onClose }: Props) {
           {loading && (
             <div className="flex items-center justify-center py-12 text-brand-muted">
               <Loader2 size={20} className="animate-spin mr-2" />
-              Cargando…
+              {t('Cargando…')}
             </div>
           )}
 
           {!loading && tab === 'info' && detail && (
             <div className="flex flex-col gap-4">
               <section>
-                <p className="text-xs uppercase tracking-wide text-brand-muted mb-2 font-medium">Datos personales</p>
-                <Row label="Nombre legal" value={detail.full_name} />
-                <Row label="¿Cómo le llaman?" value={detail.preferred_name} />
-                <Row label="Edad" value={detail.age_range || '—'} />
-                <Row label="Teléfono" value={detail.phone} />
-                <Row label="Email" value={detail.email || '—'} />
+                <p className="text-xs uppercase tracking-wide text-brand-muted mb-2 font-medium">{t('Datos personales')}</p>
+                <Row label={t('Nombre legal')} value={detail.full_name} />
+                <Row label={t('¿Cómo le llaman?')} value={detail.preferred_name} />
+                <Row label={t('Edad')} value={detail.age_range || '—'} />
+                <Row label={t('Teléfono')} value={detail.phone} />
+                <Row label={t('Email')} value={detail.email || '—'} />
               </section>
               <div className="border-t border-brand-border" />
               <section>
-                <p className="text-xs uppercase tracking-wide text-brand-muted mb-2 font-medium">Contacto de emergencia</p>
-                <Row label="Nombre" value={detail.emergency_contact_name} />
-                <Row label="Teléfono" value={detail.emergency_contact_phone} />
+                <p className="text-xs uppercase tracking-wide text-brand-muted mb-2 font-medium">{t('Contacto de emergencia')}</p>
+                <Row label={t('Nombre')} value={detail.emergency_contact_name} />
+                <Row label={t('Teléfono')} value={detail.emergency_contact_phone} />
               </section>
               <div className="border-t border-brand-border" />
               <section>
                 <p className="text-xs uppercase tracking-wide text-brand-muted mb-2 font-medium">{mayuscula(NICHO.terminos.proceso)}</p>
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-xs text-brand-muted">Estado</span>
+                  <span className="text-xs text-brand-muted">{t('Estado')}</span>
                   <PatientStatusBadge status={detail.status} />
                 </div>
                 <Row
-                  label="Tarifa"
+                  label={t('Tarifa')}
                   value={detail.is_free_tier ? SELECT.freeRoom : formatMxn(detail.session_fee)}
                 />
                 <Row
-                  label="Onboarding"
-                  value={detail.onboarding_completed ? 'Completado' : 'Pendiente'}
+                  label={t('Onboarding')}
+                  value={detail.onboarding_completed ? t('Completado') : t('Pendiente')}
                 />
-                <Row label="Fecha de inicio" value={formatDateTime(detail.created_at)} />
+                <Row label={t('Fecha de inicio')} value={formatDateTime(detail.created_at)} />
               </section>
               {detail.reason_for_consultation && (
                 <>
                   <div className="border-t border-brand-border" />
                   <section>
-                    <p className="text-xs uppercase tracking-wide text-brand-muted mb-2 font-medium">Motivo de consulta</p>
+                    <p className="text-xs uppercase tracking-wide text-brand-muted mb-2 font-medium">{t('Motivo de consulta')}</p>
                     <p className="text-sm text-brand-text leading-relaxed">{detail.reason_for_consultation}</p>
                   </section>
                 </>
@@ -199,22 +200,22 @@ export function TherapistPatientDrawer({ patient, onClose }: Props) {
             <div className="flex flex-col gap-3 h-full">
               <div className="flex items-start gap-2">
                 <p className="text-xs text-brand-muted flex-1">
-                  {`Estas notas son exclusivas del ${ENTITY.record}. No son visibles para ${ENTITY.patient} ni para coordinación.`}
+                  {t('Estas notas son exclusivas del {expediente}. No son visibles para {persona} ni para coordinación.')}
                 </p>
               </div>
               <Textarea
-                label={ENTITY.Notes}
+                label={t('{Notas}')}
                 value={notes}
                 onChange={(e) => { setNotes(e.target.value); setNotesDirty(true) }}
                 rows={12}
-                placeholder={`Anota aquí tus observaciones, avance del ${NICHO.terminos.proceso}, temas tratados en ${ENTITY.session}, etc.`}
+                placeholder={t('Anota aquí tus observaciones, avance del {proceso}, temas tratados en {sesion}, etc.')}
               />
               <Button
                 onClick={saveNotes}
                 disabled={savingNotes || !notesDirty}
                 leftIcon={savingNotes ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
               >
-                {savingNotes ? 'Guardando…' : 'Guardar notas'}
+                {savingNotes ? t('Guardando…') : t('Guardar notas')}
               </Button>
             </div>
           )}
@@ -222,17 +223,17 @@ export function TherapistPatientDrawer({ patient, onClose }: Props) {
           {!loading && tab === 'sesiones' && (
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2 mb-1">
-                <p className="text-xs text-brand-muted">Historial de {ENTITY.sessions}</p>
-                <HelpTooltip title={`Estados de ${ENTITY.session}`} items={SESSION_STATUS_HELP} side="right" />
+                <p className="text-xs text-brand-muted">{t('Historial de {sesiones}')}</p>
+                <HelpTooltip title={t('Estados de {sesion}')} items={SESSION_STATUS_HELP} side="right" />
               </div>
               {sessions.length === 0 ? (
-                <p className="text-sm text-brand-muted text-center py-8">Sin {ENTITY.sessions} registradas.</p>
+                <p className="text-sm text-brand-muted text-center py-8">{t('Sin {sesiones} registradas.')}</p>
               ) : (
                 sessions.map((s) => (
                   <div key={s.id} className="flex items-center justify-between gap-3 py-2.5 border-b border-brand-border last:border-0">
                     <div>
                       <p className="text-sm text-brand-text">{formatDateTime(s.scheduled_at)}</p>
-                      <p className="text-xs text-brand-muted">{s.duration_minutes} min</p>
+                      <p className="text-xs text-brand-muted">{t('{duration_minutes} min', { duration_minutes: s.duration_minutes })}</p>
                     </div>
                     <SessionStatusBadge status={s.status} />
                   </div>

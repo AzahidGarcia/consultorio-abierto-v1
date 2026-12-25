@@ -1,23 +1,24 @@
-import { ENTITY } from '@/lib/labels'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createServerClient, createAdminClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
 import { BUCKETS, LEGACY_PATIENT_DOCS_BUCKET, createSignedUrl, validateUpload } from '@/lib/storage'
 import { safeDbError } from '@/lib/log'
+import { getT } from '@/lib/idiomas/servidor'
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { t } = await getT()
   const { id: patientId } = await params
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
 
   // Solo coordinación (superadmin) y el/la terapeuta asignadx ven documentos clínicos
   if (profile.role !== 'superadmin' && profile.role !== 'admin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   // Ownership check uses the user's session client (RLS on patients table works correctly)
@@ -30,7 +31,7 @@ export async function GET(
       .eq('id', patientId)
       .single()
     if (!patient || !profile.therapist_id || !patient.therapist_id || patient.therapist_id !== profile.therapist_id) {
-      return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+      return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
     }
   }
 
@@ -48,12 +49,12 @@ export async function GET(
       .eq('id', docId)
       .eq('patient_id', patientId)
       .single()
-    if (!doc) return NextResponse.json({ error: 'Documento no encontrado.' }, { status: 404 })
+    if (!doc) return NextResponse.json({ error: t('Documento no encontrado.') }, { status: 404 })
     // URL firmada de 10 min. Respaldo: instalaciones antiguas guardaban en 'patient-docs'.
     const url =
       (await createSignedUrl(adminSupabase, BUCKETS.patientDocuments, doc.file_path, { download: doc.file_name })) ??
       (await createSignedUrl(adminSupabase, LEGACY_PATIENT_DOCS_BUCKET, doc.file_path, { download: doc.file_name }))
-    if (!url) return NextResponse.json({ error: 'No se pudo generar el enlace.' }, { status: 500 })
+    if (!url) return NextResponse.json({ error: t('No se pudo generar el enlace.') }, { status: 500 })
     return NextResponse.json({ url })
   }
 
@@ -63,7 +64,7 @@ export async function GET(
     .eq('patient_id', patientId)
     .order('created_at', { ascending: false })
 
-  if (error) return NextResponse.json({ error: 'No se pudo cargar.' }, { status: 500 })
+  if (error) return NextResponse.json({ error: t('No se pudo cargar.') }, { status: 500 })
   return NextResponse.json(data || [])
 }
 
@@ -71,13 +72,14 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { t } = await getT()
   const { id: patientId } = await params
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   if (profile.role !== 'superadmin' && profile.role !== 'admin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   const supabase = await createServerClient()
@@ -90,7 +92,7 @@ export async function POST(
       .eq('id', patientId)
       .single()
     if (!ownerCheck || !profile.therapist_id || !ownerCheck.therapist_id || profile.therapist_id !== ownerCheck.therapist_id) {
-      return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+      return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
     }
   }
 
@@ -98,7 +100,7 @@ export async function POST(
   try {
     formData = await request.formData()
   } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
 
   const file = formData.get('file') as File | null
@@ -106,16 +108,16 @@ export async function POST(
   const description = formData.get('description') as string | null
 
   if (!file || !document_type) {
-    return NextResponse.json({ error: 'Archivo y tipo de documento son requeridos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Archivo y tipo de documento son requeridos.') }, { status: 400 })
   }
 
   // Validación en servidor: PDF/JPG/PNG/WEBP de máximo 4 MB
-  const check = validateUpload(file)
+  const check = validateUpload(t, file)
   if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status })
 
   const validTypes = ['comprobante_pago', 'carta_aceptacion', 'acuerdo_confidencialidad', 'identificacion', 'otro']
   if (!validTypes.includes(document_type)) {
-    return NextResponse.json({ error: 'Tipo de documento inválido.' }, { status: 400 })
+    return NextResponse.json({ error: t('Tipo de documento inválido.') }, { status: 400 })
   }
 
   // superadmin: verify patient exists (admin ownership already checked above)
@@ -126,7 +128,7 @@ export async function POST(
       .eq('id', patientId)
       .single()
     if (!patient) {
-      return NextResponse.json({ error: `${ENTITY.Patient}: registro no encontrado.` }, { status: 404 })
+      return NextResponse.json({ error: t('{Persona}: registro no encontrado.') }, { status: 404 })
     }
   }
 
@@ -153,7 +155,7 @@ export async function POST(
   if (uploadError) {
     console.error('[patient_documents] upload:', uploadError.message)
     return NextResponse.json(
-      { error: 'Ocurrió un error al guardar el archivo. Intenta de nuevo.' },
+      { error: t('Ocurrió un error al guardar el archivo. Intenta de nuevo.') },
       { status: 500 },
     )
   }
@@ -178,8 +180,8 @@ export async function POST(
     const isPolicy = dbError?.code === '42501' || dbError?.message?.toLowerCase().includes('policy')
     return NextResponse.json(
       { error: isPolicy
-          ? `Sin permiso para registrar documentos de este registro de ${ENTITY.patient}. Contacta a coordinación.`
-          : 'No se pudo registrar el documento. Intenta de nuevo.' },
+          ? t('Sin permiso para registrar documentos de este registro de {persona}. Contacta a coordinación.')
+          : t('No se pudo registrar el documento. Intenta de nuevo.') },
       { status: 500 },
     )
   }
@@ -191,15 +193,16 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { t } = await getT()
   const { id: patientId } = await params
   const profile = await getProfile()
   if (!profile || !profile.is_active || profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   const url = new URL(request.url)
   const docId = url.searchParams.get('doc_id')
-  if (!docId) return NextResponse.json({ error: 'Falta doc_id.' }, { status: 400 })
+  if (!docId) return NextResponse.json({ error: t('Falta doc_id.') }, { status: 400 })
 
   const supabase = await createServerClient()
   const { data: doc } = await supabase
@@ -209,7 +212,7 @@ export async function DELETE(
     .eq('patient_id', patientId)
     .single()
 
-  if (!doc) return NextResponse.json({ error: 'No encontrado.' }, { status: 404 })
+  if (!doc) return NextResponse.json({ error: t('No encontrado.') }, { status: 404 })
 
   // Se intenta borrar en el bucket actual y en el antiguo (instalaciones previas)
   const adminStorage = createAdminClient().storage

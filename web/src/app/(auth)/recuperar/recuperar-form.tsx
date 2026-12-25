@@ -6,8 +6,10 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { createBrowserClient } from '@/lib/supabase/browser'
+import { useT } from '@/lib/idiomas/cliente'
 
 export function RecuperarForm() {
+  const { t } = useT()
   const [email, setEmail] = React.useState('')
   const [loading, setLoading] = React.useState(false)
   const [sent, setSent] = React.useState(false)
@@ -26,7 +28,7 @@ export function RecuperarForm() {
       // Solo se avisa del límite de envíos; cualquier otro error se oculta
       // para no revelar qué correos tienen cuenta.
       if (error && error.status === 429) {
-        toast.error('Se pidieron demasiados correos. Espera unos minutos e intenta de nuevo.')
+        toast.error(t('Se pidieron demasiados correos. Espera unos minutos e intenta de nuevo.'))
         return
       }
       setSent(true)
@@ -39,13 +41,13 @@ export function RecuperarForm() {
     return (
       <div className="text-center">
         <p className="text-sm text-brand-text">
-          Si esa cuenta existe, recibirás un correo con instrucciones.
+          {t('Si esa cuenta existe, recibirás un correo con instrucciones.')}
         </p>
         <Link
           href="/login"
           className="mt-4 inline-block text-sm text-brand-teal hover:underline"
         >
-          Volver al inicio de sesión
+          {t('Volver al inicio de sesión')}
         </Link>
       </div>
     )
@@ -54,20 +56,20 @@ export function RecuperarForm() {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <Input
-        label="Correo electrónico"
+        label={t('Correo electrónico')}
         type="email"
         required
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
       <Button type="submit" loading={loading} fullWidth size="lg">
-        Enviar enlace
+        {t('Enviar enlace')}
       </Button>
       <Link
         href="/login"
         className="text-xs text-brand-muted hover:text-brand-teal text-center"
       >
-        Volver al inicio de sesión
+        {t('Volver al inicio de sesión')}
       </Link>
     </form>
   )

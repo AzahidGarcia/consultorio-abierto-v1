@@ -30,7 +30,7 @@ export function PageHeader({
       )}
     >
       {crumbs && crumbs.length > 0 && (
-        <nav className="text-xs text-brand-muted" aria-label="Breadcrumb">
+        <nav className="text-xs text-brand-muted" aria-label={t('Breadcrumb')}>
           <ol className="flex flex-wrap items-center gap-1">
             {crumbs.map((c, i) => (
               <li key={i} className="flex items-center gap-1">

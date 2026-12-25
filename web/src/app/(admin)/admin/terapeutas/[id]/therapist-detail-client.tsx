@@ -18,10 +18,12 @@ import {
 import { SessionStatusBadge, PatientStatusBadge } from '@/components/shared/status-badge'
 import { Avatar } from '@/components/ui/avatar'
 import { toast } from '@/components/ui/toast'
-import { formatMxn, formatDateTime } from '@/lib/utils'
 import { ENTITY, FREQ_LABEL, SUCCESS } from '@/lib/labels'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca } from '@/lib/idiomas/nucleo'
+import { Trans } from '@/lib/idiomas/trans'
 
-const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
+const DAYS = [marca('Lunes'), marca('Martes'), marca('Miércoles'), marca('Jueves'), marca('Viernes'), marca('Sábado'), marca('Domingo')]
 
 interface Therapist {
   id: string; full_name: string; preferred_name: string | null
@@ -68,6 +70,7 @@ interface Props {
 
 
 export function TherapistDetailClient({ therapist: initial, patients, sessions, payments, authorsMap, documents: initialDocs, therapistId }: Props) {
+  const { t, formatMxn, formatDateTime } = useT()
   const router = useRouter()
   const [therapist, setTherapist] = React.useState(initial)
   const [editOpen, setEditOpen] = React.useState(false)
@@ -122,12 +125,12 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo guardar.'); return }
-      setTherapist((t) => ({ ...t, ...json }))
+      if (!res.ok) { toast.error(json?.error || t('No se pudo guardar.')); return }
+      setTherapist((item) => ({ ...item, ...json }))
       setEditOpen(false)
-      toast.success(SUCCESS.therapistUpdated)
+      toast.success(t(SUCCESS.therapistUpdated))
       router.refresh()
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setSaving(false) }
   }
 
@@ -140,7 +143,7 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
       <div className="flex items-center gap-1.5 text-xs text-brand-muted mb-5">
         <Link href="/admin/terapeutas" className="hover:text-brand-text flex items-center gap-1">
           <ArrowLeft size={13} />
-          {ENTITY.Therapists}
+          {t(ENTITY.Therapists)}
         </Link>
         <ChevronRight size={12} />
         <span className="text-brand-text font-medium truncate max-w-[200px]">
@@ -162,19 +165,19 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
               )}
             </div>
             <p className="text-sm text-brand-muted mt-0.5">
-              Alta {formatDateTime(therapist.created_at)} · {activeCount} {activeCount !== 1 ? ENTITY.patients : ENTITY.patient} en atención
+              {t('Alta {fecha} · {activeCount} {valor} en atención', { fecha: formatDateTime(therapist.created_at), activeCount, valor: activeCount !== 1 ? ENTITY.patients : ENTITY.patient })}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <Badge variant={therapist.status === 'active' ? 'success' : 'muted'}>
-            {therapist.status === 'active' ? 'Activo' : 'Inactivo'}
+            {therapist.status === 'active' ? t('Activo') : t('Inactivo')}
           </Badge>
           <Badge variant={therapist.is_public ? 'info' : 'muted'}>
-            {therapist.is_public ? 'Público' : 'Oculto'}
+            {therapist.is_public ? t('Público') : t('Oculto')}
           </Badge>
           <Badge variant="muted">
-            {therapist.balance_policy === 'liquidar' ? 'Liquida semanal' : 'Arrastra saldo'}
+            {therapist.balance_policy === 'liquidar' ? t('Liquida semanal') : t('Arrastra saldo')}
           </Badge>
         </div>
       </div>
@@ -186,19 +189,19 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
         <Card className="card-lift border border-brand-border">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center justify-between gap-2 flex-wrap text-sm">
-              Datos profesionales
+              {t('Datos profesionales')}
               <Button size="sm" variant="ghost" leftIcon={<Pencil size={13} />}
                 onClick={() => setEditOpen(true)}>
-                Editar
+                {t('Editar')}
               </Button>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid gap-2">
-              <Row label="Nombre legal" value={therapist.full_name} />
-              <Row label="Cédula" value={therapist.cedula || '—'} />
-              <Row label="Email" value={therapist.email || '—'} />
-              <Row label="WhatsApp" value={therapist.whatsapp || '—'} />
+              <Row label={t('Nombre legal')} value={therapist.full_name} />
+              <Row label={t('Cédula')} value={therapist.cedula || '—'} />
+              <Row label={t('Email')} value={therapist.email || '—'} />
+              <Row label={t('WhatsApp')} value={therapist.whatsapp || '—'} />
             </dl>
           </CardContent>
         </Card>
@@ -206,17 +209,17 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
         {/* Perfil público */}
         <Card className="card-lift border border-brand-border">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Perfil público</CardTitle>
+            <CardTitle className="text-sm">{t('Perfil público')}</CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid gap-2">
-              <Row label="Especialidades" value={
+              <Row label={t('Especialidades')} value={
                 therapist.specialties && therapist.specialties.length > 0
                   ? <div className="flex flex-wrap gap-1">{therapist.specialties.map((s) => <Badge key={s} variant="teal">{s}</Badge>)}</div>
                   : '—'
               } />
-              <Row label="Días" value={therapist.schedule_days?.join(', ') || '—'} />
-              <Row label="Presentación" value={therapist.bio_short || '—'} />
+              <Row label={t('Días')} value={therapist.schedule_days?.join(', ') || '—'} />
+              <Row label={t('Presentación')} value={therapist.bio_short || '—'} />
             </dl>
           </CardContent>
         </Card>
@@ -224,13 +227,13 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
         {/* Estadísticas */}
         <Card className="card-lift border border-brand-border">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Actividad reciente</CardTitle>
+            <CardTitle className="text-sm">{t('Actividad reciente')}</CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid gap-2">
-              <Row label={ENTITY.Patients} value={`${patients.length} total · ${activeCount} en atención`} />
-              <Row label={ENTITY.Sessions} value={`${sessions.length} registradas (últimas 20)`} />
-              <Row label={`Ingresos de ${ENTITY.therapist}`} value={<span className="text-brand-green font-medium">{formatMxn(totalIncome)}</span>} />
+              <Row label={t('{Personas}')} value={t('{n} total · {activeCount} en atención', { n: patients.length, activeCount })} />
+              <Row label={t('{Sesiones}')} value={t('{n} registradas (últimas 20)', { n: sessions.length })} />
+              <Row label={t('Ingresos de {profesional}')} value={<span className="text-brand-green font-medium">{formatMxn(totalIncome)}</span>} />
             </dl>
           </CardContent>
         </Card>
@@ -241,20 +244,20 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
         {/* Pacientes */}
         <Card className="card-lift border border-brand-border">
           <CardHeader>
-            <CardTitle className="text-sm">{ENTITY.Patients} a cargo ({patients.length})</CardTitle>
+            <CardTitle className="text-sm">{t('{Personas} a cargo ({n})', { n: patients.length })}</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{ENTITY.Patient}</TableHead>
-                  <TableHead>Frecuencia</TableHead>
-                  <TableHead>Estado</TableHead>
+                  <TableHead>{t('{Persona}')}</TableHead>
+                  <TableHead>{t('Frecuencia')}</TableHead>
+                  <TableHead>{t('Estado')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {patients.length === 0 ? (
-                  <TableEmpty colSpan={3} message={`Sin ${ENTITY.patients} a cargo.`} />
+                  <TableEmpty colSpan={3} message={t('Sin {personas} a cargo.')} />
                 ) : patients.map((p) => (
                   <TableRow key={p.id}>
                     <TableCell>
@@ -262,7 +265,7 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
                         {p.preferred_name || p.full_name}
                       </Link>
                       <p className="text-xs text-brand-muted">
-                        {p.is_free_tier ? 'Gratuito' : formatMxn(p.session_fee)}
+                        {p.is_free_tier ? t('Gratuito') : formatMxn(p.session_fee)}
                       </p>
                     </TableCell>
                     <TableCell className="text-xs text-brand-muted">
@@ -279,21 +282,21 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
         {/* Sesiones recientes */}
         <Card className="card-lift border border-brand-border">
           <CardHeader>
-            <CardTitle className="text-sm">{ENTITY.Sessions} recientes</CardTitle>
+            <CardTitle className="text-sm">{t('{Sesiones} recientes')}</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Fecha</TableHead>
-                  <TableHead>{ENTITY.Patient}</TableHead>
-                  <TableHead>Estado</TableHead>
+                  <TableHead>{t('Fecha')}</TableHead>
+                  <TableHead>{t('{Persona}')}</TableHead>
+                  <TableHead>{t('Estado')}</TableHead>
                   <TableHead></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {sessions.length === 0 ? (
-                  <TableEmpty colSpan={4} message={`Sin ${ENTITY.sessions}.`} />
+                  <TableEmpty colSpan={4} message={t('Sin {sesiones}.')} />
                 ) : sessions.map((s) => (
                   <TableRow key={s.id}>
                     <TableCell className="text-xs">{formatDateTime(s.scheduled_at)}</TableCell>
@@ -305,10 +308,10 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
                           onClick={() => setNotesSession(s)}
                           className="text-brand-teal hover:underline text-xs flex items-center gap-1"
                         >
-                          <FileText size={12} /> Ver nota
+                          <FileText size={12} />{' '}{t('Ver nota')}
                         </button>
                       ) : (
-                        <span className="text-xs text-brand-muted">Sin nota</span>
+                        <span className="text-xs text-brand-muted">{t('Sin nota')}</span>
                       )}
                     </TableCell>
                   </TableRow>
@@ -322,24 +325,24 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
       {/* Payments */}
       <Card className="card-lift border border-brand-border">
         <CardHeader>
-          <CardTitle className="text-sm">Pagos recientes</CardTitle>
+          <CardTitle className="text-sm">{t('Pagos recientes')}</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Fecha</TableHead>
-                <TableHead>{ENTITY.Patient}</TableHead>
-                <TableHead>Monto total</TableHead>
-                <TableHead>{ENTITY.Therapist} (su parte)</TableHead>
-                <TableHead>Método</TableHead>
-                <TableHead>Semana</TableHead>
-                <TableHead>Verificado</TableHead>
+                <TableHead>{t('Fecha')}</TableHead>
+                <TableHead>{t('{Persona}')}</TableHead>
+                <TableHead>{t('Monto total')}</TableHead>
+                <TableHead>{t('{Profesional} (su parte)')}</TableHead>
+                <TableHead>{t('Método')}</TableHead>
+                <TableHead>{t('Semana')}</TableHead>
+                <TableHead>{t('Verificado')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {payments.length === 0 ? (
-                <TableEmpty colSpan={7} message="Sin pagos registrados." />
+                <TableEmpty colSpan={7} message={t('Sin pagos registrados.')} />
               ) : payments.map((p) => (
                 <TableRow key={p.id}>
                   <TableCell className="text-xs">{formatDateTime(p.created_at)}</TableCell>
@@ -350,14 +353,14 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
                   </TableCell>
                   <TableCell>
                     <Badge variant={p.payment_method === 'transfer' ? 'info' : 'teal'}>
-                      {p.payment_method === 'transfer' ? 'Transferencia' : 'Efectivo'}
+                      {p.payment_method === 'transfer' ? t('Transferencia') : t('Efectivo')}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-xs text-brand-muted">{p.week_label}</TableCell>
                   <TableCell>
                     {p.receipt_verified
-                      ? <Badge variant="success">Sí</Badge>
-                      : <Badge variant="warning">Pendiente</Badge>}
+                      ? <Badge variant="success">{t('Sí')}</Badge>
+                      : <Badge variant="warning">{t('Pendiente')}</Badge>}
                   </TableCell>
                 </TableRow>
               ))}
@@ -370,9 +373,9 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
       <Card className="card-lift border border-brand-border">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm flex items-center justify-between">
-            <span className="flex items-center gap-2"><FileText size={14} className="text-brand-teal" /> Documentos enviados ({docs.length})</span>
+            <span className="flex items-center gap-2"><FileText size={14} className="text-brand-teal" />{' '}{t('Documentos enviados ({n})', { n: docs.length })}</span>
             <Button size="sm" variant="outline" leftIcon={<Send size={13} />} onClick={() => setSendDocOpen(true)}>
-              Enviar documento
+              {t('Enviar documento')}
             </Button>
           </CardTitle>
         </CardHeader>
@@ -380,17 +383,17 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Documento</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead>Enviado</TableHead>
-                <TableHead>Firmado</TableHead>
-                <TableHead>Archivos</TableHead>
+                <TableHead>{t('Documento')}</TableHead>
+                <TableHead>{t('Estado')}</TableHead>
+                <TableHead>{t('Enviado')}</TableHead>
+                <TableHead>{t('Firmado')}</TableHead>
+                <TableHead>{t('Archivos')}</TableHead>
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {docs.length === 0 ? (
-                <TableEmpty colSpan={6} message="Sin documentos enviados." />
+                <TableEmpty colSpan={6} message={t('Sin documentos enviados.')} />
               ) : docs.map((doc) => (
                 <TableRow key={doc.id}>
                   <TableCell>
@@ -399,8 +402,8 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
                   </TableCell>
                   <TableCell>
                     {doc.status === 'signed'
-                      ? <Badge variant="success">Firmado</Badge>
-                      : <Badge variant="warning">Pendiente</Badge>}
+                      ? <Badge variant="success">{t('Firmado')}</Badge>
+                      : <Badge variant="warning">{t('Pendiente')}</Badge>}
                   </TableCell>
                   <TableCell className="text-xs text-brand-muted">{formatDateTime(doc.sent_at)}</TableCell>
                   <TableCell className="text-xs text-brand-muted">
@@ -409,24 +412,24 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <a href={doc.file_url} target="_blank" rel="noopener noreferrer"
-                        className="text-xs text-brand-teal hover:underline">Original</a>
+                        className="text-xs text-brand-teal hover:underline">{t('Original')}</a>
                       {doc.signed_url && (
                         <a href={doc.signed_url} target="_blank" rel="noopener noreferrer"
-                          className="text-xs text-brand-green hover:underline">Firmado</a>
+                          className="text-xs text-brand-green hover:underline">{t('Firmado')}</a>
                       )}
                     </div>
                   </TableCell>
                   <TableCell>
                     <button
                       onClick={async () => {
-                        if (!confirm(`¿Eliminar "${doc.title}"?`)) return
+                        if (!confirm(t('¿Eliminar "{titulo}"?', { titulo: doc.title }))) return
                         setDeletingDoc(doc.id)
                         try {
                           const res = await fetch(`/api/therapist-documents/${doc.id}`, { method: 'DELETE' })
-                          if (!res.ok) { toast.error('No se pudo eliminar.'); return }
+                          if (!res.ok) { toast.error(t('No se pudo eliminar.')); return }
                           setDocs((prev) => prev.filter((d) => d.id !== doc.id))
-                          toast.success('Documento eliminado.')
-                        } catch { toast.error('Error de red.')
+                          toast.success(t('Documento eliminado.'))
+                        } catch { toast.error(t('Error de red.'))
                         } finally { setDeletingDoc(null) }
                       }}
                       disabled={deletingDoc === doc.id}
@@ -453,27 +456,27 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
       {/* Edit modal */}
       <Modal open={editOpen} onOpenChange={(o) => !o && setEditOpen(false)}>
         <ModalContent className="max-w-lg">
-          <ModalHeader><ModalTitle>Editar {ENTITY.therapist}</ModalTitle></ModalHeader>
+          <ModalHeader><ModalTitle>{t('Editar {profesional}')}</ModalTitle></ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input label="Nombre legal" value={form.full_name}
+              <Input label={t('Nombre legal')} value={form.full_name}
                 onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))} />
-              <Input label="Nombre preferido" value={form.preferred_name}
+              <Input label={t('Nombre preferido')} value={form.preferred_name}
                 onChange={(e) => setForm((f) => ({ ...f, preferred_name: e.target.value }))} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input label="Cédula profesional" value={form.cedula}
+              <Input label={t('Cédula profesional')} value={form.cedula}
                 onChange={(e) => setForm((f) => ({ ...f, cedula: e.target.value }))} />
-              <Input label="WhatsApp" value={form.whatsapp}
+              <Input label={t('WhatsApp')} value={form.whatsapp}
                 onChange={(e) => setForm((f) => ({ ...f, whatsapp: e.target.value }))} />
             </div>
-            <Input label="Email" type="email" value={form.email}
+            <Input label={t('Email')} type="email" value={form.email}
               onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} />
-            <Input label="Especialidades (separadas por coma)" value={form.specialties}
-              placeholder="ej: Depresión, Ansiedad, Trauma"
+            <Input label={t('Especialidades (separadas por coma)')} value={form.specialties}
+              placeholder={t('ej: Depresión, Ansiedad, Trauma')}
               onChange={(e) => setForm((f) => ({ ...f, specialties: e.target.value }))} />
             <div>
-              <p className="text-sm font-medium text-brand-text mb-2">Días de atención</p>
+              <p className="text-sm font-medium text-brand-text mb-2">{t('Días de atención')}</p>
               <div className="flex flex-wrap gap-2">
                 {DAYS.map((day) => (
                   <button key={day} type="button" onClick={() => toggleDay(day)}
@@ -487,26 +490,26 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
                 ))}
               </div>
             </div>
-            <Textarea label="Presentación pública (máx. 200 chars)" value={form.bio_short}
+            <Textarea label={t('Presentación pública (máx. 200 chars)')} value={form.bio_short}
               maxLength={200}
               onChange={(e) => setForm((f) => ({ ...f, bio_short: e.target.value }))} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <SelectField label="Estado" value={form.status}
+              <SelectField label={t('Estado')} value={form.status}
                 onValueChange={(v) => setForm((f) => ({ ...f, status: v }))}
-                options={[{ value: 'active', label: 'Activo' }, { value: 'inactive', label: 'Inactivo' }]} />
-              <SelectField label="Visibilidad pública" value={form.is_public ? 'true' : 'false'}
+                options={[{ value: 'active', label: t('Activo') }, { value: 'inactive', label: t('Inactivo') }]} />
+              <SelectField label={t('Visibilidad pública')} value={form.is_public ? 'true' : 'false'}
                 onValueChange={(v) => setForm((f) => ({ ...f, is_public: v === 'true' }))}
-                options={[{ value: 'true', label: 'Visible' }, { value: 'false', label: 'Oculto' }]} />
+                options={[{ value: 'true', label: t('Visible') }, { value: 'false', label: t('Oculto') }]} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <SelectField label="Política de saldo" value={form.balance_policy}
+              <SelectField label={t('Política de saldo')} value={form.balance_policy}
                 onValueChange={(v) => setForm((f) => ({ ...f, balance_policy: v as 'arrastrar' | 'liquidar' }))}
                 options={[
-                  { value: 'arrastrar', label: 'Arrastrar saldo' },
-                  { value: 'liquidar',  label: 'Liquidar semanalmente' },
+                  { value: 'arrastrar', label: t('Arrastrar saldo') },
+                  { value: 'liquidar',  label: t('Liquidar semanalmente') },
                 ]} />
               <div>
-                <label className="block text-xs uppercase tracking-wide text-brand-muted mb-1.5">Color en calendario</label>
+                <label className="block text-xs uppercase tracking-wide text-brand-muted mb-1.5">{t('Color en calendario')}</label>
                 <div className="flex items-center gap-2">
                   <input
                     type="color"
@@ -520,9 +523,9 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setEditOpen(false)} disabled={saving}>Cancelar</Button>
+            <Button variant="ghost" onClick={() => setEditOpen(false)} disabled={saving}>{t('Cancelar')}</Button>
             <Button onClick={handleSave} loading={saving} leftIcon={<Save size={15} />}>
-              Guardar cambios
+              {t('Guardar cambios')}
             </Button>
           </ModalFooter>
         </ModalContent>
@@ -532,17 +535,17 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
       <Modal open={!!notesSession} onOpenChange={(o) => !o && setNotesSession(null)}>
         <ModalContent className="max-w-lg">
           <ModalHeader>
-            <ModalTitle>{ENTITY.Note}</ModalTitle>
+            <ModalTitle>{t('{Nota}')}</ModalTitle>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             {notesSession && (
               <>
                 <div className="p-3 rounded-xl bg-brand-surface-2 text-sm">
                   <p className="font-medium">{notesSession.patient?.preferred_name || notesSession.patient?.full_name || '—'}</p>
-                  <p className="text-brand-muted">{formatDateTime(notesSession.scheduled_at)} · {notesSession.duration_minutes} min</p>
+                  <p className="text-brand-muted">{t('{fecha} · {duration_minutes} min', { fecha: formatDateTime(notesSession.scheduled_at), duration_minutes: notesSession.duration_minutes })}</p>
                   {notesSession.session_notes_author_id && (
                     <p className="text-xs text-brand-muted mt-1">
-                      Escrita por: <span className="font-medium text-brand-text">{authorsMap[notesSession.session_notes_author_id] || notesSession.session_notes_author_id}</span>
+                      <Trans texto={t('Escrita por: <1>{valor}</1>', { valor: authorsMap[notesSession.session_notes_author_id] || notesSession.session_notes_author_id })} partes={[<span className="font-medium text-brand-text" />]} />
                       {notesSession.session_notes_updated_at && (
                         <> · {formatDateTime(notesSession.session_notes_updated_at)}</>
                       )}
@@ -556,7 +559,7 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
             )}
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => setNotesSession(null)}>Cerrar</Button>
+            <Button variant="ghost" onClick={() => setNotesSession(null)}>{t('Cerrar')}</Button>
           </ModalFooter>
         </ModalContent>
       </Modal>
@@ -570,6 +573,7 @@ function SendDocumentModal({
   open: boolean; therapistId: string
   onClose: () => void; onSent: (doc: unknown) => void
 }) {
+  const { t } = useT()
   const [title, setTitle] = React.useState('')
   const [description, setDescription] = React.useState('')
   const [file, setFile] = React.useState<File | null>(null)
@@ -580,7 +584,7 @@ function SendDocumentModal({
   }, [open])
 
   const submit = async () => {
-    if (!title.trim() || !file) { toast.error('Título y archivo son requeridos.'); return }
+    if (!title.trim() || !file) { toast.error(t('Título y archivo son requeridos.')); return }
     setUploading(true)
     try {
       const fd = new FormData()
@@ -590,12 +594,12 @@ function SendDocumentModal({
       fd.append('file', file)
       const res = await fetch('/api/therapist-documents', { method: 'POST', body: fd })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo enviar.'); return }
-      toast.success(`Documento enviado a ${ENTITY.therapist}.`)
+      if (!res.ok) { toast.error(json?.error || t('No se pudo enviar.')); return }
+      toast.success(t('Documento enviado a {profesional}.'))
       onSent(json)
       onClose()
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setUploading(false)
     }
@@ -604,22 +608,22 @@ function SendDocumentModal({
   return (
     <Modal open={open} onOpenChange={(o) => !o && onClose()}>
       <ModalContent>
-        <ModalHeader><ModalTitle>Enviar documento para firma</ModalTitle></ModalHeader>
+        <ModalHeader><ModalTitle>{t('Enviar documento para firma')}</ModalTitle></ModalHeader>
         <ModalBody className="flex flex-col gap-3">
           <Input
-            label="Título del documento *"
+            label={t('Título del documento *')}
             value={title}
-            placeholder="ej: Contrato de prestación de servicios"
+            placeholder={t('ej: Contrato de prestación de servicios')}
             onChange={(e) => setTitle(e.target.value)}
           />
           <Input
-            label="Descripción (opcional)"
+            label={t('Descripción (opcional)')}
             value={description}
-            placeholder="ej: Favor firmar y devolver antes del viernes"
+            placeholder={t('ej: Favor firmar y devolver antes del viernes')}
             onChange={(e) => setDescription(e.target.value)}
           />
           <div>
-            <label className="text-sm font-medium text-brand-text block mb-1.5">Archivo PDF *</label>
+            <label className="text-sm font-medium text-brand-text block mb-1.5">{t('Archivo PDF *')}</label>
             <input
               type="file"
               accept=".pdf,application/pdf"
@@ -627,18 +631,18 @@ function SendDocumentModal({
               className="block w-full text-sm text-brand-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:bg-brand-teal/10 file:text-brand-teal hover:file:bg-brand-teal/20 cursor-pointer"
             />
             {file && (
-              <p className="text-xs text-brand-muted mt-1">{file.name} · {(file.size / 1024).toFixed(0)} KB</p>
+              <p className="text-xs text-brand-muted mt-1">{t('{nombre} · {valor} KB', { nombre: file.name, valor: (file.size / 1024).toFixed(0) })}</p>
             )}
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button variant="ghost" onClick={onClose} disabled={uploading}>Cancelar</Button>
+          <Button variant="ghost" onClick={onClose} disabled={uploading}>{t('Cancelar')}</Button>
           <Button
             onClick={submit}
             disabled={uploading || !title.trim() || !file}
             leftIcon={uploading ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
           >
-            {uploading ? 'Enviando…' : 'Enviar documento'}
+            {uploading ? t('Enviando…') : t('Enviar documento')}
           </Button>
         </ModalFooter>
       </ModalContent>

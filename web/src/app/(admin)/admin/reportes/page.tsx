@@ -1,23 +1,27 @@
-import { ENTITY } from '@/lib/labels'
 import type { Metadata } from 'next'
 import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
 import { PageHeader } from '@/components/layout/header'
 import { KPICard } from '@/components/shared/kpi-card'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { formatMxn } from '@/lib/utils'
 import {
   SessionsByTherapistChart,
   PatientDistributionChart,
   MonthlyIncomeChart,
 } from '@/components/shared/charts'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-export const metadata: Metadata = { title: 'Reportes' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Reportes') }
+}
 export const dynamic = 'force-dynamic'
 
-const MONTH_NAMES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
+const MONTH_NAMES = [marca('Ene'), marca('Feb'), marca('Mar'), marca('Abr'), marca('May'), marca('Jun'), marca('Jul'), marca('Ago'), marca('Sep'), marca('Oct'), marca('Nov'), marca('Dic')]
 
 export default async function ReportesPage() {
+  const { t, formatMxn } = await getT()
   await requireRole(['superadmin', 'readonly'])
   const supabase = await createServerClient()
 
@@ -91,7 +95,7 @@ export default async function ReportesPage() {
   type TherapistRaw = { therapist: { preferred_name?: string; full_name?: string } | null }
   const therapistCounts = new Map<string, number>()
   for (const row of (sessionsByTherapistData.data || []) as TherapistRaw[]) {
-    const name = row.therapist?.preferred_name || row.therapist?.full_name || 'Desconocido'
+    const name = row.therapist?.preferred_name || row.therapist?.full_name || t('Desconocido')
     therapistCounts.set(name, (therapistCounts.get(name) ?? 0) + 1)
   }
   const sessionsByTherapist = Array.from(therapistCounts.entries())
@@ -117,42 +121,42 @@ export default async function ReportesPage() {
 
   const paidPatients = activePatients - freePatients
   const patientDist = [
-    { name: 'Con cuota', value: paidPatients },
-    { name: 'Tarifa libre', value: freePatients },
+    { name: t('Con cuota'), value: paidPatients },
+    { name: t('Tarifa libre'), value: freePatients },
   ].filter((d) => d.value > 0)
 
   return (
     <div>
       <PageHeader
-        title="Reportes"
-        description="Indicadores agregados (sin datos personales)."
+        title={t('Reportes')}
+        description={t('Indicadores agregados (sin datos personales).')}
       />
 
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3">Mes en curso</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3">{t('Mes en curso')}</p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8 stagger-list">
-        <KPICard label="Ingresos" value={formatMxn(monthIncome)} variant="success" />
-        <KPICard label={`${ENTITY.Sessions} atendidas`} value={monthSessions} variant="info" />
-        <KPICard label={`${ENTITY.Patients} en atención`} value={activePatients} />
+        <KPICard label={t('Ingresos')} value={formatMxn(monthIncome)} variant="success" />
+        <KPICard label={t('{Sesiones} atendidas')} value={monthSessions} variant="info" />
+        <KPICard label={t('{Personas} en atención')} value={activePatients} />
       </div>
 
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3">Trimestre</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3">{t('Trimestre')}</p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8 stagger-list">
-        <KPICard label="Ingresos" value={formatMxn(quarterIncome)} variant="success" />
-        <KPICard label={`${ENTITY.Sessions} atendidas`} value={quarterSessions} variant="info" />
-        <KPICard label="Cuotas gratuitas" value={freePatients} variant="warning" />
+        <KPICard label={t('Ingresos')} value={formatMxn(quarterIncome)} variant="success" />
+        <KPICard label={t('{Sesiones} atendidas')} value={quarterSessions} variant="info" />
+        <KPICard label={t('Cuotas gratuitas')} value={freePatients} variant="warning" />
       </div>
 
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3">Año</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3">{t('Año')}</p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8 stagger-list">
-        <KPICard label="Ingresos" value={formatMxn(yearIncome)} variant="success" />
-        <KPICard label={`${ENTITY.Sessions} atendidas`} value={yearSessions} variant="info" />
+        <KPICard label={t('Ingresos')} value={formatMxn(yearIncome)} variant="success" />
+        <KPICard label={t('{Sesiones} atendidas')} value={yearSessions} variant="info" />
       </div>
 
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-4 mt-2">Visualizaciones</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-4 mt-2">{t('Visualizaciones')}</p>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader>
-            <CardTitle>{`${ENTITY.Sessions} atendidas por ${ENTITY.therapist} (año)`}</CardTitle>
+            <CardTitle>{t('{Sesiones} atendidas por {profesional} (año)')}</CardTitle>
           </CardHeader>
           <CardContent>
             <SessionsByTherapistChart data={sessionsByTherapist} />
@@ -161,7 +165,7 @@ export default async function ReportesPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>{`Distribución de ${ENTITY.patients}`}</CardTitle>
+            <CardTitle>{t('Distribución de {personas}')}</CardTitle>
           </CardHeader>
           <CardContent>
             <PatientDistributionChart data={patientDist} />
@@ -170,7 +174,7 @@ export default async function ReportesPage() {
 
         <Card className="lg:col-span-2 xl:col-span-3">
           <CardHeader>
-            <CardTitle>Ingresos últimos 6 meses</CardTitle>
+            <CardTitle>{t('Ingresos últimos 6 meses')}</CardTitle>
           </CardHeader>
           <CardContent>
             <MonthlyIncomeChart data={monthlyIncome} />

@@ -15,20 +15,20 @@ import type {
 export function SessionStatusBadge({ status }: { status: SessionStatus | string }) {
   switch (status) {
     case 'scheduled':
-      return <Badge variant="info">{SESSION_STATUS_LABEL.scheduled}</Badge>
+      return <Badge variant="info">{t(SESSION_STATUS_LABEL.scheduled)}</Badge>
     case 'confirmed':
-      return <Badge variant="teal">{SESSION_STATUS_LABEL.confirmed}</Badge>
+      return <Badge variant="teal">{t(SESSION_STATUS_LABEL.confirmed)}</Badge>
     case 'attended':
-      return <Badge variant="success">{SESSION_STATUS_LABEL.attended}</Badge>
+      return <Badge variant="success">{t(SESSION_STATUS_LABEL.attended)}</Badge>
     case 'no_show':
-      return <Badge variant="danger">{SESSION_STATUS_LABEL.no_show}</Badge>
+      return <Badge variant="danger">{t(SESSION_STATUS_LABEL.no_show)}</Badge>
     case 'cancelled':
     case 'cancelled_free':
-      return <Badge variant="muted">{SESSION_STATUS_LABEL.cancelled}</Badge>
+      return <Badge variant="muted">{t(SESSION_STATUS_LABEL.cancelled)}</Badge>
     case 'cancelled_billed':
-      return <Badge variant="danger">{SESSION_STATUS_LABEL.cancelled_billed}</Badge>
+      return <Badge variant="danger">{t(SESSION_STATUS_LABEL.cancelled_billed)}</Badge>
     case 'rescheduled':
-      return <Badge variant="warning">{SESSION_STATUS_LABEL.rescheduled}</Badge>
+      return <Badge variant="warning">{t(SESSION_STATUS_LABEL.rescheduled)}</Badge>
     default:
       return <Badge>{status}</Badge>
   }
@@ -37,13 +37,13 @@ export function SessionStatusBadge({ status }: { status: SessionStatus | string 
 export function PatientStatusBadge({ status }: { status: PatientStatus | string }) {
   switch (status) {
     case 'active':
-      return <Badge variant="success" dot>{PATIENT_STATUS_LABEL.active}</Badge>
+      return <Badge variant="success" dot>{t(PATIENT_STATUS_LABEL.active)}</Badge>
     case 'paused':
-      return <Badge variant="warning" dot>{PATIENT_STATUS_LABEL.paused}</Badge>
+      return <Badge variant="warning" dot>{t(PATIENT_STATUS_LABEL.paused)}</Badge>
     case 'discharged':
-      return <Badge variant="info" dot>{PATIENT_STATUS_LABEL.discharged}</Badge>
+      return <Badge variant="info" dot>{t(PATIENT_STATUS_LABEL.discharged)}</Badge>
     case 'archived':
-      return <Badge variant="muted" dot>{PATIENT_STATUS_LABEL.archived}</Badge>
+      return <Badge variant="muted" dot>{t(PATIENT_STATUS_LABEL.archived)}</Badge>
     default:
       return <Badge>{status}</Badge>
   }
@@ -56,13 +56,13 @@ export function ApprovalStatusBadge({
 }) {
   switch (status) {
     case 'pending':
-      return <Badge variant="warning" dot>{APPROVAL_STATUS_LABEL.pending}</Badge>
+      return <Badge variant="warning" dot>{t(APPROVAL_STATUS_LABEL.pending)}</Badge>
     case 'approved':
-      return <Badge variant="success" dot>{APPROVAL_STATUS_LABEL.approved}</Badge>
+      return <Badge variant="success" dot>{t(APPROVAL_STATUS_LABEL.approved)}</Badge>
     case 'rejected':
-      return <Badge variant="danger" dot>{APPROVAL_STATUS_LABEL.rejected}</Badge>
+      return <Badge variant="danger" dot>{t(APPROVAL_STATUS_LABEL.rejected)}</Badge>
     case 'cancelled':
-      return <Badge variant="muted">{APPROVAL_STATUS_LABEL.cancelled}</Badge>
+      return <Badge variant="muted">{t(APPROVAL_STATUS_LABEL.cancelled)}</Badge>
     default:
       return <Badge>{status}</Badge>
   }

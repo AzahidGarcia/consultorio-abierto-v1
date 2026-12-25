@@ -11,12 +11,18 @@ import { RemindersWidget } from '@/components/shared/reminders-widget'
 import { BalancePolicyCard } from '@/components/shared/balance-policy-card'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { formatDateTime, formatMxn, startOfDayCDMX, startOfWeekCDMX } from '@/lib/utils'
+import { startOfDayCDMX, startOfWeekCDMX } from '@/lib/utils'
+import { getT } from '@/lib/idiomas/servidor'
+import { Trans } from '@/lib/idiomas/trans'
 
-export const metadata: Metadata = { title: 'Mi Dashboard' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Mi Dashboard') }
+}
 export const dynamic = 'force-dynamic'
 
 export default async function TerapeutaDashboardPage() {
+  const { t, locale, formatMxn, formatDateTime } = await getT()
   const profile = await requireRole(['admin'])
   const [supabase, config] = await Promise.all([createServerClient(), getSystemConfig()])
   const noteMin = config.note_min_chars
@@ -38,10 +44,10 @@ export default async function TerapeutaDashboardPage() {
   if (!tid) {
     return (
       <div>
-        <PageHeader title="Mi Dashboard" description="Resumen de tu actividad." />
+        <PageHeader title={t('Mi Dashboard')} description={t('Resumen de tu actividad.')} />
         <Card>
           <CardContent className="py-12 text-center text-brand-muted">
-            {ERROR.profileNotLinked}
+            {t(ERROR.profileNotLinked)}
           </CardContent>
         </Card>
       </div>
@@ -220,13 +226,13 @@ export default async function TerapeutaDashboardPage() {
 
   const statusBadge = (status: string) => {
     switch (status) {
-      case 'scheduled': return <Badge variant="info">Agendada</Badge>
-      case 'confirmed': return <Badge variant="teal">Confirmada</Badge>
-      case 'attended': return <Badge variant="success">Asistió</Badge>
-      case 'no_show': return <Badge variant="danger">No asistió</Badge>
+      case 'scheduled': return <Badge variant="info">{t('Agendada')}</Badge>
+      case 'confirmed': return <Badge variant="teal">{t('Confirmada')}</Badge>
+      case 'attended': return <Badge variant="success">{t('Asistió')}</Badge>
+      case 'no_show': return <Badge variant="danger">{t('No asistió')}</Badge>
       case 'cancelled':
-      case 'cancelled_free': return <Badge variant="muted">Cancelada</Badge>
-      case 'cancelled_billed': return <Badge variant="danger">Cancelada · cobro</Badge>
+      case 'cancelled_free': return <Badge variant="muted">{t('Cancelada')}</Badge>
+      case 'cancelled_billed': return <Badge variant="danger">{t('Cancelada · cobro')}</Badge>
       default: return <Badge>{status}</Badge>
     }
   }
@@ -234,8 +240,8 @@ export default async function TerapeutaDashboardPage() {
   return (
     <div>
       <PageHeader
-        title="Mi Dashboard"
-        description={`Bienvenidx, ${profile.full_name.split(' ')[0]}. Resumen de tu actividad.`}
+        title={t('Mi Dashboard')}
+        description={t('Bienvenidx, {valor}. Resumen de tu actividad.', { valor: profile.full_name.split(' ')[0] })}
       />
 
       {/* Pending notes banner */}
@@ -244,42 +250,42 @@ export default async function TerapeutaDashboardPage() {
           className="flex items-center gap-3 mb-6 px-4 py-3 rounded-xl bg-brand-orange/10 border border-brand-orange/30 text-sm text-brand-orange hover:bg-brand-orange/15 transition-colors">
           <AlertTriangle size={16} />
           <span>
-            <strong>{pendingNotesSessions.length}</strong> {pendingNotesSessions.length !== 1 ? ENTITY.sessions : ENTITY.session} sin {ENTITY.note} este ciclo: pago congelado hasta el sábado.
+            <Trans texto={t('<1>{n}</1> {valor} sin {nota} este ciclo: pago congelado hasta el sábado.', { n: pendingNotesSessions.length, valor: pendingNotesSessions.length !== 1 ? ENTITY.sessions : ENTITY.session })} partes={[<strong />]} />
           </span>
-          <span className="ml-auto text-xs underline">Completar →</span>
+          <span className="ml-auto text-xs underline">{t('Completar →')}</span>
         </Link>
       )}
 
       {/* KPIs */}
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-4 mb-8 stagger-list">
         <KPICard
-          label={`${ENTITY.Patients} en atención`}
+          label={t('{Personas} en atención')}
           value={activePatientsRes.count ?? 0}
           icon={<Users size={18} />}
-          sublabel={<Link href="/terapeuta/mis-pacientes" className="hover:underline text-brand-teal">Ver lista →</Link>}
+          sublabel={<Link href="/terapeuta/mis-pacientes" className="hover:underline text-brand-teal">{t('Ver lista →')}</Link>}
         />
         <KPICard
-          label={`${ENTITY.Sessions} hoy`}
+          label={t('{Sesiones} hoy')}
           value={todaySessionsRes.count ?? 0}
           icon={<Calendar size={18} />}
           variant="info"
-          sublabel={<Link href="/terapeuta/confirmar" className="hover:underline text-brand-blue">Confirmar →</Link>}
+          sublabel={<Link href="/terapeuta/confirmar" className="hover:underline text-brand-blue">{t('Confirmar →')}</Link>}
         />
         <KPICard
-          label={`${ENTITY.Sessions} esta semana`}
+          label={t('{Sesiones} esta semana')}
           value={weekSessionsRes.count ?? 0}
           icon={<Clock size={18} />}
           variant="info"
         />
         <KPICard
-          label="Solicitudes pendientes"
+          label={t('Solicitudes pendientes')}
           value={pendingRequestsRes.count ?? 0}
           icon={<Inbox size={18} />}
           variant={(pendingRequestsRes.count ?? 0) > 0 ? 'warning' : 'default'}
           sublabel={
             (pendingRequestsRes.count ?? 0) > 0
-              ? <Link href="/terapeuta/mis-solicitudes" className="text-brand-orange hover:underline">Revisar →</Link>
-              : 'Sin pendientes'
+              ? <Link href="/terapeuta/mis-solicitudes" className="text-brand-orange hover:underline">{t('Revisar →')}</Link>
+              : t('Sin pendientes')
           }
         />
       </div>
@@ -293,7 +299,7 @@ export default async function TerapeutaDashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-sm">
                 <ClipboardCheck size={16} className={totalPendientes > 0 ? 'text-brand-orange' : 'text-brand-teal'} />
-                Mis pendientes
+                {t('Mis pendientes')}
                 {totalPendientes > 0 && (
                   <span className="ml-auto text-xs font-normal bg-brand-orange/10 text-brand-orange px-2 py-0.5 rounded-full">
                     {totalPendientes}
@@ -303,39 +309,39 @@ export default async function TerapeutaDashboardPage() {
             </CardHeader>
             <CardContent className="p-0">
               {totalPendientes === 0 && tomorrowSessions.length === 0 ? (
-                <p className="px-5 py-6 text-sm text-center text-brand-teal font-medium">✓ Todo al día</p>
+                <p className="px-5 py-6 text-sm text-center text-brand-teal font-medium">{t('✓ Todo al día')}</p>
               ) : (
                 <ul className="divide-y divide-brand-border text-sm">
                   {unconfirmedToday.map((s) => (
                     <li key={s.id} className="px-5 py-3 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-medium text-brand-text">{ENTITY.Session} sin confirmar</p>
+                        <p className="font-medium text-brand-text">{t('{Sesion} sin confirmar')}</p>
                         <p className="text-xs text-brand-muted">
-                          {s.patient?.preferred_name || '—'} · {new Date(s.scheduled_at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
+                          {s.patient?.preferred_name || '—'} · {new Date(s.scheduled_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
                         </p>
                       </div>
                       <Link href="/terapeuta/confirmar" className="text-xs text-brand-teal hover:underline shrink-0">
-                        Confirmar →
+                        {t('Confirmar →')}
                       </Link>
                     </li>
                   ))}
                   {pendingNotesSessions.map((s) => (
                     <li key={s.id} className="px-5 py-3 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-medium text-brand-orange">Sin {ENTITY.note}</p>
+                        <p className="font-medium text-brand-orange">{t('Sin {nota}')}</p>
                         <p className="text-xs text-brand-muted">
                           {s.patient?.preferred_name || '—'} · {formatDateTime(s.scheduled_at)}
                         </p>
                       </div>
                       <Link href="/terapeuta/confirmar" className="text-xs text-brand-teal hover:underline shrink-0">
-                        Agregar →
+                        {t('Agregar →')}
                       </Link>
                     </li>
                   ))}
                   {sessionsNoPago.map((s) => (
                     <li key={s.id} className="px-5 py-3 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-medium text-brand-text">{ENTITY.Session} sin pago registrado</p>
+                        <p className="font-medium text-brand-text">{t('{Sesion} sin pago registrado')}</p>
                         <p className="text-xs text-brand-muted">
                           {s.patient?.preferred_name || '—'} · {formatDateTime(s.scheduled_at)}
                         </p>
@@ -344,50 +350,50 @@ export default async function TerapeutaDashboardPage() {
                         href={`/terapeuta/mis-pacientes/${s.patient?.id ?? ''}`}
                         className="text-xs text-brand-teal hover:underline shrink-0"
                       >
-                        Registrar →
+                        {t('Registrar →')}
                       </Link>
                     </li>
                   ))}
                   {incompleteFiles.map((p) => (
                     <li key={p.id} className="px-5 py-3 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-medium text-brand-text">Ficha incompleta</p>
+                        <p className="font-medium text-brand-text">{t('Ficha incompleta')}</p>
                         <p className="text-xs text-brand-muted">
                           {p.preferred_name || p.full_name}
-                          {!p.onboarding_completed && ' · onboarding pendiente'}
-                          {(!p.emergency_contact_name?.trim() || !p.emergency_contact_phone?.trim()) && ' · contacto de emergencia faltante'}
+                          {!p.onboarding_completed && t(' · onboarding pendiente')}
+                          {(!p.emergency_contact_name?.trim() || !p.emergency_contact_phone?.trim()) && t(' · contacto de emergencia faltante')}
                         </p>
                       </div>
                       <Link href={`/terapeuta/mis-pacientes/${p.id}`} className="text-xs text-brand-teal hover:underline shrink-0">
-                        Ver ficha →
+                        {t('Ver ficha →')}
                       </Link>
                     </li>
                   ))}
                   {conflictSessions.map((s) => (
                     <li key={s.id} className="px-5 py-3 flex items-center justify-between gap-3 bg-brand-orange/5">
                       <div className="min-w-0">
-                        <p className="font-medium text-brand-orange">{ENTITY.Session} en conflicto de horario</p>
+                        <p className="font-medium text-brand-orange">{t('{Sesion} en conflicto de horario')}</p>
                         <p className="text-xs text-brand-muted">
                           {s.patient?.preferred_name || '—'} ·{' '}
-                          {new Date(s.scheduled_at).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' })}
+                          {new Date(s.scheduled_at).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })}
                           {' '}
-                          {new Date(s.scheduled_at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
+                          {new Date(s.scheduled_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
                           {' · '}Reagendar con coordinación
                         </p>
                       </div>
                       <Link href="/terapeuta/mis-solicitudes" className="text-xs text-brand-orange hover:underline shrink-0">
-                        Ver →
+                        {t('Ver →')}
                       </Link>
                     </li>
                   ))}
                   {tomorrowSessions.length > 0 && (
                     <li className="px-5 py-3">
-                      <p className="text-xs font-semibold text-brand-muted uppercase tracking-wide mb-2">Mañana (recordatorio 24 h)</p>
+                      <p className="text-xs font-semibold text-brand-muted uppercase tracking-wide mb-2">{t('Mañana (recordatorio 24 h)')}</p>
                       <ul className="flex flex-col gap-1">
                         {tomorrowSessions.map((s) => (
                           <li key={s.id} className="flex items-center gap-2 text-xs text-brand-text">
                             <span className="bg-brand-teal/10 text-brand-teal px-1.5 py-0.5 rounded shrink-0">
-                              {new Date(s.scheduled_at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
+                              {new Date(s.scheduled_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
                             </span>
                             {s.patient?.preferred_name || '—'}
                           </li>
@@ -404,26 +410,26 @@ export default async function TerapeutaDashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="flex items-center gap-2"><Calendar size={16} /> Hoy</span>
+                <span className="flex items-center gap-2"><Calendar size={16} />{' '}{t('Hoy')}</span>
                 <Link href="/terapeuta/mi-agenda" className="text-xs text-brand-teal hover:underline font-normal">
-                  Agenda completa →
+                  {t('Agenda completa →')}
                 </Link>
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               {todayOnly.length === 0 ? (
-                <p className="px-5 py-8 text-sm text-center text-brand-muted">Sin {ENTITY.sessions} para hoy.</p>
+                <p className="px-5 py-8 text-sm text-center text-brand-muted">{t('Sin {sesiones} para hoy.')}</p>
               ) : (
                 <ul className="divide-y divide-brand-border">
                   {todayOnly.map((s) => (
                     <li key={s.id} className="px-5 py-3 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <span className="text-xs font-medium bg-brand-teal/10 text-brand-teal px-2 py-0.5 rounded shrink-0">
-                          {new Date(s.scheduled_at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
+                          {new Date(s.scheduled_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
                         </span>
                         <div className="min-w-0">
                           <p className="text-sm text-brand-text">{s.patient?.preferred_name || '—'}</p>
-                          {s.room && <p className="text-xs text-brand-muted">{s.room.name} · {s.duration_minutes} min</p>}
+                          {s.room && <p className="text-xs text-brand-muted">{t('{nombre} · {duration_minutes} min', { nombre: s.room.name, duration_minutes: s.duration_minutes })}</p>}
                         </div>
                       </div>
                       {statusBadge(s.status)}
@@ -439,7 +445,7 @@ export default async function TerapeutaDashboardPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Clock size={16} /> Esta semana
+                  <Clock size={16} />{' '}{t('Esta semana')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
@@ -465,9 +471,9 @@ export default async function TerapeutaDashboardPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="flex items-center gap-2"><AlertCircle size={16} className="text-brand-orange" /> Mis solicitudes pendientes</span>
+                  <span className="flex items-center gap-2"><AlertCircle size={16} className="text-brand-orange" />{' '}{t('Mis solicitudes pendientes')}</span>
                   <Link href="/terapeuta/mis-solicitudes" className="text-xs text-brand-teal hover:underline font-normal">
-                    Ver todas →
+                    {t('Ver todas →')}
                   </Link>
                 </CardTitle>
               </CardHeader>
@@ -476,12 +482,12 @@ export default async function TerapeutaDashboardPage() {
                   {pendingList.map((a) => (
                     <li key={a.id} className="px-5 py-3 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-sm text-brand-text">{APPROVAL_TYPE_LABEL[a.type as keyof typeof APPROVAL_TYPE_LABEL] ?? a.type}</p>
+                        <p className="text-sm text-brand-text">{t(APPROVAL_TYPE_LABEL[a.type as keyof typeof APPROVAL_TYPE_LABEL]) ?? a.type}</p>
                         {a.patient && (
                           <p className="text-xs text-brand-muted">{a.patient.preferred_name || a.patient.full_name}</p>
                         )}
                       </div>
-                      <Badge variant="warning">Pendiente</Badge>
+                      <Badge variant="warning">{t('Pendiente')}</Badge>
                     </li>
                   ))}
                 </ul>
@@ -493,21 +499,21 @@ export default async function TerapeutaDashboardPage() {
         {/* Right column */}
         <div className="flex flex-col gap-6">
           <Card>
-            <CardHeader><CardTitle className="text-sm">Ingresos este mes</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-sm">{t('Ingresos este mes')}</CardTitle></CardHeader>
             <CardContent>
               <p className="font-titulos text-3xl font-bold text-brand-green">{formatMxn(monthIncome)}</p>
-              <p className="text-xs text-brand-muted mt-1">Tu parte ({transferTherapistPct}% por transferencia)</p>
+              <p className="text-xs text-brand-muted mt-1">{t('Tu parte ({transferTherapistPct}% por transferencia)', { transferTherapistPct })}</p>
             </CardContent>
           </Card>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3">Accesos rápidos</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3">{t('Accesos rápidos')}</p>
             <div className="flex flex-col gap-2">
               {[
-                { href: '/terapeuta/confirmar', label: 'Confirmar sesiones de hoy', icon: CheckCircle2, color: 'text-brand-teal' },
-                { href: '/terapeuta/mi-agenda', label: 'Ver mi agenda completa', icon: Calendar, color: 'text-brand-blue' },
-                { href: '/terapeuta/mis-solicitudes', label: 'Mis solicitudes', icon: Inbox, color: 'text-brand-orange' },
-                { href: '/terapeuta/mis-pacientes', label: 'Mis usuarixs', icon: Users, color: 'text-brand-green' },
+                { href: '/terapeuta/confirmar', label: t('Confirmar sesiones de hoy'), icon: CheckCircle2, color: 'text-brand-teal' },
+                { href: '/terapeuta/mi-agenda', label: t('Ver mi agenda completa'), icon: Calendar, color: 'text-brand-blue' },
+                { href: '/terapeuta/mis-solicitudes', label: t('Mis solicitudes'), icon: Inbox, color: 'text-brand-orange' },
+                { href: '/terapeuta/mis-pacientes', label: t('Mis usuarixs'), icon: Users, color: 'text-brand-green' },
               ].map(({ href, label, icon: Icon, color }) => (
                 <Link key={href} href={href}
                   className="sidebar-nav-item flex items-center gap-3 px-4 py-3 rounded-xl border border-brand-border bg-brand-surface hover:bg-brand-surface-2 hover:border-brand-teal/30 text-sm text-brand-text">

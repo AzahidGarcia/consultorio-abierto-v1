@@ -1,6 +1,6 @@
 'use client'
 
-import { ENTITY, ERROR, SELECT } from '@/lib/labels'
+import { ERROR, SELECT } from '@/lib/labels'
 import * as React from 'react'
 import { Plus, Loader2, Calendar } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
@@ -10,6 +10,7 @@ import { Input, Textarea } from '@/components/ui/input'
 import { SelectField } from '@/components/ui/select'
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalDescription, ModalBody, ModalFooter } from '@/components/ui/modal'
 import { toast } from '@/components/ui/toast'
+import { useT } from '@/lib/idiomas/cliente'
 
 interface Room { id: string; name: string; type: string }
 
@@ -28,10 +29,11 @@ interface Props {
   therapistId: string
 }
 
-const DAY_FMT = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: '2-digit', month: 'long', timeZone: 'America/Mexico_City' })
-const HOUR_FMT = new Intl.DateTimeFormat('es-MX', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' })
+const DAY_FMT = new Intl.DateTimeFormat(locale, { weekday: 'long', day: '2-digit', month: 'long', timeZone: 'America/Mexico_City' })
+const HOUR_FMT = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' })
 
 export function PrivateSessionsClient({ rooms, initialSessions, therapistId }: Props) {
+  const { t } = useT()
   const [sessions] = React.useState(initialSessions)
   const [showAdd, setShowAdd] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
@@ -53,29 +55,29 @@ export function PrivateSessionsClient({ rooms, initialSessions, therapistId }: P
   }, [form.room_id, form.date])
 
   const fetchSlots = async () => {
-    if (!form.room_id || !form.date) { toast.error(ERROR.selectRoomDate); return }
+    if (!form.room_id || !form.date) { toast.error(t(ERROR.selectRoomDate)); return }
     setLoadingSlots(true)
     try {
       const res = await fetch(`/api/rooms/${form.room_id}/availability?date=${form.date}&duration=${form.duration}`)
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'Error al consultar disponibilidad.'); return }
+      if (!res.ok) { toast.error(json?.error || t('Error al consultar disponibilidad.')); return }
       setAvailableSlots(json.available || [])
-      if (!json.available?.length) toast.error('No hay horarios disponibles ese día.')
-    } catch { toast.error('Error de red.')
+      if (!json.available?.length) toast.error(t('No hay horarios disponibles ese día.'))
+    } catch { toast.error(t('Error de red.'))
     } finally { setLoadingSlots(false) }
   }
 
   const handleSave = async () => {
     if (!form.room_id || !form.date || !form.slot) {
-      toast.error(`Selecciona ${ENTITY.room}, fecha y horario.`)
+      toast.error(t('Selecciona {sala}, fecha y horario.'))
       return
     }
     if (form.session_type === 'special_event' && !form.event_notes.trim()) {
-      toast.error('Describe el evento especial.')
+      toast.error(t('Describe el evento especial.'))
       return
     }
     if (!form.requester_notes.trim() || form.requester_notes.trim().length < 5) {
-      toast.error('Agrega una nota explicando el motivo (mín. 5 caracteres).')
+      toast.error(t('Agrega una nota explicando el motivo (mín. 5 caracteres).'))
       return
     }
     setSaving(true)
@@ -100,17 +102,17 @@ export function PrivateSessionsClient({ rooms, initialSessions, therapistId }: P
         }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo enviar la solicitud.'); return }
-      toast.success('Solicitud enviada a coordinación — pendiente de aprobación.')
+      if (!res.ok) { toast.error(json?.error || t('No se pudo enviar la solicitud.')); return }
+      toast.success(t('Solicitud enviada a coordinación — pendiente de aprobación.'))
       setShowAdd(false)
       setForm({ room_id: '', date: '', slot: '', duration: '50', session_type: 'private', event_notes: '', requester_notes: '' })
       setAvailableSlots([])
-    } catch { toast.error('Error de red.')
+    } catch { toast.error(t('Error de red.'))
     } finally { setSaving(false) }
   }
 
   const roomOptions = [
-    { value: '', label: SELECT.selectRoom },
+    { value: '', label: t(SELECT.selectRoom) },
     ...rooms.map((r) => ({ value: r.id, label: r.name })),
   ]
 
@@ -122,20 +124,19 @@ export function PrivateSessionsClient({ rooms, initialSessions, therapistId }: P
     <div className="mt-8">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="font-titulos text-lg font-semibold text-brand-text">{ENTITY.Sessions} privadas</h2>
+          <h2 className="font-titulos text-lg font-semibold text-brand-text">{t('{Sesiones} privadas')}</h2>
           <p className="text-xs text-brand-muted mt-0.5">
-            {`${ENTITY.Patients} propios, fuera de la ${ENTITY.organization}. Requieren aprobación de coordinación: solo se reserva ${ENTITY.room} y horario.`}
+            {t('{Personas} propios, fuera de la {organizacion}. Requieren aprobación de coordinación: solo se reserva {sala} y horario.')}
           </p>
         </div>
         <Button onClick={() => setShowAdd(true)} leftIcon={<Plus size={16} />} size="sm">
-          Solicitar {ENTITY.session}
-        </Button>
+          {t('Solicitar {sesion}')}</Button>
       </div>
 
       {sessions.length === 0 ? (
         <Card>
           <CardContent className="py-10 text-center text-brand-muted text-sm">
-            No hay {ENTITY.sessions} privadas registradas.
+            {t('No hay {sesiones} privadas registradas.')}
           </CardContent>
         </Card>
       ) : (
@@ -150,15 +151,14 @@ export function PrivateSessionsClient({ rooms, initialSessions, therapistId }: P
                       {DAY_FMT.format(new Date(s.scheduled_at))} · {HOUR_FMT.format(new Date(s.scheduled_at))}
                     </p>
                     <p className="text-xs text-brand-muted">
-                      {s.duration_minutes} min · {s.room?.name ?? '—'}
-                    </p>
+                      {t('{duration_minutes} min · {nombre}', { duration_minutes: s.duration_minutes, nombre: s.room?.name ?? '—' })}</p>
                     {s.event_notes && (
                       <p className="text-xs text-brand-muted mt-0.5 italic">{s.event_notes}</p>
                     )}
                   </div>
                 </div>
                 <Badge variant={s.session_type === 'special_event' ? 'purple' : 'muted'}>
-                  {s.session_type === 'special_event' ? 'Evento especial' : 'Privada'}
+                  {s.session_type === 'special_event' ? t('Evento especial') : t('Privada')}
                 </Badge>
               </CardContent>
             </Card>
@@ -169,24 +169,24 @@ export function PrivateSessionsClient({ rooms, initialSessions, therapistId }: P
       <Modal open={showAdd} onOpenChange={(o) => { if (!o) { setShowAdd(false); setAvailableSlots([]) } }}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>Solicitar {ENTITY.session} privada</ModalTitle>
+            <ModalTitle>{t('Solicitar {sesion} privada')}</ModalTitle>
             <ModalDescription>
-              {`La solicitud se enviará a coordinación para aprobación. ${ENTITY.Room} y horario quedan apartados al aprobarse.`}
+              {t('La solicitud se enviará a coordinación para aprobación. {Sala} y horario quedan apartados al aprobarse.')}
             </ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <SelectField
-              label="Tipo"
+              label={t('Tipo')}
               value={form.session_type}
               onValueChange={(v) => setForm((p) => ({ ...p, session_type: v as 'private' | 'special_event' }))}
               options={[
-                { value: 'private', label: 'Consulta privada (50 min)' },
-                { value: 'special_event', label: 'Evento especial (> 2h o día completo)' },
+                { value: 'private', label: t('Consulta privada (50 min)') },
+                { value: 'special_event', label: t('Evento especial (> 2h o día completo)') },
               ]}
             />
             {form.session_type === 'special_event' && (
               <Input
-                label="Duración (minutos)"
+                label={t('Duración (minutos)')}
                 type="number"
                 min={60}
                 max={480}
@@ -195,14 +195,14 @@ export function PrivateSessionsClient({ rooms, initialSessions, therapistId }: P
               />
             )}
             <SelectField
-              label={ENTITY.Room}
+              label={t('{Sala}')}
               value={form.room_id}
               onValueChange={(v) => setForm((p) => ({ ...p, room_id: v }))}
               options={roomOptions}
             />
             <Input
               type="date"
-              label="Fecha"
+              label={t('Fecha')}
               value={form.date}
               onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))}
             />
@@ -213,7 +213,7 @@ export function PrivateSessionsClient({ rooms, initialSessions, therapistId }: P
               onClick={fetchSlots}
               loading={loadingSlots}
             >
-              Ver horarios disponibles
+              {t('Ver horarios disponibles')}
             </Button>
             {availableSlots.length > 0 && (
               <div>
@@ -238,25 +238,25 @@ export function PrivateSessionsClient({ rooms, initialSessions, therapistId }: P
             )}
             {form.session_type === 'special_event' && (
               <Textarea
-                label="Descripción del evento *"
+                label={t('Descripción del evento *')}
                 value={form.event_notes}
                 onChange={(e) => setForm((p) => ({ ...p, event_notes: e.target.value }))}
-                placeholder="Ej: Taller de mindfulness, grupo de apoyo, etc."
+                placeholder={t('Ej: Taller de mindfulness, grupo de apoyo, etc.')}
                 rows={3}
               />
             )}
             <Textarea
-              label="Motivo / contexto *"
+              label={t('Motivo / contexto *')}
               value={form.requester_notes}
               onChange={(e) => setForm((p) => ({ ...p, requester_notes: e.target.value }))}
-              placeholder="Ej: Persona externa, cita de seguimiento, etc."
+              placeholder={t('Ej: Persona externa, cita de seguimiento, etc.')}
               rows={2}
             />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => { setShowAdd(false); setAvailableSlots([]) }}>Cancelar</Button>
+            <Button variant="ghost" onClick={() => { setShowAdd(false); setAvailableSlots([]) }}>{t('Cancelar')}</Button>
             <Button onClick={handleSave} disabled={saving} leftIcon={saving ? <Loader2 size={16} className="animate-spin" /> : undefined}>
-              {saving ? 'Enviando…' : 'Enviar solicitud'}
+              {saving ? t('Enviando…') : t('Enviar solicitud')}
             </Button>
           </ModalFooter>
         </ModalContent>

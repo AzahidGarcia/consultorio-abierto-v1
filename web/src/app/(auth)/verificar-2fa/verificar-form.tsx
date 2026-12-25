@@ -5,10 +5,12 @@ import { useFormStatus } from 'react-dom'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { verificarCodigoAction, cancelarSegundoPasoAction, type VerificarState } from './actions'
+import { useT } from '@/lib/idiomas/cliente'
 
 const initialState: VerificarState = { error: null }
 
 export function VerificarForm() {
+  const { t } = useT()
   const [state, formAction] = useActionState(verificarCodigoAction, initialState)
   return (
     <div className="flex flex-col gap-4">
@@ -19,7 +21,7 @@ export function VerificarForm() {
           </div>
         )}
         <Input
-          label="Código de 6 dígitos"
+          label={t('Código de 6 dígitos')}
           name="code"
           inputMode="numeric"
           autoComplete="one-time-code"
@@ -32,7 +34,7 @@ export function VerificarForm() {
       </form>
       <form action={cancelarSegundoPasoAction}>
         <button type="submit" className="w-full text-xs text-brand-muted hover:text-brand-teal">
-          Cancelar y cerrar sesión
+          {t('Cancelar y cerrar sesión')}
         </button>
       </form>
     </div>
@@ -40,10 +42,11 @@ export function VerificarForm() {
 }
 
 function Enviar() {
+  const { t } = useT()
   const { pending } = useFormStatus()
   return (
     <Button type="submit" loading={pending} fullWidth size="lg">
-      Verificar
+      {t('Verificar')}
     </Button>
   )
 }

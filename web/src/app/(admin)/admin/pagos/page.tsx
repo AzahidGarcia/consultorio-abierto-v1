@@ -4,8 +4,12 @@ import { requireRole } from '@/lib/auth'
 import { PageHeader } from '@/components/layout/header'
 import { PaymentsClient } from './payments-client'
 import { weekLabel } from '@/lib/utils'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Pagos' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Pagos') }
+}
 export const dynamic = 'force-dynamic'
 
 type Period = 'week' | 'biweekly' | 'month' | 'quarter' | 'semester' | 'year'
@@ -21,10 +25,10 @@ function getPeriodRange(period: Period, now: Date): { from: Date; to: Date; labe
       const to = day <= 15
         ? new Date(y, m, 16)
         : new Date(y, m + 1, 1)
-      return { from, to, label: `Quincena ${from.toLocaleDateString('es-MX', { month: 'short', day: 'numeric' })}` }
+      return { from, to, label: `Quincena ${from.toLocaleDateString(locale, { month: 'short', day: 'numeric' })}` }
     }
     case 'month':
-      return { from: new Date(y, m, 1), to: new Date(y, m + 1, 1), label: now.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }) }
+      return { from: new Date(y, m, 1), to: new Date(y, m + 1, 1), label: now.toLocaleDateString(locale, { month: 'long', year: 'numeric' }) }
     case 'quarter': {
       const q = Math.floor(m / 3)
       return { from: new Date(y, q * 3, 1), to: new Date(y, q * 3 + 3, 1), label: `T${q + 1} ${y}` }
@@ -45,6 +49,7 @@ export default async function PagosPage({
 }: {
   searchParams: Promise<{ week?: string; period?: string; therapist_id?: string }>
 }) {
+  const { t } = await getT()
   await requireRole(['superadmin'])
   const sp = await searchParams
   const period = (sp?.period as Period) || 'week'
@@ -64,7 +69,7 @@ export default async function PagosPage({
   if (period === 'week') {
     wk = sp?.week || weekLabel()
     paymentsQuery = paymentsQuery.eq('week_label', wk)
-    currentLabel = `Semana ${wk}`
+    currentLabel = t('Semana {wk}', { wk })
   } else {
     const { from, to, label } = getPeriodRange(period, now)
     paymentsQuery = paymentsQuery
@@ -91,8 +96,8 @@ export default async function PagosPage({
   return (
     <div>
       <PageHeader
-        title="Pagos"
-        description="Registro y verificación de pagos por período."
+        title={t('Pagos')}
+        description={t('Registro y verificación de pagos por período.')}
       />
       <PaymentsClient
         initialPayments={paymentsRes.data || []}

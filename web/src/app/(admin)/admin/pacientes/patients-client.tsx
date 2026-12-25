@@ -16,9 +16,9 @@ import {
 import { PatientStatusBadge } from '@/components/shared/status-badge'
 import { HelpTooltip, PATIENT_STATUS_HELP } from '@/components/ui/tooltip'
 import { toast } from '@/components/ui/toast'
-import { formatMxn } from '@/lib/utils'
-import { ACTION, ENTITY, ERROR, FORM_LABEL, SELECT, SUCCESS } from '@/lib/labels'
+import { ACTION, ERROR, FORM_LABEL, SELECT, SUCCESS } from '@/lib/labels'
 import type { Patient, Therapist } from '@/types/database'
+import { useT } from '@/lib/idiomas/cliente'
 
 interface Props {
   initialPatients: Patient[]
@@ -33,6 +33,7 @@ const EMPTY_FORM = {
 }
 
 export function PatientsClient({ initialPatients, therapists }: Props) {
+  const { t, formatMxn } = useT()
   const router = useRouter()
   const [patients, setPatients] = React.useState(initialPatients)
   const [search, setSearch] = React.useState('')
@@ -47,7 +48,7 @@ export function PatientsClient({ initialPatients, therapists }: Props) {
 
   const therapistById = React.useMemo(() => {
     const map = new Map<string, string>()
-    therapists.forEach((t) => map.set(t.id, t.preferred_name || t.full_name))
+    therapists.forEach((item) => map.set(item.id, item.preferred_name || item.full_name))
     return map
   }, [therapists])
 
@@ -72,11 +73,11 @@ export function PatientsClient({ initialPatients, therapists }: Props) {
   const handleCreate = async () => {
     setFormError(null)
     if (!form.full_name || !form.preferred_name || !form.phone || !form.therapist_id) {
-      setFormError(ERROR.patientRequired)
+      setFormError(t(ERROR.patientRequired))
       return
     }
     if (!form.emergency_contact_name || !form.emergency_contact_phone) {
-      setFormError(ERROR.emergencyRequired)
+      setFormError(t(ERROR.emergencyRequired))
       return
     }
     setCreating(true)
@@ -100,12 +101,12 @@ export function PatientsClient({ initialPatients, therapists }: Props) {
         }),
       })
       const json = await res.json()
-      if (!res.ok) { setFormError(json?.error || ERROR.patientCreateFail); return }
-      toast.success(SUCCESS.patientCreated)
+      if (!res.ok) { setFormError(json?.error || t(ERROR.patientCreateFail)); return }
+      toast.success(t(SUCCESS.patientCreated))
       setPatients((prev) => [json as Patient, ...prev])
       setShowCreate(false)
       setForm(EMPTY_FORM)
-    } catch { setFormError('Error de red.')
+    } catch { setFormError(t('Error de red.'))
     } finally { setCreating(false) }
   }
 
@@ -114,44 +115,44 @@ export function PatientsClient({ initialPatients, therapists }: Props) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-5 flex-1">
           <div className="md:col-span-2">
-            <Input label={FORM_LABEL.search} placeholder={`Nombre de ${ENTITY.patient}`}
+            <Input label={t(FORM_LABEL.search)} placeholder={t('Nombre de {persona}')}
               leftIcon={<Search size={16} />} value={search}
               onChange={(e) => setSearch(e.target.value)} />
           </div>
-          <SelectField label={FORM_LABEL.therapistFilter} value={therapistFilter} onValueChange={setTherapistFilter}
-            options={[{ value: 'all', label: SELECT.allInclusive }, ...therapists.map((t) => ({ value: t.id, label: t.preferred_name || t.full_name }))]} />
-          <SelectField label={FORM_LABEL.statusFilter} value={statusFilter} onValueChange={setStatusFilter}
-            options={[{ value: 'active_paused', label: `${SELECT.statusActive} y ${SELECT.statusPaused.toLowerCase()}` }, { value: 'all', label: `${SELECT.allInclusive} (incluye ${SELECT.statusDischarged.toLowerCase()})` }, { value: 'active', label: SELECT.statusActive }, { value: 'paused', label: SELECT.statusPaused }, { value: 'discharged', label: SELECT.statusDischarged }, { value: 'archived', label: SELECT.statusArchived }]} />
+          <SelectField label={t(FORM_LABEL.therapistFilter)} value={therapistFilter} onValueChange={setTherapistFilter}
+            options={[{ value: 'all', label: t(SELECT.allInclusive) }, ...therapists.map((item) => ({ value: item.id, label: item.preferred_name || item.full_name }))]} />
+          <SelectField label={t(FORM_LABEL.statusFilter)} value={statusFilter} onValueChange={setStatusFilter}
+            options={[{ value: 'active_paused', label: `${SELECT.statusActive} y ${SELECT.statusPaused.toLowerCase()}` }, { value: 'all', label: t('{allInclusive} (incluye {valor})', { allInclusive: t(SELECT.allInclusive), valor: SELECT.statusDischarged.toLowerCase() }) }, { value: 'active', label: t(SELECT.statusActive) }, { value: 'paused', label: t(SELECT.statusPaused) }, { value: 'discharged', label: t(SELECT.statusDischarged) }, { value: 'archived', label: t(SELECT.statusArchived) }]} />
           <div className="grid gap-2 grid-cols-2">
-            <SelectField label={FORM_LABEL.feeFilter} value={feeFilter} onValueChange={setFeeFilter}
-              options={[{ value: 'all', label: SELECT.allFem }, { value: 'free', label: SELECT.feeFree }, { value: 'paid', label: SELECT.feePaid }]} />
-            <SelectField label={FORM_LABEL.onboardingFilter} value={onboardingFilter} onValueChange={setOnboardingFilter}
-              options={[{ value: 'all', label: SELECT.all }, { value: 'complete', label: SELECT.onboardingComplete }, { value: 'incomplete', label: SELECT.onboardingIncomplete }]} />
+            <SelectField label={t(FORM_LABEL.feeFilter)} value={feeFilter} onValueChange={setFeeFilter}
+              options={[{ value: 'all', label: t(SELECT.allFem) }, { value: 'free', label: t(SELECT.feeFree) }, { value: 'paid', label: t(SELECT.feePaid) }]} />
+            <SelectField label={t(FORM_LABEL.onboardingFilter)} value={onboardingFilter} onValueChange={setOnboardingFilter}
+              options={[{ value: 'all', label: t(SELECT.all) }, { value: 'complete', label: t(SELECT.onboardingComplete) }, { value: 'incomplete', label: t(SELECT.onboardingIncomplete) }]} />
           </div>
         </div>
         <div className="shrink-0 sm:mt-6">
-          <Button onClick={() => setShowCreate(true)} leftIcon={<UserPlus size={16} />} className="w-full sm:w-auto">{ACTION.newPatient}</Button>
+          <Button onClick={() => setShowCreate(true)} leftIcon={<UserPlus size={16} />} className="w-full sm:w-auto">{t(ACTION.newPatient)}</Button>
         </div>
       </div>
 
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>{ENTITY.Patient}</TableHead>
-            <TableHead>{ENTITY.Therapist}</TableHead>
-            <TableHead>Cuota</TableHead>
+            <TableHead>{t('{Persona}')}</TableHead>
+            <TableHead>{t('{Profesional}')}</TableHead>
+            <TableHead>{t('Cuota')}</TableHead>
             <TableHead>
               <span className="inline-flex items-center gap-1">
-                Estado
-                <HelpTooltip title={`Estados de ${ENTITY.patient}`} items={PATIENT_STATUS_HELP} side="top" />
+                {t('Estado')}
+                <HelpTooltip title={t('Estados de {persona}')} items={PATIENT_STATUS_HELP} side="top" />
               </span>
             </TableHead>
-            <TableHead>Onboarding</TableHead>
+            <TableHead>{t('Onboarding')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {filtered.length === 0 ? (
-            <TableEmpty colSpan={5} message={`Sin ${ENTITY.patients} con esos filtros.`} />
+            <TableEmpty colSpan={5} message={t('Sin {personas} con esos filtros.')} />
           ) : (
             filtered.map((p) => (
               <TableRow key={p.id} onClick={() => router.push(`/admin/pacientes/${p.id}`)} className="cursor-pointer">
@@ -169,9 +170,9 @@ export function PatientsClient({ initialPatients, therapists }: Props) {
                   </div>
                 </TableCell>
                 <TableCell>{therapistById.get(p.therapist_id) || '—'}</TableCell>
-                <TableCell>{p.is_free_tier ? <Badge variant="purple">Gratuito</Badge> : <span>{formatMxn(p.session_fee)}</span>}</TableCell>
+                <TableCell>{p.is_free_tier ? <Badge variant="purple">{t('Gratuito')}</Badge> : <span>{formatMxn(p.session_fee)}</span>}</TableCell>
                 <TableCell><PatientStatusBadge status={p.status} /></TableCell>
-                <TableCell>{p.onboarding_completed ? <Badge variant="success">Completo</Badge> : <Badge variant="warning">Incompleto</Badge>}</TableCell>
+                <TableCell>{p.onboarding_completed ? <Badge variant="success">{t('Completo')}</Badge> : <Badge variant="warning">{t('Incompleto')}</Badge>}</TableCell>
               </TableRow>
             ))
           )}
@@ -182,40 +183,40 @@ export function PatientsClient({ initialPatients, therapists }: Props) {
       <Modal open={showCreate} onOpenChange={setShowCreate}>
         <ModalContent className="max-w-2xl">
           <ModalHeader>
-            <ModalTitle>{ACTION.newPatient}</ModalTitle>
-            <ModalDescription>Registro manual desde coordinación.</ModalDescription>
+            <ModalTitle>{t(ACTION.newPatient)}</ModalTitle>
+            <ModalDescription>{t('Registro manual desde coordinación.')}</ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-4">
             {formError && <p className="text-sm text-brand-red bg-brand-red/10 rounded-lg px-3 py-2">{formError}</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input label="Nombre legal *" value={form.full_name} onChange={(e) => setForm((p) => ({ ...p, full_name: e.target.value }))} />
-              <Input label="Nombre preferido *" value={form.preferred_name} onChange={(e) => setForm((p) => ({ ...p, preferred_name: e.target.value }))} />
+              <Input label={t('Nombre legal *')} value={form.full_name} onChange={(e) => setForm((p) => ({ ...p, full_name: e.target.value }))} />
+              <Input label={t('Nombre preferido *')} value={form.preferred_name} onChange={(e) => setForm((p) => ({ ...p, preferred_name: e.target.value }))} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input label="Teléfono *" value={form.phone} onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))} />
-              <Input label="Email" type="email" value={form.email} onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))} />
+              <Input label={t('Teléfono *')} value={form.phone} onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))} />
+              <Input label={t('Email')} type="email" value={form.email} onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input label="Edad" placeholder="ej: 32 años" value={form.age_range} onChange={(e) => setForm((p) => ({ ...p, age_range: e.target.value }))} />
-              <Input label={FORM_LABEL.sessionFee} type="number" min={0} value={form.session_fee} onChange={(e) => setForm((p) => ({ ...p, session_fee: e.target.value }))} helper="0 = sin costo" />
+              <Input label={t('Edad')} placeholder={t('ej: 32 años')} value={form.age_range} onChange={(e) => setForm((p) => ({ ...p, age_range: e.target.value }))} />
+              <Input label={t(FORM_LABEL.sessionFee)} type="number" min={0} value={form.session_fee} onChange={(e) => setForm((p) => ({ ...p, session_fee: e.target.value }))} helper={t('0 = sin costo')} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input label="Contacto emergencia (nombre) *" value={form.emergency_contact_name} onChange={(e) => setForm((p) => ({ ...p, emergency_contact_name: e.target.value }))} />
-              <Input label="Contacto emergencia (tel) *" value={form.emergency_contact_phone} onChange={(e) => setForm((p) => ({ ...p, emergency_contact_phone: e.target.value }))} />
+              <Input label={t('Contacto emergencia (nombre) *')} value={form.emergency_contact_name} onChange={(e) => setForm((p) => ({ ...p, emergency_contact_name: e.target.value }))} />
+              <Input label={t('Contacto emergencia (tel) *')} value={form.emergency_contact_phone} onChange={(e) => setForm((p) => ({ ...p, emergency_contact_phone: e.target.value }))} />
             </div>
             <SelectField label={`${FORM_LABEL.therapistAssigned} *`}
               value={form.therapist_id} onValueChange={(v) => setForm((p) => ({ ...p, therapist_id: v }))}
-              options={[{ value: '', label: SELECT.selectTherapist }, ...therapists.map((t) => ({ value: t.id, label: t.preferred_name || t.full_name }))]} />
-            <Textarea label="Motivo de consulta" value={form.reason_for_consultation}
+              options={[{ value: '', label: t(SELECT.selectTherapist) }, ...therapists.map((item) => ({ value: item.id, label: item.preferred_name || item.full_name }))]} />
+            <Textarea label={t('Motivo de consulta')} value={form.reason_for_consultation}
               onChange={(e) => setForm((p) => ({ ...p, reason_for_consultation: e.target.value }))} />
-            <Textarea label="Notas de coordinación" value={form.coordinator_notes}
+            <Textarea label={t('Notas de coordinación')} value={form.coordinator_notes}
               onChange={(e) => setForm((p) => ({ ...p, coordinator_notes: e.target.value }))} />
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" onClick={() => { setShowCreate(false); setForm(EMPTY_FORM); setFormError(null) }}>{ACTION.cancel}</Button>
+            <Button variant="ghost" onClick={() => { setShowCreate(false); setForm(EMPTY_FORM); setFormError(null) }}>{t(ACTION.cancel)}</Button>
             <Button onClick={handleCreate} disabled={creating}
               leftIcon={creating ? <Loader2 size={16} className="animate-spin" /> : <UserPlus size={16} />}>
-              {creating ? ACTION.creating : ACTION.createPatient}
+              {creating ? t(ACTION.creating) : t(ACTION.createPatient)}
             </Button>
           </ModalFooter>
         </ModalContent>

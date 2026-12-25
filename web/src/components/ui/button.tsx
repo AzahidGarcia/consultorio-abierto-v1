@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import { cn } from '@/lib/utils'
+import { marca } from '@/lib/idiomas/nucleo'
 
 export type ButtonVariant =
   | 'default'
@@ -89,7 +90,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     )
   },
 )
-Button.displayName = 'Button'
+Button.displayName = marca('Button')
 
 function Spinner() {
   return (

@@ -1,4 +1,3 @@
-import { ENTITY } from '@/lib/labels'
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
@@ -6,13 +5,16 @@ import { getProfile } from '@/lib/auth'
 import { logAction, extractRequestMeta } from '@/lib/audit'
 import { getSystemConfig } from '@/lib/system-config'
 import { safeDbError } from '@/lib/log'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 export async function GET(request: NextRequest) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   const supabase = await createServerClient()
   let query = supabase
@@ -26,14 +28,14 @@ export async function GET(request: NextRequest) {
   if (profile.role === 'admin') {
     query = query.eq('requested_by_user_id', profile.user_id)
   } else if (profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   const status = request.nextUrl.searchParams.get('status')
   if (status) query = query.eq('status', status)
 
   const { data, error } = await query
-  if (error) return NextResponse.json({ error: GENERIC }, { status: 500 })
+  if (error) return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   return NextResponse.json(data || [])
 }
 
@@ -60,22 +62,23 @@ const createSchema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   let body: unknown
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = createSchema.safeParse(body)
   if (!parsed.success) {
     console.error('[POST /api/approvals] validation failed:', parsed.error.issues)
     const first = parsed.error.issues[0]
     const field = first?.path.join('.') || 'campo'
-    return NextResponse.json({ error: `Datos inválidos: ${field}.` }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos: {campo}.', { campo: field }) }, { status: 400 })
   }
   const [supabase, config] = await Promise.all([createServerClient(), getSystemConfig()])
 
@@ -88,7 +91,7 @@ export async function POST(request: NextRequest) {
         .eq('id', parsed.data.patient_id)
         .single()
       if (!pat || pat.therapist_id !== profile.therapist_id) {
-        return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+        return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
       }
     }
     if (parsed.data.session_id) {
@@ -98,7 +101,7 @@ export async function POST(request: NextRequest) {
         .eq('id', parsed.data.session_id)
         .single()
       if (!sess || sess.therapist_id !== profile.therapist_id) {
-        return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+        return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
       }
     }
   }
@@ -114,7 +117,7 @@ export async function POST(request: NextRequest) {
       .maybeSingle()
     if (existing) {
       return NextResponse.json(
-        { error: `Ya existe una solicitud de pago para esta ${ENTITY.session}.` },
+        { error: t('Ya existe una solicitud de pago para esta {sesion}.') },
         { status: 409 },
       )
     }
@@ -146,7 +149,7 @@ export async function POST(request: NextRequest) {
 
   if (error || !data) {
     console.error('[POST /api/approvals] insert failed:', JSON.stringify(safeDbError(error)))
-    return NextResponse.json({ error: 'No se pudo registrar la solicitud. Verifica que todos los campos sean correctos e intenta de nuevo.' }, { status: 500 })
+    return NextResponse.json({ error: t('No se pudo registrar la solicitud. Verifica que todos los campos sean correctos e intenta de nuevo.') }, { status: 500 })
   }
 
   const { ip, userAgent } = extractRequestMeta(request)

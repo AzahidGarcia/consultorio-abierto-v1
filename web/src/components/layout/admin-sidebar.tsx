@@ -31,6 +31,7 @@ import { cn } from '@/lib/utils'
 import { createBrowserClient } from '@/lib/supabase/browser'
 import { toast } from '@/components/ui/toast'
 import { NAV_SECTION, NAV_LABEL, SUCCESS } from '@/lib/labels'
+import { useT } from '@/lib/idiomas/cliente'
 
 type NavItem = {
   href: string
@@ -42,37 +43,37 @@ type NavItem = {
 
 const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
   {
-    label: NAV_SECTION.clinical,
+    label: t(NAV_SECTION.clinical),
     items: [
-      { href: '/admin/dashboard', label: NAV_LABEL.dashboard, icon: LayoutDashboard, roleAllowed: ['superadmin'] },
-      { href: '/admin/calendario', label: NAV_LABEL.calendar, icon: Calendar, roleAllowed: ['superadmin'] },
-      { href: '/admin/pacientes', label: NAV_LABEL.patients, icon: Users, roleAllowed: ['superadmin'] },
-      { href: '/admin/terapeutas', label: NAV_LABEL.therapists, icon: UserCog, roleAllowed: ['superadmin'] },
+      { href: '/admin/dashboard', label: t(NAV_LABEL.dashboard), icon: LayoutDashboard, roleAllowed: ['superadmin'] },
+      { href: '/admin/calendario', label: t(NAV_LABEL.calendar), icon: Calendar, roleAllowed: ['superadmin'] },
+      { href: '/admin/pacientes', label: t(NAV_LABEL.patients), icon: Users, roleAllowed: ['superadmin'] },
+      { href: '/admin/terapeutas', label: t(NAV_LABEL.therapists), icon: UserCog, roleAllowed: ['superadmin'] },
     ],
   },
   {
-    label: NAV_SECTION.operation,
+    label: t(NAV_SECTION.operation),
     items: [
-      { href: '/admin/consultorios', label: NAV_LABEL.roomsEvents, icon: Building2, roleAllowed: ['superadmin', 'readonly'] },
-      { href: '/admin/pagos', label: NAV_LABEL.payments, icon: CreditCard, roleAllowed: ['superadmin'], badgeKey: 'payments' },
-      { href: '/admin/recordatorios', label: NAV_LABEL.reminders, icon: Bell, roleAllowed: ['superadmin'] },
-      { href: '/admin/aprobaciones', label: NAV_LABEL.approvals, icon: CheckSquare, roleAllowed: ['superadmin'], badgeKey: 'approvals' },
+      { href: '/admin/consultorios', label: t(NAV_LABEL.roomsEvents), icon: Building2, roleAllowed: ['superadmin', 'readonly'] },
+      { href: '/admin/pagos', label: t(NAV_LABEL.payments), icon: CreditCard, roleAllowed: ['superadmin'], badgeKey: 'payments' },
+      { href: '/admin/recordatorios', label: t(NAV_LABEL.reminders), icon: Bell, roleAllowed: ['superadmin'] },
+      { href: '/admin/aprobaciones', label: t(NAV_LABEL.approvals), icon: CheckSquare, roleAllowed: ['superadmin'], badgeKey: 'approvals' },
     ],
   },
   {
-    label: NAV_SECTION.system,
+    label: t(NAV_SECTION.system),
     items: [
-      { href: '/admin/usuarios', label: NAV_LABEL.users, icon: ShieldCheck, roleAllowed: ['superadmin'] },
-      { href: '/admin/reportes', label: NAV_LABEL.reports, icon: BarChart3, roleAllowed: ['superadmin', 'readonly'] },
-      { href: '/admin/simulador', label: NAV_LABEL.bot, icon: Bot, roleAllowed: ['superadmin'] },
+      { href: '/admin/usuarios', label: t(NAV_LABEL.users), icon: ShieldCheck, roleAllowed: ['superadmin'] },
+      { href: '/admin/reportes', label: t(NAV_LABEL.reports), icon: BarChart3, roleAllowed: ['superadmin', 'readonly'] },
+      { href: '/admin/simulador', label: t(NAV_LABEL.bot), icon: Bot, roleAllowed: ['superadmin'] },
     ],
   },
   {
-    label: NAV_SECTION.config,
+    label: t(NAV_SECTION.config),
     items: [
-      { href: '/admin/configuracion', label: NAV_LABEL.configSystem, icon: Settings, roleAllowed: ['superadmin'] as Array<'superadmin' | 'readonly'> },
-      { href: '/admin/apariencia', label: NAV_LABEL.appearance, icon: Palette, roleAllowed: ['superadmin'] },
-      { href: '/admin/ayuda', label: NAV_LABEL.help, icon: HelpCircle, roleAllowed: ['superadmin', 'readonly'] },
+      { href: '/admin/configuracion', label: t(NAV_LABEL.configSystem), icon: Settings, roleAllowed: ['superadmin'] as Array<'superadmin' | 'readonly'> },
+      { href: '/admin/apariencia', label: t(NAV_LABEL.appearance), icon: Palette, roleAllowed: ['superadmin'] },
+      { href: '/admin/ayuda', label: t(NAV_LABEL.help), icon: HelpCircle, roleAllowed: ['superadmin', 'readonly'] },
     ],
   },
 ]
@@ -92,6 +93,7 @@ export function AdminSidebar({
   pendingPayments = 0,
   pendingIntakes = 0,
 }: AdminSidebarProps) {
+  const { t } = useT()
   const pathname = usePathname()
   const router = useRouter()
   const [open, setOpen] = React.useState(false)
@@ -129,7 +131,7 @@ export function AdminSidebar({
         if (typeof newCount === 'number') {
           if (initialized) {
             setPayments((prev) => {
-              if (newCount > prev) toast.success(SUCCESS.newTransfer)
+              if (newCount > prev) toast.success(t(SUCCESS.newTransfer))
               return newCount
             })
           } else {
@@ -154,7 +156,7 @@ export function AdminSidebar({
         if (typeof newCount === 'number') {
           if (initialized) {
             setIntakes((prev) => {
-              if (newCount > prev) toast.success(SUCCESS.newIntake)
+              if (newCount > prev) toast.success(t(SUCCESS.newIntake))
               return newCount
             })
           } else {
@@ -193,7 +195,7 @@ export function AdminSidebar({
       >
         <Logo size="sm" />
         <button
-          aria-label="Abrir menú"
+          aria-label={t('Abrir menú')}
           onClick={() => setOpen(true)}
           className="p-2 rounded-lg hover:bg-brand-surface-2 text-brand-text"
         >
@@ -227,7 +229,7 @@ export function AdminSidebar({
         >
           <Logo size="sm" />
           <button
-            aria-label="Cerrar menú"
+            aria-label={t('Cerrar menú')}
             onClick={() => setOpen(false)}
             className="md:hidden p-1.5 rounded-lg hover:bg-brand-surface-2 text-brand-muted"
           >
@@ -290,19 +292,19 @@ export function AdminSidebar({
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-brand-text truncate">{fullName}</p>
               <Badge variant={role === 'superadmin' ? 'purple' : 'info'} className="mt-0.5">
-                {role === 'superadmin' ? 'Super Admin' : 'Sólo lectura'}
+                {role === 'superadmin' ? t('Super Admin') : t('Sólo lectura')}
               </Badge>
             </div>
             <Link
               href="/seguridad"
-              aria-label="Verificación en dos pasos"
+              aria-label={t('Verificación en dos pasos')}
               className="p-2 rounded-lg text-brand-muted hover:bg-brand-surface hover:text-brand-teal transition-colors"
             >
               <LockKeyhole size={16} />
             </Link>
             <button
               onClick={handleLogout}
-              aria-label="Cerrar sesión"
+              aria-label={t('Cerrar sesión')}
               className="p-2 rounded-lg text-brand-muted hover:bg-brand-surface hover:text-brand-red transition-colors"
             >
               <LogOut size={16} />
