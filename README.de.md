@@ -1,4 +1,4 @@
-<!-- fuente: README.md b0caa26e731f -->
+<!-- fuente: README.md 308a8e036235 -->
 # Consultorio Abierto
 
 [Español](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Português](README.pt-BR.md) · **Deutsch**
@@ -7,7 +7,7 @@
 > und werden gerade übersetzt. Klingt hier etwas schief? Dann eröffne bitte ein
 > Issue mit deinem Korrekturvorschlag.
 
-![Ein Behandlungsraum mit zwei Sesseln, daneben der Wochenkalender der Koordination mit Beispieldaten](./docs/img/portada.png)
+![Ein Behandlungsraum mit zwei Sesseln, daneben der Wochenkalender der Koordination mit Beispieldaten](docs/img/portada.png)
 
 **Das komplette System für Praxen, die mit Terminen arbeiten.** Consultorio
 Abierto (spanisch für „offene Praxis“) bringt eine öffentliche Website mit
@@ -21,12 +21,12 @@ von Praxis an und entscheidest selbst, ob du Online-Zahlung brauchst.
 > selbstständige Fachkräfte (Psychologie, Ernährungsberatung, Nachhilfe, Coaching ...). So
 > installierst du es: Du legst ein kostenloses Projekt bei Supabase an, fügst eine SQL-Datei
 > ein und veröffentlichst `web/` bei deinem Hoster ([Installieren](#installieren)). Du
-> programmierst oder bist ein KI-Agent? Fang mit [AGENTS.md](./AGENTS.md) an (oder mit
-> [llms.txt](./llms.txt)).
+> programmierst oder bist ein KI-Agent? Fang mit [AGENTS.md](AGENTS.md) an (oder mit
+> [llms.txt](llms.txt)).
 
 | Koordination: Wochenkalender | Fachkraft: Datenblatt einer Klientin oder eines Klienten |
 |---|---|
-| ![Kalender der Koordination](./docs/img/escritorio/admin-calendario.png) | ![Datenblatt einer Person](./docs/img/escritorio/terapeuta-ficha.png) |
+| ![Kalender der Koordination](docs/img/escritorio/admin-calendario.png) | ![Datenblatt einer Person](docs/img/escritorio/terapeuta-ficha.png) |
 
 > Ein Open-Source-Projekt von [Strivark](https://strivark.com), entwickelt von
 > [Azahid García](https://github.com/AzahidGarcia) (MIT-Lizenz). Die Screenshots sind echt und zeigen
@@ -74,7 +74,7 @@ von der Koordination **freigegeben**.
 Außerdem: Zwei-Faktor-Authentifizierung, vier Kontotypen mit unterschiedlichen
 Berechtigungen, geführte Installation unter `/instalar` und End-to-End-Tests in
 Chromium, Firefox und Safari, auf Handy, Tablet und Desktop
-([Tests](./e2e/README.md)). Es läuft auf jedem Betriebssystem mit einem aktuellen
+([Tests](e2e/README.md)). Es läuft auf jedem Betriebssystem mit einem aktuellen
 Browser ([Voraussetzungen](#voraussetzungen-und-kompatible-geräte)).
 
 ---
@@ -85,21 +85,21 @@ Browser ([Voraussetzungen](#voraussetzungen-und-kompatible-geräte)).
 
 | Dashboard | Freigaben (*Aprobaciones*) | Zahlungen (*Pagos*) |
 |---|---|---|
-| ![Dashboard der Koordination](./docs/img/escritorio/admin-dashboard.png) | ![Freigaben](./docs/img/escritorio/admin-aprobaciones.png) | ![Zahlungen](./docs/img/escritorio/admin-pagos.png) |
+| ![Dashboard der Koordination](docs/img/escritorio/admin-dashboard.png) | ![Freigaben](docs/img/escritorio/admin-aprobaciones.png) | ![Zahlungen](docs/img/escritorio/admin-pagos.png) |
 
 **Fachkräfte**
 
 | Dashboard | Heute bestätigen (*Confirmar hoy*) | Meine Anträge (*Mis solicitudes*) |
 |---|---|---|
-| ![Dashboard der Fachkraft](./docs/img/escritorio/terapeuta-dashboard.png) | ![Anwesenheit bestätigen](./docs/img/escritorio/terapeuta-confirmar.png) | ![Meine Anträge](./docs/img/escritorio/terapeuta-mis-solicitudes.png) |
+| ![Dashboard der Fachkraft](docs/img/escritorio/terapeuta-dashboard.png) | ![Anwesenheit bestätigen](docs/img/escritorio/terapeuta-confirmar.png) | ![Meine Anträge](docs/img/escritorio/terapeuta-mis-solicitudes.png) |
 
 **Öffentliche Website und Handy**
 
 | Startseite | Anfrageformular | Kalender am Handy | Datenblatt am Handy |
 |---|---|---|---|
-| <img src="./docs/img/celular/publico-inicio.png" width="180" alt="Öffentliche Website am Handy"> | <img src="./docs/img/celular/publico-solicitud.png" width="180" alt="Anfrageformular am Handy"> | <img src="./docs/img/celular/terapeuta-mi-agenda.png" width="180" alt="Kalender am Handy"> | <img src="./docs/img/celular/terapeuta-ficha.png" width="180" alt="Datenblatt am Handy"> |
+| <img src="docs/img/celular/publico-inicio.png" width="180" alt="Öffentliche Website am Handy"> | <img src="docs/img/celular/publico-solicitud.png" width="180" alt="Anfrageformular am Handy"> | <img src="docs/img/celular/terapeuta-mi-agenda.png" width="180" alt="Kalender am Handy"> | <img src="docs/img/celular/terapeuta-ficha.png" width="180" alt="Datenblatt am Handy"> |
 
-Alle Seiten sind im [Benutzerhandbuch](./docs/manual-usuario.md) Schritt für Schritt erklärt.
+Alle Seiten sind im [Benutzerhandbuch](docs/manual-usuario.md) Schritt für Schritt erklärt.
 
 ---
 
@@ -112,14 +112,14 @@ aktualisiert sich in wenigen Sekunden.
 
 | Salvia (Standard) | Bruma | Arcilla | Noche |
 |---|---|---|---|
-| ![Thema Salvia](./docs/img/escritorio/publico-inicio.png) | ![Thema Bruma](./docs/img/escritorio/tema-bruma.png) | ![Thema Arcilla](./docs/img/escritorio/tema-arcilla.png) | ![Thema Noche](./docs/img/escritorio/tema-noche.png) |
+| ![Thema Salvia](docs/img/escritorio/publico-inicio.png) | ![Thema Bruma](docs/img/escritorio/tema-bruma.png) | ![Thema Arcilla](docs/img/escritorio/tema-arcilla.png) | ![Thema Noche](docs/img/escritorio/tema-noche.png) |
 
-![Editor für das Erscheinungsbild mit Vorschau](./docs/img/escritorio/apariencia-1-tema.png)
+![Editor für das Erscheinungsbild mit Vorschau](docs/img/escritorio/apariencia-1-tema.png)
 
 | Wer | Was sich ändern lässt | Wo |
 |---|---|---|
-| Ohne Programmieren | Thema, 6 Farben, Schrift für Überschriften und Text, Großschreibung, Ecken, Reihenfolge und Sichtbarkeit der Bereiche auf der Startseite | Panel → Erscheinungsbild ([Handbuch](./docs/manual-usuario.md#714-apariencia-colores-fuentes-y-secciones-de-inicio)) |
-| Mit Programmieren | Neue Themen, neue Schriften, neue Bereiche für die Startseite, Design-Tokens | `web/src/config/apariencia.ts`, `web/src/app/globals.css`, `web/src/lib/fuentes.ts` ([technisches Handbuch](./docs/manual-tecnico.md#18-apariencia-temas-y-tokens-de-diseño)) |
+| Ohne Programmieren | Thema, 6 Farben, Schrift für Überschriften und Text, Großschreibung, Ecken, Reihenfolge und Sichtbarkeit der Bereiche auf der Startseite | Panel → Erscheinungsbild ([Handbuch](docs/manual-usuario.md#714-apariencia-colores-fuentes-y-secciones-de-inicio)) |
+| Mit Programmieren | Neue Themen, neue Schriften, neue Bereiche für die Startseite, Design-Tokens | `web/src/config/apariencia.ts`, `web/src/app/globals.css`, `web/src/lib/fuentes.ts` ([technisches Handbuch](docs/manual-tecnico.md#18-apariencia-temas-y-tokens-de-diseño)) |
 
 Der Editor warnt, wenn eine Farbe schlecht lesbar ist (Kontrast unter 4,5:1), und
 lehnt falsch geschriebene Farbwerte ab. Nur die Koordination (Superadmin) kann
@@ -136,9 +136,9 @@ zu ihren eigenen Seiten. Er läuft mit OpenAI und kompatiblen APIs, Anthropic, G
 oder einem eigenen Modell auf deinem Server (Ollama, LM Studio, vLLM). Er ist ab
 Werk ausgeschaltet; du aktivierst ihn mit den Variablen `ASISTENTE_*`. Schritte und
 Schutzmaßnahmen stehen im
-[technischen Handbuch](./docs/manual-tecnico.md#asistente-de-ia).
+[technischen Handbuch](docs/manual-tecnico.md#asistente-de-ia).
 
-![Geöffneter Assistent im Bereich der Koordination, im Testmodus](./docs/img/escritorio/asistente.png)
+![Geöffneter Assistent im Bereich der Koordination, im Testmodus](docs/img/escritorio/asistente.png)
 
 ---
 
@@ -159,8 +159,8 @@ Dateien.
 Bevor du veröffentlichst, was die KI geändert hat: Sieh dir den Diff an, führe
 `npm test` und die E2E-Tests aus und probiere es in einem Branch aus. Die
 vollständige Anleitung mit Beispielanweisungen zum Kopieren steht im
-[Benutzerhandbuch](./docs/manual-usuario.md#cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio)
-(ohne Programmieren) und im [technischen Handbuch](./docs/manual-tecnico.md#19-cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio) (mit Programmieren).
+[Benutzerhandbuch](docs/manual-usuario.md#cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio)
+(ohne Programmieren) und im [technischen Handbuch](docs/manual-tecnico.md#19-cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio) (mit Programmieren).
 
 ---
 
@@ -184,10 +184,10 @@ flowchart LR
 
 | Handbuch | Für wen | Was drinsteht |
 |---|---|---|
-| [Benutzerhandbuch](./docs/manual-usuario.md) | Öffentlichkeit, Fachkräfte und Koordination | Jede Seite mit Screenshots, Ablaufdiagramme, Rollen und Berechtigungen, vollständige Durchläufe, Beispiele je Art der Praxis, Problemlösung, häufige Fragen und Glossar. |
-| [Technisches Handbuch](./docs/manual-tecnico.md) | Wer installiert oder wartet | Architektur in Diagrammen, Installation mit Screenshots, Variablen, E-Mail, Zwei-Faktor-Authentifizierung, Backups, Online-Zahlung, Bot, KI-Assistent und technisches Glossar. |
-| [Betrieb](./docs/OPERACION.md) | Wer es wartet | Backups, Monitoring und Wiederherstellung. |
-| [Standardentscheidungen](./docs/DECISIONES.md) | Wer es anpasst | Warum es so voreingestellt ist. |
+| [Benutzerhandbuch](docs/manual-usuario.md) | Öffentlichkeit, Fachkräfte und Koordination | Jede Seite mit Screenshots, Ablaufdiagramme, Rollen und Berechtigungen, vollständige Durchläufe, Beispiele je Art der Praxis, Problemlösung, häufige Fragen und Glossar. |
+| [Technisches Handbuch](docs/manual-tecnico.md) | Wer installiert oder wartet | Architektur in Diagrammen, Installation mit Screenshots, Variablen, E-Mail, Zwei-Faktor-Authentifizierung, Backups, Online-Zahlung, Bot, KI-Assistent und technisches Glossar. |
+| [Betrieb](docs/OPERACION.md) | Wer es wartet | Backups, Monitoring und Wiederherstellung. |
+| [Standardentscheidungen](docs/DECISIONES.md) | Wer es anpasst | Warum es so voreingestellt ist. |
 
 ---
 
@@ -212,7 +212,7 @@ flowchart LR
 
 Die Branche ändert die Wörter im ganzen System (Menüs, Formulare, Hilfe, öffentliche
 Website und Nachrichten des Bots) und schlägt Werte vor, zum Beispiel die Dauer der
-Termine. So fügst du eine neue hinzu: [technisches Handbuch](./docs/manual-tecnico.md#13-agregar-un-nicho-tipo-de-práctica).
+Termine. So fügst du eine neue hinzu: [technisches Handbuch](docs/manual-tecnico.md#13-agregar-un-nicho-tipo-de-práctica).
 
 ---
 
@@ -229,17 +229,17 @@ einnimmst.
    `AzahidGarcia` durch deinen Benutzernamen.
 2. **Lege ein Projekt bei Supabase an** (kostenlos): [supabase.com](https://supabase.com).
    Bewahre das Datenbankpasswort an einem sicheren Ort auf.
-3. **Lege die Datenbank an.** Öffne [`supabase/instalacion-completa.sql`](./supabase/instalacion-completa.sql),
+3. **Lege die Datenbank an.** Öffne [`supabase/instalacion-completa.sql`](supabase/instalacion-completa.sql),
    kopiere den ganzen Inhalt, füge ihn in Supabase > **SQL Editor** ein und klicke
    genau einmal auf **Run**. Es muss ohne Fehler durchlaufen.
 4. **Stelle Supabase ein** (zwei Minuten): Schalte unter *Authentication > Sign In / Providers*
    die Option **Allow new users to sign up** aus (Konten legt die Koordination an)
    und trage unter *URL Configuration* die Adresse deiner Website ein. Mehr dazu im
-   [technischen Handbuch, 4.1](./docs/manual-tecnico.md#41-supabase).
+   [technischen Handbuch, 4.1](docs/manual-tecnico.md#41-supabase).
 5. **Kopiere deine Supabase-Schlüssel** aus *Project Settings > API*: die Projekt-URL,
    den Schlüssel `anon` und den Schlüssel `service_role` (dieser ist geheim).
 6. **Veröffentliche die Website** per Button und fülle die abgefragten Variablen aus
-   (was jede bedeutet: [Variablen](./docs/manual-tecnico.md#5-variables-de-entorno)):
+   (was jede bedeutet: [Variablen](docs/manual-tecnico.md#5-variables-de-entorno)):
 
    [![Auf Vercel deployen](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAzahidGarcia%2Fconsultorio-abierto-v1&root-directory=web&project-name=consultorio&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,NEXT_PUBLIC_SITE_URL,CLAVE_INSTALACION,NEXT_PUBLIC_NICHO,NEXT_PUBLIC_NOMBRE_ORGANIZACION&envDefaults=%7B%22NEXT_PUBLIC_NICHO%22%3A%22generico%22%7D&envDescription=Llaves%20de%20tu%20proyecto%20de%20Supabase%2C%20la%20direcci%C3%B3n%20del%20sitio%2C%20una%20clave%20para%20%2Finstalar%2C%20el%20tipo%20de%20pr%C3%A1ctica%20y%20el%20nombre.&envLink=https%3A%2F%2Fgithub.com%2FAzahidGarcia%2Fconsultorio-abierto-v1%2Fblob%2Fmain%2Fdocs%2Fmanual-tecnico.md%235-variables-de-entorno) [![Auf Render deployen](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AzahidGarcia/consultorio-abierto-v1)
 
@@ -256,12 +256,12 @@ einnimmst.
 
    | 7. Prüfung in `/instalar` | 8. Erstes Konto |
    |---|---|
-   | ![Prüfung der Installation](./docs/img/instalacion/instalar-1-revision.png) | ![Konto der Koordination anlegen](./docs/img/instalacion/instalar-2-formulario.png) |
+   | ![Prüfung der Installation](docs/img/instalacion/instalar-1-revision.png) | ![Konto der Koordination anlegen](docs/img/instalacion/instalar-2-formulario.png) |
 9. **Richte deine Praxis ein**, direkt im Verwaltungsbereich: *Einstellungen > Parameter*
    (*Configuración > Parámetros*; Dauer, Anteil bei der Aufteilung, Öffnungszeiten),
    Räume, Fachkräfte und Konten des Teams.
 10. **Richte die E-Mail ein**, damit „Passwort vergessen“ (*Olvidé mi contraseña*)
-    funktioniert ([technisches Handbuch, Abschnitt 6](./docs/manual-tecnico.md#6-correo-recuperar-contraseña)).
+    funktioniert ([technisches Handbuch, Abschnitt 6](docs/manual-tecnico.md#6-correo-recuperar-contraseña)).
 11. **(Optional) Aktiviere die Online-Zahlung**: [Online-Zahlung](#online-zahlung-optional).
 
 Bevor du öffentlich startest, fülle die Angaben für die Datenschutzhinweise aus
@@ -281,7 +281,7 @@ sagen die kostenlosen Tarife heute (abgerufen am 18. Dezember 2026):
 | Netlify Free | 300 Credits im Monat mit festem Limit, ohne automatisches Nachladen; laut Netlify ideal für kleine Experimente. Kommerzielle Nutzung erwähnt die Preisseite nicht. | [Preise](https://netlify.com/pricing) und [Tarife mit Credits](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) |
 
 Auch Supabase Free hat Grenzen (zum Beispiel pausiert es das Projekt nach einer Woche
-ohne Aktivität und macht keine Backups): siehe [technisches Handbuch, Abschnitt 2](./docs/manual-tecnico.md#2-stack-gratuito-y-sus-límites).
+ohne Aktivität und macht keine Backups): siehe [technisches Handbuch, Abschnitt 2](docs/manual-tecnico.md#2-stack-gratuito-y-sus-límites).
 
 ### Online-Zahlung (optional)
 
@@ -301,7 +301,7 @@ Sie ist ab Werk **ausgeschaltet**: Zahlungen erfasst du wie gewohnt von Hand (ba
 Ab dann erscheint in jedem Datenblatt der Button **Zahlungslink erstellen** (*Crear
 liga de pago*). Du schickst den Link per WhatsApp oder E-Mail. Sobald der Anbieter die
 Zahlung bestätigt, wird sie mit derselben Aufteilung erfasst wie eine Überweisung.
-Schritt für Schritt, mit Testmodus: [technisches Handbuch, Online-Zahlung](./docs/manual-tecnico.md#14-pago-en-línea-opcional).
+Schritt für Schritt, mit Testmodus: [technisches Handbuch, Online-Zahlung](docs/manual-tecnico.md#14-pago-en-línea-opcional).
 
 ---
 
@@ -397,7 +397,7 @@ Beispielkonten (Anmeldung mit dem **Benutzernamen**; alle haben das Passwort
 Trage in Supabase Auth `http://localhost:3000/**` bei den *Redirect URLs* ein (zum
 Zurücksetzen des Passworts) und aktiviere *Secure password change*. In der
 Produktivumgebung braucht die E-Mail zum Zurücksetzen einen eigenen SMTP-Server: siehe
-[technisches Handbuch](./docs/manual-tecnico.md#6-correo-recuperar-contraseña).
+[technisches Handbuch](docs/manual-tecnico.md#6-correo-recuperar-contraseña).
 
 ### WhatsApp-Bot (optional)
 
@@ -451,11 +451,11 @@ npm run impacto -- <nombreDeLaFuncion>   # ganze Aufrufkette und welche Seiten/A
 npm run mapa                              # erzeugt docs/MAPA.md neu (listet auch SQL-Funktionen, Trigger, Policies und .rpc())
 ```
 
-[docs/MAPA.md](./docs/MAPA.md) wird automatisch erzeugt, und die CI schlägt fehl, wenn die Datei veraltet ist. So zeigt jede Regeländerung im selben Commit, wen sie betrifft.
+[docs/MAPA.md](docs/MAPA.md) wird automatisch erzeugt, und die CI schlägt fehl, wenn die Datei veraltet ist. So zeigt jede Regeländerung im selben Commit, wen sie betrifft.
 
 ### Betrieb
 
-Backups, Monitoring, Wiederherstellung und Aufbewahrung von Daten: [docs/OPERACION.md](./docs/OPERACION.md).
+Backups, Monitoring, Wiederherstellung und Aufbewahrung von Daten: [docs/OPERACION.md](docs/OPERACION.md).
 Es gibt ein tägliches verschlüsseltes Backup über GitHub Actions, das ab Werk ausgeschaltet ist (`.github/workflows/respaldo.yml`).
 Bevor du das System öffentlich machst, fülle die Angaben für die Datenschutzhinweise aus (`NEXT_PUBLIC_RAZON_SOCIAL`,
 `NEXT_PUBLIC_DOMICILIO`, `NEXT_PUBLIC_CORREO_PRIVACIDAD`) und **lass sie anwaltlich prüfen**:
@@ -466,11 +466,11 @@ Die Seite `/aviso-de-privacidad` ist nur eine Vorlage.
 Die Autorisierung hat zwei Schichten: Prüfungen von Rolle und Zugehörigkeit in jeder Route unter `/api`
 und RLS-Policies in Postgres (Abfragen mit Sitzung laufen mit dem JWT der angemeldeten Person).
 Die Migration `045_oss_security_hardening.sql` dokumentiert die umgesetzten Härtungen.
-Zum Melden von Sicherheitslücken siehe [SECURITY.md](./SECURITY.md).
+Zum Melden von Sicherheitslücken siehe [SECURITY.md](SECURITY.md).
 
 ### Lizenz
 
-[MIT](./LICENSE)
+[MIT](LICENSE)
 
 ### Das Projekt unterstützen
 

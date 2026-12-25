@@ -1,11 +1,11 @@
-<!-- fuente: README.md b0caa26e731f -->
+<!-- fuente: README.md 308a8e036235 -->
 # Consultorio Abierto
 
 [Español](README.md) · **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
 > The app, the manuals and the screenshots linked here are still in Spanish. We are translating them. If something reads oddly, open an issue with your correction.
 
-![A consulting room with two armchairs, next to the coordination team's weekly calendar with sample data](./docs/img/portada.png)
+![A consulting room with two armchairs, next to the coordination team's weekly calendar with sample data](docs/img/portada.png)
 
 **The complete system for practices that work by appointment.** Consultorio Abierto
 ("open practice") includes a public website with an appointment request form, a
@@ -17,12 +17,12 @@ without coding and adapt it to your type of practice. Online payment is optional
 > work by appointment, with an optional internal AI assistant. Who it's for: organizations and
 > independent professionals (psychology, nutrition, tutoring, coaching...). How to install it:
 > create a free Supabase project, paste one SQL file and publish `web/` on your hosting
-> ([Install](#install)). Are you a developer or an AI agent? Start with [AGENTS.md](./AGENTS.md)
-> (or [llms.txt](./llms.txt)).
+> ([Install](#install)). Are you a developer or an AI agent? Start with [AGENTS.md](AGENTS.md)
+> (or [llms.txt](llms.txt)).
 
 | Coordination team: this week's calendar | Professional: a client's profile |
 |---|---|
-| ![Coordination calendar](./docs/img/escritorio/admin-calendario.png) | ![Client profile](./docs/img/escritorio/terapeuta-ficha.png) |
+| ![Coordination calendar](docs/img/escritorio/admin-calendario.png) | ![Client profile](docs/img/escritorio/terapeuta-ficha.png) |
 
 > An open source project by [Strivark](https://strivark.com), made by
 > [Azahid García](https://github.com/AzahidGarcia) (MIT license). The screenshots are real and use
@@ -69,7 +69,7 @@ coordination team.
 
 It also has two-step verification, four account types with different permissions, guided
 installation at `/instalar`, and end-to-end tests in Chromium, Firefox and Safari, on
-phone, tablet and desktop ([tests](./e2e/README.md)). It works on any operating system
+phone, tablet and desktop ([tests](e2e/README.md)). It works on any operating system
 with an up-to-date browser ([requirements](#requirements-and-supported-devices)).
 
 ---
@@ -80,21 +80,21 @@ with an up-to-date browser ([requirements](#requirements-and-supported-devices))
 
 | Dashboard | Approvals | Payments |
 |---|---|---|
-| ![Coordination dashboard](./docs/img/escritorio/admin-dashboard.png) | ![Approvals](./docs/img/escritorio/admin-aprobaciones.png) | ![Payments](./docs/img/escritorio/admin-pagos.png) |
+| ![Coordination dashboard](docs/img/escritorio/admin-dashboard.png) | ![Approvals](docs/img/escritorio/admin-aprobaciones.png) | ![Payments](docs/img/escritorio/admin-pagos.png) |
 
 **Professionals**
 
 | Dashboard | Confirm today | My requests |
 |---|---|---|
-| ![Therapist dashboard](./docs/img/escritorio/terapeuta-dashboard.png) | ![Confirming attendance](./docs/img/escritorio/terapeuta-confirmar.png) | ![My requests](./docs/img/escritorio/terapeuta-mis-solicitudes.png) |
+| ![Therapist dashboard](docs/img/escritorio/terapeuta-dashboard.png) | ![Confirming attendance](docs/img/escritorio/terapeuta-confirmar.png) | ![My requests](docs/img/escritorio/terapeuta-mis-solicitudes.png) |
 
 **Public website and phone**
 
 | Home | Appointment request | Schedule on a phone | Profile on a phone |
 |---|---|---|---|
-| <img src="./docs/img/celular/publico-inicio.png" width="180" alt="Public website on a phone"> | <img src="./docs/img/celular/publico-solicitud.png" width="180" alt="Appointment request on a phone"> | <img src="./docs/img/celular/terapeuta-mi-agenda.png" width="180" alt="Schedule on a phone"> | <img src="./docs/img/celular/terapeuta-ficha.png" width="180" alt="Client profile on a phone"> |
+| <img src="docs/img/celular/publico-inicio.png" width="180" alt="Public website on a phone"> | <img src="docs/img/celular/publico-solicitud.png" width="180" alt="Appointment request on a phone"> | <img src="docs/img/celular/terapeuta-mi-agenda.png" width="180" alt="Schedule on a phone"> | <img src="docs/img/celular/terapeuta-ficha.png" width="180" alt="Client profile on a phone"> |
 
-The [user manual](./docs/manual-usuario.md) explains every screen step by step.
+The [user manual](docs/manual-usuario.md) explains every screen step by step.
 
 ---
 
@@ -106,14 +106,14 @@ the result before you save, and the site updates within a few seconds.
 
 | Sage (*Salvia*, default) | Mist (*Bruma*) | Clay (*Arcilla*) | Night (*Noche*) |
 |---|---|---|---|
-| ![Sage theme](./docs/img/escritorio/publico-inicio.png) | ![Mist theme](./docs/img/escritorio/tema-bruma.png) | ![Clay theme](./docs/img/escritorio/tema-arcilla.png) | ![Night theme](./docs/img/escritorio/tema-noche.png) |
+| ![Sage theme](docs/img/escritorio/publico-inicio.png) | ![Mist theme](docs/img/escritorio/tema-bruma.png) | ![Clay theme](docs/img/escritorio/tema-arcilla.png) | ![Night theme](docs/img/escritorio/tema-noche.png) |
 
-![Appearance editor with preview](./docs/img/escritorio/apariencia-1-tema.png)
+![Appearance editor with preview](docs/img/escritorio/apariencia-1-tema.png)
 
 | How | What you can change | Where |
 |---|---|---|
-| Without coding | Theme, 6 colors, heading and body fonts, uppercase text, corners, order and visibility of the home page sections | Panel → Appearance ([manual](./docs/manual-usuario.md#714-apariencia-colores-fuentes-y-secciones-de-inicio)) |
-| With code | New themes, new fonts, new home page sections, design tokens | `web/src/config/apariencia.ts`, `web/src/app/globals.css`, `web/src/lib/fuentes.ts` ([technical manual](./docs/manual-tecnico.md#18-apariencia-temas-y-tokens-de-diseño)) |
+| Without coding | Theme, 6 colors, heading and body fonts, uppercase text, corners, order and visibility of the home page sections | Panel → Appearance ([manual](docs/manual-usuario.md#714-apariencia-colores-fuentes-y-secciones-de-inicio)) |
+| With code | New themes, new fonts, new home page sections, design tokens | `web/src/config/apariencia.ts`, `web/src/app/globals.css`, `web/src/lib/fuentes.ts` ([technical manual](docs/manual-tecnico.md#18-apariencia-temas-y-tokens-de-diseño)) |
 
 The editor warns you when a color is hard to read (contrast below 4.5:1) and
 rejects colors that are not written correctly. Only the coordination team
@@ -128,9 +128,9 @@ reminders. It only answers with text: it doesn't read the database, it doesn't m
 changes, and each role only gets the guide to its own screens. It works with OpenAI and
 compatible APIs, Anthropic, Gemini or your own model on your server (Ollama, LM Studio,
 vLLM). It comes turned off, and you enable it with the `ASISTENTE_*` variables. Steps
-and safeguards are in the [technical manual](./docs/manual-tecnico.md#asistente-de-ia).
+and safeguards are in the [technical manual](docs/manual-tecnico.md#asistente-de-ia).
 
-![Assistant open in the coordination panel, in test mode](./docs/img/escritorio/asistente.png)
+![Assistant open in the coordination panel, in test mode](docs/img/escritorio/asistente.png)
 
 ---
 
@@ -149,8 +149,8 @@ context: what your business does, what you want to change and the files listed h
 
 Before you publish what the AI changed, review the diff, run `npm test` and the e2e
 tests, and try it on a branch. The full guide, with sample prompts to copy, is in the
-[user manual](./docs/manual-usuario.md#cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio)
-(without coding) and the [technical manual](./docs/manual-tecnico.md#19-cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio) (with code).
+[user manual](docs/manual-usuario.md#cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio)
+(without coding) and the [technical manual](docs/manual-tecnico.md#19-cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio) (with code).
 
 ---
 
@@ -174,10 +174,10 @@ flowchart LR
 
 | Manual | Who it's for | What's in it |
 |---|---|---|
-| [User manual](./docs/manual-usuario.md) | Public, professionals and coordination team | Every screen with screenshots, flowcharts, roles and permissions, complete walkthroughs, examples by practice type, troubleshooting, FAQ and glossary. |
-| [Technical manual](./docs/manual-tecnico.md) | Whoever installs or maintains it | Architecture diagrams, installation with screenshots, variables, email, two-step verification, backups, online payment, bot, AI assistant and technical glossary. |
-| [Operations](./docs/OPERACION.md) | Whoever maintains it | Backups, monitoring and recovery. |
-| [Default decisions](./docs/DECISIONES.md) | Whoever adapts it | Why it comes configured this way. |
+| [User manual](docs/manual-usuario.md) | Public, professionals and coordination team | Every screen with screenshots, flowcharts, roles and permissions, complete walkthroughs, examples by practice type, troubleshooting, FAQ and glossary. |
+| [Technical manual](docs/manual-tecnico.md) | Whoever installs or maintains it | Architecture diagrams, installation with screenshots, variables, email, two-step verification, backups, online payment, bot, AI assistant and technical glossary. |
+| [Operations](docs/OPERACION.md) | Whoever maintains it | Backups, monitoring and recovery. |
+| [Default decisions](docs/DECISIONES.md) | Whoever adapts it | Why it comes configured this way. |
 
 ---
 
@@ -202,7 +202,7 @@ flowchart LR
 
 The practice type changes the words across the whole system (menus, forms, help, public
 website and bot messages) and suggests values such as the length of appointments. How to
-add a new one: [technical manual](./docs/manual-tecnico.md#13-agregar-un-nicho-tipo-de-práctica).
+add a new one: [technical manual](docs/manual-tecnico.md#13-agregar-un-nicho-tipo-de-práctica).
 
 ---
 
@@ -217,17 +217,17 @@ or Render). All of them have a free plan to get started. Read the
    replace `AzahidGarcia` in the button links with your username.
 2. **Create a Supabase project** (free) at [supabase.com](https://supabase.com).
    Keep the database password somewhere safe.
-3. **Create the database.** Open [`supabase/instalacion-completa.sql`](./supabase/instalacion-completa.sql),
+3. **Create the database.** Open [`supabase/instalacion-completa.sql`](supabase/instalacion-completa.sql),
    copy all of it, paste it into Supabase > **SQL Editor** and click **Run**, only once.
    It should finish without errors.
 4. **Adjust Supabase** (two minutes). In *Authentication > Sign In / Providers*, turn
    off **Allow new users to sign up** (the coordination team creates the accounts). In
    *URL Configuration*, enter your site's address. Details in the
-   [technical manual, 4.1](./docs/manual-tecnico.md#41-supabase).
+   [technical manual, 4.1](docs/manual-tecnico.md#41-supabase).
 5. **Copy your Supabase keys** from *Project Settings > API*: the project URL, the
    `anon` key and the `service_role` key (this one is secret).
 6. **Publish the site** with a button and fill in the variables it asks for
-   (what each one means: [variables](./docs/manual-tecnico.md#5-variables-de-entorno)):
+   (what each one means: [variables](docs/manual-tecnico.md#5-variables-de-entorno)):
 
    [![Deploy to Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAzahidGarcia%2Fconsultorio-abierto-v1&root-directory=web&project-name=consultorio&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,NEXT_PUBLIC_SITE_URL,CLAVE_INSTALACION,NEXT_PUBLIC_NICHO,NEXT_PUBLIC_NOMBRE_ORGANIZACION&envDefaults=%7B%22NEXT_PUBLIC_NICHO%22%3A%22generico%22%7D&envDescription=Llaves%20de%20tu%20proyecto%20de%20Supabase%2C%20la%20direcci%C3%B3n%20del%20sitio%2C%20una%20clave%20para%20%2Finstalar%2C%20el%20tipo%20de%20pr%C3%A1ctica%20y%20el%20nombre.&envLink=https%3A%2F%2Fgithub.com%2FAzahidGarcia%2Fconsultorio-abierto-v1%2Fblob%2Fmain%2Fdocs%2Fmanual-tecnico.md%235-variables-de-entorno) [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AzahidGarcia/consultorio-abierto-v1)
 
@@ -244,12 +244,12 @@ or Render). All of them have a free plan to get started. Read the
 
    | 7. The `/instalar` check | 8. First account |
    |---|---|
-   | ![Installation check](./docs/img/instalacion/instalar-1-revision.png) | ![Creating the coordination account](./docs/img/instalacion/instalar-2-formulario.png) |
+   | ![Installation check](docs/img/instalacion/instalar-1-revision.png) | ![Creating the coordination account](docs/img/instalacion/instalar-2-formulario.png) |
 9. **Set up your practice** in the panel: *Settings > Parameters* (*Configuración >
    Parámetros*: session length, split percentage, business hours), rooms, professionals
    and team accounts.
 10. **Set up email** so that "I forgot my password" (*Olvidé mi contraseña*) works
-    ([technical manual, section 6](./docs/manual-tecnico.md#6-correo-recuperar-contraseña)).
+    ([technical manual, section 6](docs/manual-tecnico.md#6-correo-recuperar-contraseña)).
 11. **(Optional) Turn on online payment**: [Online payment](#online-payment-optional).
 
 Before you open to the public, fill in the details for the privacy notice
@@ -269,7 +269,7 @@ the free plans say today (checked on December 18, 2026):
 | Netlify Free | 300 credits a month with a hard limit and no automatic top-up; Netlify describes it as ideal for small experiments. Its pricing page doesn't mention commercial use. | [Pricing](https://netlify.com/pricing) and [credit-based plans](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) |
 
 Supabase Free has limits too (for example, it pauses the project after a week without
-activity and doesn't make backups): see the [technical manual, section 2](./docs/manual-tecnico.md#2-stack-gratuito-y-sus-límites).
+activity and doesn't make backups): see the [technical manual, section 2](docs/manual-tecnico.md#2-stack-gratuito-y-sus-límites).
 
 ### Online payment (optional)
 
@@ -287,7 +287,7 @@ To turn it on:
 From then on, each client's profile shows **Create payment link** (*Crear liga de pago*).
 You send the link by WhatsApp or email. When the provider confirms the payment, it is
 recorded with the same split as a bank transfer. Step by step, with test mode:
-[technical manual, Online payment](./docs/manual-tecnico.md#14-pago-en-línea-opcional).
+[technical manual, Online payment](docs/manual-tecnico.md#14-pago-en-línea-opcional).
 
 ---
 
@@ -382,7 +382,7 @@ Sample users (you sign in with a **username**; they all use the password
 In Supabase Auth, add `http://localhost:3000/**` to the *Redirect URLs* (for password
 recovery) and turn on *Secure password change*. In production, the recovery email needs
 your own SMTP server: see the
-[technical manual](./docs/manual-tecnico.md#6-correo-recuperar-contraseña).
+[technical manual](docs/manual-tecnico.md#6-correo-recuperar-contraseña).
 
 ### WhatsApp bot (optional)
 
@@ -436,11 +436,11 @@ npm run impacto -- <nombreDeLaFuncion>   # full chain of what calls it and which
 npm run mapa                              # regenerates docs/MAPA.md (also lists SQL functions, triggers, policies and .rpc())
 ```
 
-[docs/MAPA.md](./docs/MAPA.md) is generated automatically, and CI fails if it is out of date. That way, every change to a rule leaves a record of what it affects in the same commit.
+[docs/MAPA.md](docs/MAPA.md) is generated automatically, and CI fails if it is out of date. That way, every change to a rule leaves a record of what it affects in the same commit.
 
 ### Operations
 
-Backups, monitoring, recovery and data retention: [docs/OPERACION.md](./docs/OPERACION.md).
+Backups, monitoring, recovery and data retention: [docs/OPERACION.md](docs/OPERACION.md).
 There is an encrypted daily backup with GitHub Actions, which comes turned off (`.github/workflows/respaldo.yml`).
 Before you open the system to the public, fill in the details for the privacy notice (`NEXT_PUBLIC_RAZON_SOCIAL`,
 `NEXT_PUBLIC_DOMICILIO`, `NEXT_PUBLIC_CORREO_PRIVACIDAD`) and **ask a lawyer to review it**:
@@ -451,11 +451,11 @@ the `/aviso-de-privacidad` page is a template.
 Authorization lives in two layers: role and ownership checks in every `/api` route, and RLS
 policies in Postgres (queries made within a session carry the user's JWT).
 The `045_oss_security_hardening.sql` migration documents the hardening that was applied.
-To report a vulnerability, see [SECURITY.md](./SECURITY.md).
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ### License
 
-[MIT](./LICENSE)
+[MIT](LICENSE)
 
 ### Support the project
 

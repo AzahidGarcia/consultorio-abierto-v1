@@ -1,5 +1,7 @@
 # Manual técnico · Consultorio Abierto
 
+**Español** · [English](en/manual-tecnico.md) · [简体中文](zh-CN/manual-tecnico.md) · [日本語](ja/manual-tecnico.md) · [Português](pt-BR/manual-tecnico.md) · [Deutsch](de/manual-tecnico.md)
+
 Para quien instala, despliega o mantiene Consultorio Abierto. Trae diagramas de
 la arquitectura y los flujos, y capturas reales de la instalación guiada. Las secciones 4
 y 14 se pueden seguir sin programar (solo con el navegador); el resto supone que

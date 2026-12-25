@@ -1,5 +1,7 @@
 # Decisiones por defecto
 
+**Español** · [English](en/DECISIONES.md) · [简体中文](zh-CN/DECISIONES.md) · [日本語](ja/DECISIONES.md) · [Português](pt-BR/DECISIONES.md) · [Deutsch](de/DECISIONES.md)
+
 Cómo viene configurado Consultorio Abierto al instalarlo y por qué. Cada decisión
 se puede cambiar sin tocar código (salvo donde se dice); aquí se explica dónde.
 Regla general: **el valor por defecto es el más seguro** y quien instala decide si

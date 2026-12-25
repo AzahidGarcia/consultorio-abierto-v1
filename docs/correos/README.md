@@ -1,5 +1,7 @@
 # Plantilla de correo en español
 
+**Español** · [English](../en/correos/README.md) · [简体中文](../zh-CN/correos/README.md) · [日本語](../ja/correos/README.md) · [Português](../pt-BR/correos/README.md) · [Deutsch](../de/correos/README.md)
+
 El sistema solo manda un correo de cuenta: el de **Olvidé mi contraseña**
 (las cuentas las crea coordinación y no necesitan confirmar el correo).
 

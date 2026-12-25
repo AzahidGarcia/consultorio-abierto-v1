@@ -1,5 +1,7 @@
 # Operación: respaldos, monitoreo y recuperación
 
+**Español** · [English](en/OPERACION.md) · [简体中文](zh-CN/OPERACION.md) · [日本語](ja/OPERACION.md) · [Português](pt-BR/OPERACION.md) · [Deutsch](de/OPERACION.md)
+
 Guía corta para quien mantiene una instalación en producción. Revísala una vez
 al mes y después de cualquier incidente.
 

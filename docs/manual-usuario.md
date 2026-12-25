@@ -1,5 +1,7 @@
 # Manual de usuario · Consultorio Abierto
 
+**Español** · [English](en/manual-usuario.md) · [简体中文](zh-CN/manual-usuario.md) · [日本語](ja/manual-usuario.md) · [Português](pt-BR/manual-usuario.md) · [Deutsch](de/manual-usuario.md)
+
 Guía para usar el sistema en el día a día, explicada para quien **no programa**.
 Cada tarea viene paso a paso, con capturas reales del sistema funcionando en
 computadora y en celular.
