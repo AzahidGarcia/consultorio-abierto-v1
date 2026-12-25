@@ -58,7 +58,7 @@ entre la organización y quien atiende; todo lo que cambia la agenda o el dinero
 | Formulario de solicitud de atención | Mi agenda y confirmar asistencia | Calendario con conflictos de sala y de profesional |
 | Liga de pago en línea (opcional) | Fichas con notas clínicas | Personas atendidas, profesionales y espacios |
 | Bot de WhatsApp (opcional) | Solicitudes de cambios a coordinación | Aprobaciones y nuevos ingresos |
-| Aviso de privacidad con tus datos | Mis pagos y estadística | Pagos, corte semanal y reportes exportables |
+| Aviso de privacidad con tus datos | Mis pagos y estadística | Pagos, corte semanal, reportes y exportación a CSV |
 | | Documentos y firma de PDFs | Recordatorios, parámetros y cuentas del sistema |
 | | | Editor de apariencia: colores, fuentes y secciones de inicio |
 | | Asistente de IA del panel (opcional) | Asistente de IA del panel (opcional) |
@@ -329,7 +329,7 @@ navegador y se puede agregar un acceso directo a la pantalla de inicio.
 | Carpeta | Qué es |
 |---|---|
 | `web/` | Next.js 16 (App Router): sitio público, panel de administración (`/admin/*`), portal de terapeutas (`/terapeuta/*`), rol de calendario (`/calendario`) y la API (`/api/*`). |
-| `bot/` | Bot de WhatsApp en Python 3.11 + FastAPI (vía Evolution API): confirmaciones y recordatorios 48/24 h. Opcional. |
+| `bot/` | Bot de WhatsApp en Python 3.11 + FastAPI (vía Evolution API): confirmaciones, recordatorio de cada sesión unas 48 h antes y aviso de pagos los lunes. Opcional. |
 | `supabase/migrations/` | Esquema de Postgres, RLS, funciones y buckets de Storage (001 → 051). |
 | `supabase/seed.sql` | Datos de ejemplo ficticios para desarrollo local. |
 | `supabase/instalacion-completa.sql` | Todas las migraciones en un archivo (generado con `npm run sql:instalacion`) para instalar sin CLI. |

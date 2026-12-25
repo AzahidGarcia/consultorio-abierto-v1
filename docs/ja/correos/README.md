@@ -1,4 +1,4 @@
-<!-- fuente: docs/correos/README.md 7560c240adb5 -->
+<!-- fuente: docs/correos/README.md 191feea0b2b5 -->
 # スペイン語のメールテンプレート
 
 [Español](../../correos/README.md) · [English](../../en/correos/README.md) · [简体中文](../../zh-CN/correos/README.md) · **日本語** · [Português](../../pt-BR/correos/README.md) · [Deutsch](../../de/correos/README.md)

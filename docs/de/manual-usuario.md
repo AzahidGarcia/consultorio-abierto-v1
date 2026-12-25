@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-usuario.md b975f02ee307 -->
+<!-- fuente: docs/manual-usuario.md 9f687a1bfae2 -->
 # Benutzerhandbuch · Consultorio Abierto
 
 [Español](../manual-usuario.md) · [English](../en/manual-usuario.md) · [简体中文](../zh-CN/manual-usuario.md) · [日本語](../ja/manual-usuario.md) · [Português](../pt-BR/manual-usuario.md) · **Deutsch**
@@ -45,7 +45,7 @@ laufenden System am Computer und am Handy.
 |---|---|---|
 | suchst Hilfe oder Beratung | [5. Öffentliche Website](#5-öffentliche-website-für-menschen-die-hilfe-suchen) | [14. Häufige Fragen](#14-häufige-fragen) |
 | bist Therapeutin oder Therapeut | [4. Anmelden](#4-anmelden-passwort-und-zwei-faktor-authentifizierung) und [6. Portal für Fachkräfte](#6-portal-für-fachkräfte) | [9. Abläufe](#9-vollständige-abläufe-anwendungsbeispiele) |
-| arbeitest in der Koordination | [3. Rollen](#3-rollen-und-berechtigungen) und [7. Bereich der Koordination](#7-bereich-der-koordination) | Alles Übrige |
+| arbeitest in der Koordination | [3. Rollen](#3-rollen-und-berechtigungen) und [7. Bereich der Koordination](#7-bereich-der-koordination) | Den Rest |
 | bist für die Finanzen zuständig oder sitzt im Vorstand | [8. Rolle Lesen](#8-die-rollen-lesen-und-kalender) | [7.10 Berichte](#710-berichte-und-export) |
 
 Das bedeuten die hervorgehobenen Hinweise:
@@ -109,7 +109,7 @@ flowchart LR
 | Anfrageformular | Meine Anträge | Freigaben |
 | Kontakt | Meine Zahlungen | Zahlungen |
 | Datenschutzhinweise | Räume und Veranstaltungen | Räume, Veranstaltungen und Erinnerungen |
-| Anmelden / Passwort zurücksetzen | Dokumente | Berichte und Export |
+| Anmelden / Passwort zurücksetzen | Dokumente | Berichte |
 | | Meine Statistik | Bot-Simulator |
 | | Mein Konto | Systemparameter |
 | | Hilfe | Benutzerkonten · Hilfe · Erscheinungsbild |
@@ -126,7 +126,7 @@ der Installation).
 | Klientin oder Klient (Patient) | Wer behandelt oder beraten wird | Öffentliche Website und WhatsApp | Hat kein Konto. Stellt eine Anfrage, bezahlt und bekommt Erinnerungen. |
 | Therapeutische Fachkraft | Wer die Sitzungen gibt | `/terapeuta` | Sieht **nur** die ihr zugewiesenen Personen, bestätigt Sitzungen, schreibt Notizen und **beantragt** Änderungen. |
 | Koordination | Wer verwaltet | `/admin` | Alles: Kalender, Personen, Fachkräfte, Zahlungen, Freigaben, Einstellungen und Konten. |
-| Lesen | Finanzen, Vorstand, Prüfung | `/admin/reportes` | Sieht nur Berichte und exportiert sie. Ändert nichts. |
+| Lesen | Finanzen, Vorstand, Prüfung | `/admin/reportes` | Sieht nur Berichte. Exportiert und ändert nichts. |
 | Kalender | Wer Räume oder Veranstaltungen organisiert | `/calendario` | Sieht den Kalender und beantragt Veranstaltungen. |
 
 ### Wer darf was?
@@ -141,7 +141,7 @@ der Installation).
 | Tarif ändern, Betreuung abschließen, neu zuweisen | Beantragt | ✅ | — | — |
 | Anträge freigeben oder ablehnen | — | ✅ | — | — |
 | Berichte sehen | Die eigenen | ✅ | ✅ | — |
-| CSV exportieren | — | ✅ | ✅ | — |
+| CSV exportieren | — | ✅ | — | — |
 | Konten anlegen und Parameter ändern | — | ✅ | — | — |
 | Erscheinungsbild ändern (Farben, Schriften, Startseite) | — | ✅ | — | — |
 | KI-Assistent benutzen² | ✅ | ✅ | ✅ | ✅ |
@@ -275,7 +275,7 @@ ihrem Ansatz und ihren Schwerpunkten.
 3. Beschreibe kurz dein Anliegen.
 4. Nenne einen Notfallkontakt.
 5. Wenn du Wünsche hast, wähle eine Fachkraft und Tage aus.
-6. Stimme den Datenschutzhinweisen zu und klicke auf **Senden**.
+6. Stimme den Datenschutzhinweisen zu und klicke auf **Absenden**.
 
 Deine Anfrage kommt bei der Koordination als **Neuaufnahme** an (siehe [7.5](#75-freigaben-und-neuaufnahmen)), und sie meldet sich bei dir.
 
@@ -487,7 +487,7 @@ Farbe ihrer Fachkraft.
 4. Klicke auf **Sitzung anlegen**.
 
 **Eine Serie anlegen** (zum Beispiel jeden Montag um 10:00 Uhr): Klicke auf **Serie planen**
-und wähle, alle wie viele Wochen sie stattfindet und wie viele Sitzungen es werden sollen.
+und lege fest, in welchem Wochenabstand sie stattfindet und wie viele Sitzungen es werden sollen.
 Bevor du sie anlegst, siehst du, wie viele tatsächlich entstehen.
 
 > [!TIP]
@@ -502,7 +502,7 @@ Bevor du sie anlegst, siehst du, wie viele tatsächlich entstehen.
 | ![Liste der Nutzer:innen](../img/escritorio/admin-pacientes.png) | ![Vollständiges Datenblatt in der Koordination](../img/escritorio/admin-ficha.png) |
 
 Personen aufnehmen, bearbeiten und die Betreuung abschließen. Der **Rufname** erscheint im
-Kalender und in WhatsApp. Der Status **abgeschlossen** archiviert, ohne zu löschen. Das
+Kalender und in WhatsApp. Der Status **Abgeschlossen** archiviert, ohne zu löschen. Das
 Datenblatt der Koordination zeigt außerdem den Verlauf der Notizen, die Herkunft (Formular,
 WhatsApp) und die Dokumente, die noch fehlen (zum Beispiel der INE, der mexikanische Ausweis,
 oder die Vereinbarung).
@@ -530,7 +530,7 @@ Jede Karte zeigt **Vorher** und **Beantragt**, wer den Antrag gestellt hat und w
 | Eine Serie | Es legt alle Sitzungen der Serie an. |
 | Eine Sitzung | Es verwirft von selbst die Raumreservierungen, die sich damit überschnitten haben. |
 | Eine Tarifänderung | Es speichert den neuen Tarif im Datenblatt. |
-| Einen Abschluss | Es setzt die Person auf „abgeschlossen“; ihr Verlauf bleibt erhalten. |
+| Einen Abschluss | Es setzt die Person auf den Status **Abgeschlossen**; ihr Verlauf bleibt erhalten. |
 | Eine Neuaufnahme | Es legt die Person an; danach weist du ihr eine Fachkraft und einen Tarif zu. |
 
 Abgelehntes bleibt mit der Begründung im **Verlauf** stehen. Mit **Vorab freigeben**
@@ -573,7 +573,7 @@ flowchart LR
 
 ![Erinnerungen](../img/escritorio/admin-recordatorios.png)
 
-Was der WhatsApp-Assistent von selbst verschickt (montags um 9:00 Uhr die Zahlungen der Woche;
+Hier siehst du, was der WhatsApp-Assistent von selbst verschickt (montags um 9:00 Uhr die Zahlungen der Woche;
 stündlich die Sitzungen der nächsten 48 Stunden), und deine internen Erinnerungen.
 
 ### 7.9 Bot-Simulator
@@ -587,13 +587,19 @@ Probiere Unterhaltungen mit dem WhatsApp-Assistenten aus, ohne echte Daten anzur
 ![Berichte](../img/escritorio/admin-reportes.png)
 
 Übersichten pro Woche oder Monat: Sitzungen, Einnahmen, Anwesenheit und Abrechnung je
-Fachkraft (Bruttoanteil, Bargeldschuld und auszuzahlender Nettobetrag). **Exportieren** lädt
-eine CSV-Datei herunter.
+Fachkraft (Bruttoanteil, Bargeldschuld und auszuzahlender Nettobetrag). Einen Button
+zum Exportieren gibt es auf dieser Seite nicht.
+
+Als CSV exportieren kann nur die Koordination. Die Buttons findest du auf den einzelnen Seiten:
+**Sitzungen exportieren** im *Kalender*, **Veranstaltungen exportieren** unter
+*Veranstaltungen*, **CSV exportieren** unter *Therapeut:innen* und *Nutzer:innen* und
+**Exportieren** unter *Zahlungen*.
 
 > [!WARNING]
 > Die CSV-Dateien enthalten personenbezogene Daten. Jeder Export wird im Audit-Log
-> festgehalten. Bewahre sie verschlüsselt auf und lösche sie, sobald du sie nicht mehr
-> brauchst. Standardmäßig enthalten sie weder Anliegen noch Notizen oder Notfallkontakt.
+> festgehalten, nur der unter *Zahlungen* nicht, denn der entsteht direkt in deinem Browser.
+> Bewahre die Dateien verschlüsselt auf und lösche sie, sobald du sie nicht mehr brauchst.
+> Standardmäßig enthalten sie weder Anliegen noch Notizen oder Notfallkontakt.
 
 ### 7.11 Systemparameter
 
@@ -699,7 +705,7 @@ flowchart LR
 
 | Rolle | Zugang zu | Kann | Kann nicht |
 |---|---|---|---|
-| Lesen | Berichte | Zahlen ansehen, nach Datum filtern und exportieren | Irgendwelche Daten ändern |
+| Lesen | Berichte | Zahlen ansehen und nach Datum filtern | Daten exportieren oder ändern |
 | Kalender | `/calendario` | Den Kalender sehen und Veranstaltungen beantragen | Akten oder Zahlungen sehen |
 
 Beide können unter `/seguridad` die Zwei-Faktor-Authentifizierung aktivieren.
@@ -748,14 +754,14 @@ sequenceDiagram
 
 1. Die Koordination prüft unter *Zahlungen*, ob noch ungeprüfte Überweisungen übrig sind.
 2. Ana sieht im *Dashboard* nach, dass sie keine Sitzungen **ohne Notiz** hat.
-3. Die Koordination öffnet *Berichte* › Woche › Abrechnung je Fachkraft und exportiert die CSV.
+3. Die Koordination öffnet *Zahlungen*, wählt die Woche und klickt auf **Exportieren**: In der CSV-Datei steht zu jeder Zahlung der Anteil der Fachkraft.
 4. Jede Fachkraft sieht ihren Nettobetrag unter *Meine Zahlungen*.
 
 ---
 
 ## 10. An deine Praxis anpassen: Beispiele je Branche
 
-Das System passt zu jeder Praxis, die mit Terminen und eigenen Tarifen pro Person arbeitet. Wer
+Das System passt zu jeder Praxis, die mit Terminen und individuellen Tarifen arbeitet. Wer
 es installiert, wählt die Branche mit einer einzigen Einstellung (`NEXT_PUBLIC_NICHO`, siehe
 technisches Handbuch). Es ändern sich die Bezeichnungen, die Status, die Hilfe und die
 Startseite; die Funktionen bleiben gleich.
@@ -774,7 +780,7 @@ Startseite; die Funktionen bleiben gleich.
 
 | Praxis | So nutzt sie das System |
 |---|---|
-| **Gemeindenahes Zentrum für Psychologie** | Eigene Tarife je nach Situation der Person, Aufteilung 80/20 mit dem Verein, eingeschaltete Spenden und ein WhatsApp-Bot für Belege. |
+| **Gemeindenahes Zentrum für Psychologie** | Individuelle Tarife je nach Situation der Person, Aufteilung 80/20 mit dem Verein, eingeschaltete Spenden und ein WhatsApp-Bot für Belege. |
 | **Praxis für Ernährungsberatung** | Eine Spezialistin plant Beratungen im Zweiwochentakt als Serie alle 2 Wochen; in der Verlaufsnotiz stehen Gewicht und Ziele; bezahlt wird per Zahlungslink vor jeder Beratung. |
 | **Praxis für Physiotherapie** | Drei Räume und fünf Fachkräfte; der Kalender verhindert, dass ein Raum doppelt belegt wird; zu jeder Sitzung gibt es eine Behandlungsnotiz; die Koordination sieht die Anwesenheit je Fachkraft unter „Berichte“. |
 | **Nachhilfezentrum** | Schülerinnen und Schüler haben wöchentlich Unterricht, in Unterrichtsräumen oder im unbegrenzten virtuellen Raum; die Lehrkräfte bestätigen die Anwesenheit und schreiben Lernstandsnotizen für die Familien. |
@@ -895,7 +901,7 @@ Tab schließt.
 |---|---|
 | Koordination | „Wie erfasse ich eine Zahlung?“, „Was bedeutet ‚Pausiert‘?“, „Wie plane ich eine wöchentliche Serie von Sitzungen?“, „Schreib eine Mitteilung, dass wir vom 24. bis 26. Dezember wegen Ferien geschlossen haben.“ |
 | Fachkraft | „Wie bestätige ich einen Termin?“, „Was passiert, wenn ich die klinische Notiz nicht schreibe?“, „Hilf mir, eine Erinnerung an die Sitzung morgen um 17 Uhr zu schreiben.“ |
-| Lesen | „Wie exportiere ich einen Bericht?“, „Was zeigt die Wochenabrechnung?“ |
+| Lesen | „Was bedeuten die kostenlosen Tarife im Bericht?“, „Was zeigt die Wochenabrechnung?“ |
 | Kalender | „Wie beantrage ich eine Veranstaltung?“, „Wer gibt meine Veranstaltungsanträge frei?“ |
 
 In anderen Arten von Praxen verwendet der Assistent deren Wörter: in der Ernährungsberatung
@@ -939,7 +945,7 @@ welcher Seite du gerade bist.
   dass er noch aktiviert werden muss und was zu prüfen ist. Aktivieren kann ihn, wer das System
   installiert hat (technisches Handbuch, *KI-Assistent*). Das übrige Team sieht den Button nicht.
 - **„Das geht zu schnell“:** Jede Person kann 20 Fragen pro Minute stellen. Warte eine Minute.
-- **„Der Assistent konnte nicht antworten“:** Sag Bescheid, wer das System verwaltet; die
+- **„Der Assistent konnte nicht antworten“:** Sag der Person Bescheid, die das System verwaltet; die
   Ursache liegt in der Konfiguration des Anbieters.
 
 ---
@@ -950,7 +956,7 @@ welcher Seite du gerade bist.
 |---|---|---|
 | „Benutzername oder Passwort falsch“ | Du hast die E-Mail-Adresse statt des Benutzernamens eingegeben, oder Groß- und Kleinschreibung stimmen nicht | Nimm deinen **Benutzernamen**; weißt du ihn nicht mehr, frag die Koordination. |
 | „Zu viele Versuche“ | Viele Fehlversuche hintereinander | Warte 15 Minuten oder bitte um ein temporäres Passwort. |
-| Die E-Mail zum Zurücksetzen kommt nicht an | Spam, oder die E-Mail ist nicht eingerichtet | Sieh im Spam nach; ist sie dort nicht, bitte die Koordination um ein temporäres Passwort. |
+| Die E-Mail zum Zurücksetzen kommt nicht an | Sie liegt im Spam, oder der E-Mail-Versand ist nicht eingerichtet | Sieh im Spam nach; ist sie dort nicht, bitte die Koordination um ein temporäres Passwort. |
 | „Der Code stimmt nicht“ (Zwei-Faktor-Authentifizierung) | Der Code hat schon gewechselt, oder die Uhrzeit am Handy ist falsch | Nimm den aktuellen Code und stelle die Uhrzeit am Handy auf automatisch. Nach 5 Versuchen warte 5 Minuten. |
 | „Dein Konto ist inaktiv“ | Die Koordination hat das Konto deaktiviert | Bitte sie, es wieder zu aktivieren. |
 | Die gewünschte Uhrzeit wird nicht angezeigt | Der Raum ist schon belegt | Wähle einen anderen Raum oder den virtuellen Raum. |
@@ -972,7 +978,7 @@ welcher Seite du gerade bist.
 
 **Was ist, wenn ich beim Bestätigen einer Sitzung einen Fehler mache?** Bitte die Koordination, ihn zu korrigieren; die Änderung steht danach im Audit-Log.
 
-**Werden die Daten gelöscht, wenn die Betreuung einer Person abgeschlossen wird?** Nein. Die Person wird mit ihrem Verlauf archiviert (abgeschlossen).
+**Werden die Daten gelöscht, wenn die Betreuung einer Person abgeschlossen wird?** Nein. Die Person wird mit ihrem Verlauf archiviert (Status **Abgeschlossen**).
 
 **Warum kann eine Fachkraft Termine nicht direkt anlegen?** Damit Kalender und Geld noch einmal von der Koordination geprüft werden.
 
@@ -1013,6 +1019,6 @@ welcher Seite du gerade bist.
 | Saldoregelung | Was mit dem Bargeld passiert, das eine Fachkraft kassiert (übertragen oder ausgleichen). |
 | Vorab freigeben | Jemanden, der sich über WhatsApp melden wird, im Voraus hinterlegen, damit der Assistent die Person aufnimmt. |
 | Aufteilung | Wie sich jede Zahlung zwischen Organisation und Fachkraft aufteilt. |
-| Serie | Sitzungen, die sich im Abstand einer festen Zahl von Wochen wiederholen, am selben Tag und zur selben Uhrzeit. |
+| Serie | Sitzungen, die sich in einem festen Wochenabstand wiederholen, am selben Tag und zur selben Uhrzeit. |
 | Thema | Kombination aus Farben, Schriften und Ecken, die du unter *Erscheinungsbild* auswählst. |
 | Zwei-Faktor-Authentifizierung | Code vom Handy, der zusätzlich zum Passwort abgefragt wird. |

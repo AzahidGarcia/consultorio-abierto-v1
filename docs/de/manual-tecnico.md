@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-tecnico.md dceaed516e24 -->
+<!-- fuente: docs/manual-tecnico.md 8df06d9c8778 -->
 # Technisches Handbuch · Consultorio Abierto
 
 [Español](../manual-tecnico.md) · [English](../en/manual-tecnico.md) · [简体中文](../zh-CN/manual-tecnico.md) · [日本語](../ja/manual-tecnico.md) · [Português](../pt-BR/manual-tecnico.md) · **Deutsch**
@@ -872,7 +872,7 @@ flowchart TD
 | Farben, Schriften, Themen | `web/src/config/apariencia.ts`, `web/src/app/globals.css`, `web/src/lib/fuentes.ts` | Kontrast 4,5:1 (`npm test` ausführen), Tokens statt fester Farben |
 | Texte der Website, Bezeichnungen im System | `web/src/config/nichos.ts`, `web/src/config/site.ts`, `web/src/lib/labels.ts` | Die Textregeln am Anfang von `nichos.ts` (Substantive, die in beiden Geschlechtern gleich sind, `sesion` feminin) |
 | Neue Art der Praxis (Branche) | `web/src/config/nichos.ts` und Abschnitt [13](#13-eine-branche-hinzufügen-art-der-praxis) | Ein komplettes Preset kopieren; es in `PRESETS` und in `NichoId` eintragen |
-| Ein neues Feld (im Datenblatt oder im Formular) | Die Seite in `web/src/app/...`, ihre Route in `web/src/app/api/...`, die Validierung in `web/src/lib/validation/`, eine neue Migration in `supabase/migrations/` | Neue nummerierte Migration (die alten nicht bearbeiten), RLS auf der Spalte, `npm run sql:instalacion` |
+| Ein neues Feld (im Datenblatt oder im Formular) | Die Seite in `web/src/app/...`, ihre Route in `web/src/app/api/...`, die Validierung in `web/src/lib/validation/`, eine neue Migration in `supabase/migrations/` | Neue nummerierte Migration (die alten nicht bearbeiten), RLS-Policies, die die neue Spalte abdecken, `npm run sql:instalacion` |
 | Ein Ablauf (Freigaben, Zahlungen, Kalender) | `docs/MAPA.md`, `web/src/lib/domain/`, die API-Route und ihre Tests in `web/tests/` | Die Regel gehört nach `lib/domain/` und braucht einen Test; nichts mit Geld ohne Freigabe |
 
 > [!WARNING]
@@ -884,45 +884,45 @@ flowchart TD
 **Farben**
 
 ```text
-Uso Consultorio Abierto (Next.js + Tailwind 4). Te paso web/src/config/apariencia.ts.
-Agrega un tema "Olivo" para un consultorio de nutrición: acento verde olivo, fondo
-arena claro, títulos con Fraunces y texto con Manrope. Respeta el formato de TEMAS
-y que el contraste sea de 4.5:1 o más (texto sobre fondo y tarjetas, fondo sobre acento).
-Solo cambia ese archivo y comenta lo que agregues.
+Ich nutze Consultorio Abierto (Next.js + Tailwind 4). Hier ist web/src/config/apariencia.ts.
+Füge ein Thema „Olivo“ für eine Praxis für Ernährungsberatung hinzu: Akzent in Olivgrün,
+Hintergrund in hellem Sand, Überschriften in Fraunces und Text in Manrope. Halte dich an das
+Format von TEMAS und an einen Kontrast von mindestens 4,5:1 (Text auf Hintergrund und Karten,
+Hintergrund auf Akzent). Ändere nur diese Datei und kommentiere, was du hinzufügst.
 ```
 
 **Texte**
 
 ```text
-Te paso web/src/config/nichos.ts. Reescribe el bloque `sitio` del preset `nutricion`
-para un consultorio en Puebla que atiende a deportistas. Tono cercano y claro, sin
-promesas médicas. Respeta las reglas de redacción del comentario al inicio del archivo.
+Hier ist web/src/config/nichos.ts. Schreib den Block `sitio` des Presets `nutricion` neu,
+für eine Praxis in Puebla, die Sportlerinnen und Sportler betreut. Nahbarer, klarer Ton, keine
+Heilversprechen. Halte dich an die Textregeln im Kommentar am Anfang der Datei.
 ```
 
 **Neue Branche**
 
 ```text
-Quiero usar Consultorio Abierto para una escuela de música. Te paso nichos.ts y la
-sección "Agregar un nicho" del manual técnico. Crea el preset `musica` (alumno,
-maestro, clase, salón, nota de avance), agrégalo a PRESETS y NichoId, y dime qué
-pruebas correr.
+Ich möchte Consultorio Abierto für eine Musikschule verwenden. Hier sind nichos.ts und der
+Abschnitt „Eine Branche hinzufügen“ aus dem technischen Handbuch. Erstelle das Preset `musica`
+(Schüler, Lehrkraft, Unterricht, Unterrichtsraum, Lernstandsnotiz), trage es in PRESETS und
+NichoId ein und sag mir, welche Tests ich ausführen soll.
 ```
 
 **Neues Feld**
 
 ```text
-Necesito guardar "¿Cómo nos conociste?" en las solicitudes de atención. Te paso
-solicitud-form.tsx, la ruta app/api/intake/route.ts y su validación. Propón primero
-un plan (migración nueva, validación, formulario, ficha). Después escribe el código
-con comentarios, una migración numerada después de la última y una prueba.
+Ich möchte in den Anfragen speichern, wie jemand auf uns aufmerksam geworden ist. Hier sind
+solicitud-form.tsx, die Route app/api/intake/route.ts und ihre Validierung. Schlag zuerst
+einen Plan vor (neue Migration, Validierung, Formular, Datenblatt). Schreib danach den Code
+mit Kommentaren, eine Migration mit der nächsten freien Nummer und einen Test.
 ```
 
 **Ablauf**
 
 ```text
-Te paso docs/MAPA.md y web/src/lib/domain/reglas-pago.ts con sus pruebas. Quiero
-que las sesiones gratuitas no generen corte para la terapeuta. Explica qué archivos
-afecta según el mapa antes de cambiar nada.
+Hier sind docs/MAPA.md und web/src/lib/domain/reglas-pago.ts mit den Tests. Ich möchte,
+dass kostenlose Sitzungen nicht in die Abrechnung der Fachkraft einfließen. Erkläre anhand
+der Karte, welche Dateien betroffen sind, bevor du etwas änderst.
 ```
 
 ### So prüfst du, was die KI geändert hat

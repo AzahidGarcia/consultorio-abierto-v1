@@ -258,7 +258,7 @@ cambio primero en pruebas.
       'correo@tu-dominio.org', '5215500000000', true);
    ```
 3. Entra con el usuario `coordinacion`; el sistema pedirá cambiar la contraseña.
-   Desde ahí crea las demás cuentas en *Usuarios*.
+   Desde ahí crea las demás cuentas en *Cuentas del sistema*.
 
 ### 4.3 Web
 
@@ -391,7 +391,7 @@ funciona en el mismo navegador donde se pidió.
 **Confirmación de cuenta:** no aplica. Coordinación crea las cuentas ya confirmadas
 (`email_confirm: true` en `web/src/app/api/users/route.ts`) con contraseña temporal.
 
-**Mientras no haya SMTP**, coordinación puede asignar contraseñas temporales en *Usuarios*.
+**Mientras no haya SMTP**, coordinación puede asignar contraseñas temporales en *Cuentas del sistema*.
 
 ---
 
@@ -867,7 +867,7 @@ flowchart TD
 | Colores, fuentes, temas | `web/src/config/apariencia.ts`, `web/src/app/globals.css`, `web/src/lib/fuentes.ts` | Contraste 4.5:1 (corre `npm test`), usar tokens y no colores fijos |
 | Textos del sitio, palabras del sistema | `web/src/config/nichos.ts`, `web/src/config/site.ts`, `web/src/lib/labels.ts` | Reglas de redacción al inicio de `nichos.ts` (sustantivos sin género, `sesion` femenino) |
 | Nuevo tipo de práctica (nicho) | `web/src/config/nichos.ts` y la sección [13](#13-agregar-un-nicho-tipo-de-práctica) | Copiar un preset completo; agregarlo a `PRESETS` y a `NichoId` |
-| Un campo nuevo (en la ficha o el formulario) | La pantalla en `web/src/app/...`, su ruta en `web/src/app/api/...`, la validación en `web/src/lib/validation/`, una migración nueva en `supabase/migrations/` | Migración nueva numerada (no editar las viejas), RLS en la columna, `npm run sql:instalacion` |
+| Un campo nuevo (en la ficha o el formulario) | La pantalla en `web/src/app/...`, su ruta en `web/src/app/api/...`, la validación en `web/src/lib/validation/`, una migración nueva en `supabase/migrations/` | Migración nueva numerada (no editar las viejas), políticas RLS que cubran la columna nueva, `npm run sql:instalacion` |
 | Un flujo (aprobaciones, pagos, agenda) | `docs/MAPA.md`, `web/src/lib/domain/`, la ruta de API y sus pruebas en `web/tests/` | Que la regla viva en `lib/domain/` y tenga prueba; nada de dinero sin aprobación |
 
 > [!WARNING]

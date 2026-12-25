@@ -1,10 +1,10 @@
-<!-- fuente: README.md 308a8e036235 -->
+<!-- fuente: README.md 666257a31801 -->
 # Consultorio Abierto
 
 [Español](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Português](README.pt-BR.md) · **Deutsch**
 
-> Die App, die Handbücher und die verlinkten Screenshots sind noch auf Spanisch
-> und werden gerade übersetzt. Klingt hier etwas schief? Dann eröffne bitte ein
+> Die Handbücher gibt es schon auf Deutsch. Die App selbst und die Screenshots
+> sind vorerst noch auf Spanisch. Klingt hier etwas schief? Dann eröffne bitte ein
 > Issue mit deinem Korrekturvorschlag.
 
 ![Ein Behandlungsraum mit zwei Sesseln, daneben der Wochenkalender der Koordination mit Beispieldaten](docs/img/portada.png)
@@ -66,7 +66,7 @@ von der Koordination **freigegeben**.
 | Anfrageformular | Mein Kalender und Anwesenheit bestätigen | Kalender, der Konflikte bei Räumen und Fachkräften zeigt |
 | Link zur Online-Zahlung (optional) | Datenblätter mit klinischen Notizen | Klientinnen und Klienten, Fachkräfte und Räume |
 | WhatsApp-Bot (optional) | Änderungsanträge an die Koordination | Freigaben und Neuaufnahmen |
-| Datenschutzhinweise mit deinen Angaben | Meine Zahlungen und Statistik | Zahlungen, Wochenabrechnung und exportierbare Berichte |
+| Datenschutzhinweise mit deinen Angaben | Meine Zahlungen und Statistik | Zahlungen, Wochenabrechnung, Berichte und CSV-Export |
 | | Dokumente und Unterschreiben von PDFs | Erinnerungen, Parameter und Benutzerkonten |
 | | | Editor für das Erscheinungsbild: Farben, Schriften und Bereiche der Startseite |
 | | KI-Assistent im Verwaltungsbereich (optional) | KI-Assistent im Verwaltungsbereich (optional) |
@@ -99,7 +99,7 @@ Browser ([Voraussetzungen](#voraussetzungen-und-kompatible-geräte)).
 |---|---|---|---|
 | <img src="docs/img/celular/publico-inicio.png" width="180" alt="Öffentliche Website am Handy"> | <img src="docs/img/celular/publico-solicitud.png" width="180" alt="Anfrageformular am Handy"> | <img src="docs/img/celular/terapeuta-mi-agenda.png" width="180" alt="Kalender am Handy"> | <img src="docs/img/celular/terapeuta-ficha.png" width="180" alt="Datenblatt am Handy"> |
 
-Alle Seiten sind im [Benutzerhandbuch](docs/manual-usuario.md) Schritt für Schritt erklärt.
+Alle Seiten sind im [Benutzerhandbuch](docs/de/manual-usuario.md) Schritt für Schritt erklärt.
 
 ---
 
@@ -118,8 +118,8 @@ aktualisiert sich in wenigen Sekunden.
 
 | Wer | Was sich ändern lässt | Wo |
 |---|---|---|
-| Ohne Programmieren | Thema, 6 Farben, Schrift für Überschriften und Text, Großschreibung, Ecken, Reihenfolge und Sichtbarkeit der Bereiche auf der Startseite | Panel → Erscheinungsbild ([Handbuch](docs/manual-usuario.md#714-apariencia-colores-fuentes-y-secciones-de-inicio)) |
-| Mit Programmieren | Neue Themen, neue Schriften, neue Bereiche für die Startseite, Design-Tokens | `web/src/config/apariencia.ts`, `web/src/app/globals.css`, `web/src/lib/fuentes.ts` ([technisches Handbuch](docs/manual-tecnico.md#18-apariencia-temas-y-tokens-de-diseño)) |
+| Ohne Programmieren | Thema, 6 Farben, Schrift für Überschriften und Text, Großschreibung, Ecken, Reihenfolge und Sichtbarkeit der Bereiche auf der Startseite | Panel → Erscheinungsbild ([Handbuch](docs/de/manual-usuario.md#714-erscheinungsbild-farben-schriften-und-bereiche-der-startseite)) |
+| Mit Programmieren | Neue Themen, neue Schriften, neue Bereiche für die Startseite, Design-Tokens | `web/src/config/apariencia.ts`, `web/src/app/globals.css`, `web/src/lib/fuentes.ts` ([technisches Handbuch](docs/de/manual-tecnico.md#18-erscheinungsbild-themen-und-design-tokens)) |
 
 Der Editor warnt, wenn eine Farbe schlecht lesbar ist (Kontrast unter 4,5:1), und
 lehnt falsch geschriebene Farbwerte ab. Nur die Koordination (Superadmin) kann
@@ -136,7 +136,7 @@ zu ihren eigenen Seiten. Er läuft mit OpenAI und kompatiblen APIs, Anthropic, G
 oder einem eigenen Modell auf deinem Server (Ollama, LM Studio, vLLM). Er ist ab
 Werk ausgeschaltet; du aktivierst ihn mit den Variablen `ASISTENTE_*`. Schritte und
 Schutzmaßnahmen stehen im
-[technischen Handbuch](docs/manual-tecnico.md#asistente-de-ia).
+[technischen Handbuch](docs/de/manual-tecnico.md#ki-assistent).
 
 ![Geöffneter Assistent im Bereich der Koordination, im Testmodus](docs/img/escritorio/asistente.png)
 
@@ -159,8 +159,8 @@ Dateien.
 Bevor du veröffentlichst, was die KI geändert hat: Sieh dir den Diff an, führe
 `npm test` und die E2E-Tests aus und probiere es in einem Branch aus. Die
 vollständige Anleitung mit Beispielanweisungen zum Kopieren steht im
-[Benutzerhandbuch](docs/manual-usuario.md#cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio)
-(ohne Programmieren) und im [technischen Handbuch](docs/manual-tecnico.md#19-cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio) (mit Programmieren).
+[Benutzerhandbuch](docs/de/manual-usuario.md#wie-du-eine-ki-bittest-dir-beim-bearbeiten-oder-anpassen-an-dein-geschäft-zu-helfen)
+(ohne Programmieren) und im [technischen Handbuch](docs/de/manual-tecnico.md#19-wie-du-eine-ki-bittest-dir-beim-bearbeiten-oder-anpassen-an-dein-geschäft-zu-helfen) (mit Programmieren).
 
 ---
 
@@ -184,10 +184,10 @@ flowchart LR
 
 | Handbuch | Für wen | Was drinsteht |
 |---|---|---|
-| [Benutzerhandbuch](docs/manual-usuario.md) | Öffentlichkeit, Fachkräfte und Koordination | Jede Seite mit Screenshots, Ablaufdiagramme, Rollen und Berechtigungen, vollständige Durchläufe, Beispiele je Art der Praxis, Problemlösung, häufige Fragen und Glossar. |
-| [Technisches Handbuch](docs/manual-tecnico.md) | Wer installiert oder wartet | Architektur in Diagrammen, Installation mit Screenshots, Variablen, E-Mail, Zwei-Faktor-Authentifizierung, Backups, Online-Zahlung, Bot, KI-Assistent und technisches Glossar. |
-| [Betrieb](docs/OPERACION.md) | Wer es wartet | Backups, Monitoring und Wiederherstellung. |
-| [Standardentscheidungen](docs/DECISIONES.md) | Wer es anpasst | Warum es so voreingestellt ist. |
+| [Benutzerhandbuch](docs/de/manual-usuario.md) | Öffentlichkeit, Fachkräfte und Koordination | Jede Seite mit Screenshots, Ablaufdiagramme, Rollen und Berechtigungen, vollständige Durchläufe, Beispiele je Art der Praxis, Problemlösung, häufige Fragen und Glossar. |
+| [Technisches Handbuch](docs/de/manual-tecnico.md) | Wer installiert oder wartet | Architektur in Diagrammen, Installation mit Screenshots, Variablen, E-Mail, Zwei-Faktor-Authentifizierung, Backups, Online-Zahlung, Bot, KI-Assistent und technisches Glossar. |
+| [Betrieb](docs/de/OPERACION.md) | Wer es wartet | Backups, Monitoring und Wiederherstellung. |
+| [Standardentscheidungen](docs/de/DECISIONES.md) | Wer es anpasst | Warum es so voreingestellt ist. |
 
 ---
 
@@ -212,7 +212,7 @@ flowchart LR
 
 Die Branche ändert die Wörter im ganzen System (Menüs, Formulare, Hilfe, öffentliche
 Website und Nachrichten des Bots) und schlägt Werte vor, zum Beispiel die Dauer der
-Termine. So fügst du eine neue hinzu: [technisches Handbuch](docs/manual-tecnico.md#13-agregar-un-nicho-tipo-de-práctica).
+Termine. So fügst du eine neue hinzu: [technisches Handbuch](docs/de/manual-tecnico.md#13-eine-branche-hinzufügen-art-der-praxis).
 
 ---
 
@@ -235,11 +235,11 @@ einnimmst.
 4. **Stelle Supabase ein** (zwei Minuten): Schalte unter *Authentication > Sign In / Providers*
    die Option **Allow new users to sign up** aus (Konten legt die Koordination an)
    und trage unter *URL Configuration* die Adresse deiner Website ein. Mehr dazu im
-   [technischen Handbuch, 4.1](docs/manual-tecnico.md#41-supabase).
+   [technischen Handbuch, 4.1](docs/de/manual-tecnico.md#41-supabase).
 5. **Kopiere deine Supabase-Schlüssel** aus *Project Settings > API*: die Projekt-URL,
    den Schlüssel `anon` und den Schlüssel `service_role` (dieser ist geheim).
 6. **Veröffentliche die Website** per Button und fülle die abgefragten Variablen aus
-   (was jede bedeutet: [Variablen](docs/manual-tecnico.md#5-variables-de-entorno)):
+   (was jede bedeutet: [Variablen](docs/de/manual-tecnico.md#5-umgebungsvariablen)):
 
    [![Auf Vercel deployen](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAzahidGarcia%2Fconsultorio-abierto-v1&root-directory=web&project-name=consultorio&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,NEXT_PUBLIC_SITE_URL,CLAVE_INSTALACION,NEXT_PUBLIC_NICHO,NEXT_PUBLIC_NOMBRE_ORGANIZACION&envDefaults=%7B%22NEXT_PUBLIC_NICHO%22%3A%22generico%22%7D&envDescription=Llaves%20de%20tu%20proyecto%20de%20Supabase%2C%20la%20direcci%C3%B3n%20del%20sitio%2C%20una%20clave%20para%20%2Finstalar%2C%20el%20tipo%20de%20pr%C3%A1ctica%20y%20el%20nombre.&envLink=https%3A%2F%2Fgithub.com%2FAzahidGarcia%2Fconsultorio-abierto-v1%2Fblob%2Fmain%2Fdocs%2Fmanual-tecnico.md%235-variables-de-entorno) [![Auf Render deployen](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AzahidGarcia/consultorio-abierto-v1)
 
@@ -261,7 +261,7 @@ einnimmst.
    (*Configuración > Parámetros*; Dauer, Anteil bei der Aufteilung, Öffnungszeiten),
    Räume, Fachkräfte und Konten des Teams.
 10. **Richte die E-Mail ein**, damit „Passwort vergessen“ (*Olvidé mi contraseña*)
-    funktioniert ([technisches Handbuch, Abschnitt 6](docs/manual-tecnico.md#6-correo-recuperar-contraseña)).
+    funktioniert ([technisches Handbuch, Abschnitt 6](docs/de/manual-tecnico.md#6-e-mail-passwort-zurücksetzen)).
 11. **(Optional) Aktiviere die Online-Zahlung**: [Online-Zahlung](#online-zahlung-optional).
 
 Bevor du öffentlich startest, fülle die Angaben für die Datenschutzhinweise aus
@@ -281,7 +281,7 @@ sagen die kostenlosen Tarife heute (abgerufen am 18. Dezember 2026):
 | Netlify Free | 300 Credits im Monat mit festem Limit, ohne automatisches Nachladen; laut Netlify ideal für kleine Experimente. Kommerzielle Nutzung erwähnt die Preisseite nicht. | [Preise](https://netlify.com/pricing) und [Tarife mit Credits](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) |
 
 Auch Supabase Free hat Grenzen (zum Beispiel pausiert es das Projekt nach einer Woche
-ohne Aktivität und macht keine Backups): siehe [technisches Handbuch, Abschnitt 2](docs/manual-tecnico.md#2-stack-gratuito-y-sus-límites).
+ohne Aktivität und macht keine Backups): siehe [technisches Handbuch, Abschnitt 2](docs/de/manual-tecnico.md#2-kostenloser-stack-und-seine-grenzen).
 
 ### Online-Zahlung (optional)
 
@@ -301,7 +301,7 @@ Sie ist ab Werk **ausgeschaltet**: Zahlungen erfasst du wie gewohnt von Hand (ba
 Ab dann erscheint in jedem Datenblatt der Button **Zahlungslink erstellen** (*Crear
 liga de pago*). Du schickst den Link per WhatsApp oder E-Mail. Sobald der Anbieter die
 Zahlung bestätigt, wird sie mit derselben Aufteilung erfasst wie eine Überweisung.
-Schritt für Schritt, mit Testmodus: [technisches Handbuch, Online-Zahlung](docs/manual-tecnico.md#14-pago-en-línea-opcional).
+Schritt für Schritt, mit Testmodus: [technisches Handbuch, Online-Zahlung](docs/de/manual-tecnico.md#14-online-zahlung-optional).
 
 ---
 
@@ -348,7 +348,7 @@ nutzt es im Browser und kannst dir eine Verknüpfung auf den Startbildschirm leg
 | Ordner | Was es ist |
 |---|---|
 | `web/` | Next.js 16 (App Router): öffentliche Website, Verwaltungsbereich (`/admin/*`), Portal für Therapeutinnen und Therapeuten (`/terapeuta/*`), Kalenderrolle (`/calendario`) und die API (`/api/*`). |
-| `bot/` | WhatsApp-Bot in Python 3.11 + FastAPI (über die Evolution API): Bestätigungen und Erinnerungen 48/24 h vorher. Optional. |
+| `bot/` | WhatsApp-Bot in Python 3.11 + FastAPI (über die Evolution API): Bestätigungen, eine Erinnerung etwa 48 h vor jeder Sitzung und montags ein Zahlungshinweis. Optional. |
 | `supabase/migrations/` | Postgres-Schema, RLS, Funktionen und Storage-Buckets (001 → 051). |
 | `supabase/seed.sql` | Fiktive Beispieldaten für die lokale Entwicklung. |
 | `supabase/instalacion-completa.sql` | Alle Migrationen in einer Datei (erzeugt mit `npm run sql:instalacion`), zum Installieren ohne CLI. |
@@ -397,7 +397,7 @@ Beispielkonten (Anmeldung mit dem **Benutzernamen**; alle haben das Passwort
 Trage in Supabase Auth `http://localhost:3000/**` bei den *Redirect URLs* ein (zum
 Zurücksetzen des Passworts) und aktiviere *Secure password change*. In der
 Produktivumgebung braucht die E-Mail zum Zurücksetzen einen eigenen SMTP-Server: siehe
-[technisches Handbuch](docs/manual-tecnico.md#6-correo-recuperar-contraseña).
+[technisches Handbuch](docs/de/manual-tecnico.md#6-e-mail-passwort-zurücksetzen).
 
 ### WhatsApp-Bot (optional)
 
@@ -455,7 +455,7 @@ npm run mapa                              # erzeugt docs/MAPA.md neu (listet auc
 
 ### Betrieb
 
-Backups, Monitoring, Wiederherstellung und Aufbewahrung von Daten: [docs/OPERACION.md](docs/OPERACION.md).
+Backups, Monitoring, Wiederherstellung und Aufbewahrung von Daten: [docs/OPERACION.md](docs/de/OPERACION.md).
 Es gibt ein tägliches verschlüsseltes Backup über GitHub Actions, das ab Werk ausgeschaltet ist (`.github/workflows/respaldo.yml`).
 Bevor du das System öffentlich machst, fülle die Angaben für die Datenschutzhinweise aus (`NEXT_PUBLIC_RAZON_SOCIAL`,
 `NEXT_PUBLIC_DOMICILIO`, `NEXT_PUBLIC_CORREO_PRIVACIDAD`) und **lass sie anwaltlich prüfen**:

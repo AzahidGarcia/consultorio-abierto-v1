@@ -30,4 +30,4 @@ El correo que trae Supabase solo llega a las direcciones del equipo del
 proyecto de Supabase y unos pocos por hora: tus terapeutas **no** lo recibirán.
 Configura un SMTP propio (gratis) como explica el manual técnico, sección *Correo*.
 Mientras tanto, coordinación puede asignar una contraseña temporal desde
-*Usuarios*.
+*Cuentas del sistema*.

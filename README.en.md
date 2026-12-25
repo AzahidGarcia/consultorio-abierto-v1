@@ -1,9 +1,9 @@
-<!-- fuente: README.md 308a8e036235 -->
+<!-- fuente: README.md 666257a31801 -->
 # Consultorio Abierto
 
 [Español](README.md) · **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
-> The app, the manuals and the screenshots linked here are still in Spanish. We are translating them. If something reads oddly, open an issue with your correction.
+> The manuals are already in English. For now, the app and the screenshots are still in Spanish. If something reads oddly, open an issue with your correction.
 
 ![A consulting room with two armchairs, next to the coordination team's weekly calendar with sample data](docs/img/portada.png)
 
@@ -62,7 +62,7 @@ coordination team.
 | Appointment request form | My schedule and attendance confirmation | Calendar with room and professional conflicts |
 | Online payment link (optional) | Client profiles with clinical notes | Clients, professionals and spaces |
 | WhatsApp bot (optional) | Change requests to the coordination team | Approvals and new intakes |
-| Privacy notice with your details | My payments and statistics | Payments, weekly settlement and exportable reports |
+| Privacy notice with your details | My payments and statistics | Payments, weekly settlement, reports and CSV export |
 | | Documents and PDF signing | Reminders, parameters and system accounts |
 | | | Appearance editor: colors, fonts and home page sections |
 | | AI assistant in the panel (optional) | AI assistant in the panel (optional) |
@@ -94,7 +94,7 @@ with an up-to-date browser ([requirements](#requirements-and-supported-devices))
 |---|---|---|---|
 | <img src="docs/img/celular/publico-inicio.png" width="180" alt="Public website on a phone"> | <img src="docs/img/celular/publico-solicitud.png" width="180" alt="Appointment request on a phone"> | <img src="docs/img/celular/terapeuta-mi-agenda.png" width="180" alt="Schedule on a phone"> | <img src="docs/img/celular/terapeuta-ficha.png" width="180" alt="Client profile on a phone"> |
 
-The [user manual](docs/manual-usuario.md) explains every screen step by step.
+The [user manual](docs/en/manual-usuario.md) explains every screen step by step.
 
 ---
 
@@ -112,8 +112,8 @@ the result before you save, and the site updates within a few seconds.
 
 | How | What you can change | Where |
 |---|---|---|
-| Without coding | Theme, 6 colors, heading and body fonts, uppercase text, corners, order and visibility of the home page sections | Panel → Appearance ([manual](docs/manual-usuario.md#714-apariencia-colores-fuentes-y-secciones-de-inicio)) |
-| With code | New themes, new fonts, new home page sections, design tokens | `web/src/config/apariencia.ts`, `web/src/app/globals.css`, `web/src/lib/fuentes.ts` ([technical manual](docs/manual-tecnico.md#18-apariencia-temas-y-tokens-de-diseño)) |
+| Without coding | Theme, 6 colors, heading and body fonts, uppercase text, corners, order and visibility of the home page sections | Panel → Appearance ([manual](docs/en/manual-usuario.md#714-appearance-colors-fonts-and-home-page-sections)) |
+| With code | New themes, new fonts, new home page sections, design tokens | `web/src/config/apariencia.ts`, `web/src/app/globals.css`, `web/src/lib/fuentes.ts` ([technical manual](docs/en/manual-tecnico.md#18-appearance-themes-and-design-tokens)) |
 
 The editor warns you when a color is hard to read (contrast below 4.5:1) and
 rejects colors that are not written correctly. Only the coordination team
@@ -128,7 +128,7 @@ reminders. It only answers with text: it doesn't read the database, it doesn't m
 changes, and each role only gets the guide to its own screens. It works with OpenAI and
 compatible APIs, Anthropic, Gemini or your own model on your server (Ollama, LM Studio,
 vLLM). It comes turned off, and you enable it with the `ASISTENTE_*` variables. Steps
-and safeguards are in the [technical manual](docs/manual-tecnico.md#asistente-de-ia).
+and safeguards are in the [technical manual](docs/en/manual-tecnico.md#ai-assistant).
 
 ![Assistant open in the coordination panel, in test mode](docs/img/escritorio/asistente.png)
 
@@ -149,8 +149,8 @@ context: what your business does, what you want to change and the files listed h
 
 Before you publish what the AI changed, review the diff, run `npm test` and the e2e
 tests, and try it on a branch. The full guide, with sample prompts to copy, is in the
-[user manual](docs/manual-usuario.md#cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio)
-(without coding) and the [technical manual](docs/manual-tecnico.md#19-cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio) (with code).
+[user manual](docs/en/manual-usuario.md#how-to-ask-an-ai-to-help-you-edit-it-or-adapt-it-to-your-business)
+(without coding) and the [technical manual](docs/en/manual-tecnico.md#19-how-to-ask-an-ai-to-help-you-edit-it-or-adapt-it-to-your-business) (with code).
 
 ---
 
@@ -174,10 +174,10 @@ flowchart LR
 
 | Manual | Who it's for | What's in it |
 |---|---|---|
-| [User manual](docs/manual-usuario.md) | Public, professionals and coordination team | Every screen with screenshots, flowcharts, roles and permissions, complete walkthroughs, examples by practice type, troubleshooting, FAQ and glossary. |
-| [Technical manual](docs/manual-tecnico.md) | Whoever installs or maintains it | Architecture diagrams, installation with screenshots, variables, email, two-step verification, backups, online payment, bot, AI assistant and technical glossary. |
-| [Operations](docs/OPERACION.md) | Whoever maintains it | Backups, monitoring and recovery. |
-| [Default decisions](docs/DECISIONES.md) | Whoever adapts it | Why it comes configured this way. |
+| [User manual](docs/en/manual-usuario.md) | Public, professionals and coordination team | Every screen with screenshots, flowcharts, roles and permissions, complete walkthroughs, examples by practice type, troubleshooting, FAQ and glossary. |
+| [Technical manual](docs/en/manual-tecnico.md) | Whoever installs or maintains it | Architecture diagrams, installation with screenshots, variables, email, two-step verification, backups, online payment, bot, AI assistant and technical glossary. |
+| [Operations](docs/en/OPERACION.md) | Whoever maintains it | Backups, monitoring and recovery. |
+| [Default decisions](docs/en/DECISIONES.md) | Whoever adapts it | Why it comes configured this way. |
 
 ---
 
@@ -202,7 +202,7 @@ flowchart LR
 
 The practice type changes the words across the whole system (menus, forms, help, public
 website and bot messages) and suggests values such as the length of appointments. How to
-add a new one: [technical manual](docs/manual-tecnico.md#13-agregar-un-nicho-tipo-de-práctica).
+add a new one: [technical manual](docs/en/manual-tecnico.md#13-add-a-practice-type).
 
 ---
 
@@ -223,11 +223,11 @@ or Render). All of them have a free plan to get started. Read the
 4. **Adjust Supabase** (two minutes). In *Authentication > Sign In / Providers*, turn
    off **Allow new users to sign up** (the coordination team creates the accounts). In
    *URL Configuration*, enter your site's address. Details in the
-   [technical manual, 4.1](docs/manual-tecnico.md#41-supabase).
+   [technical manual, 4.1](docs/en/manual-tecnico.md#41-supabase).
 5. **Copy your Supabase keys** from *Project Settings > API*: the project URL, the
    `anon` key and the `service_role` key (this one is secret).
 6. **Publish the site** with a button and fill in the variables it asks for
-   (what each one means: [variables](docs/manual-tecnico.md#5-variables-de-entorno)):
+   (what each one means: [variables](docs/en/manual-tecnico.md#5-environment-variables)):
 
    [![Deploy to Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAzahidGarcia%2Fconsultorio-abierto-v1&root-directory=web&project-name=consultorio&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,NEXT_PUBLIC_SITE_URL,CLAVE_INSTALACION,NEXT_PUBLIC_NICHO,NEXT_PUBLIC_NOMBRE_ORGANIZACION&envDefaults=%7B%22NEXT_PUBLIC_NICHO%22%3A%22generico%22%7D&envDescription=Llaves%20de%20tu%20proyecto%20de%20Supabase%2C%20la%20direcci%C3%B3n%20del%20sitio%2C%20una%20clave%20para%20%2Finstalar%2C%20el%20tipo%20de%20pr%C3%A1ctica%20y%20el%20nombre.&envLink=https%3A%2F%2Fgithub.com%2FAzahidGarcia%2Fconsultorio-abierto-v1%2Fblob%2Fmain%2Fdocs%2Fmanual-tecnico.md%235-variables-de-entorno) [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AzahidGarcia/consultorio-abierto-v1)
 
@@ -249,7 +249,7 @@ or Render). All of them have a free plan to get started. Read the
    Parámetros*: session length, split percentage, business hours), rooms, professionals
    and team accounts.
 10. **Set up email** so that "I forgot my password" (*Olvidé mi contraseña*) works
-    ([technical manual, section 6](docs/manual-tecnico.md#6-correo-recuperar-contraseña)).
+    ([technical manual, section 6](docs/en/manual-tecnico.md#6-email-password-reset)).
 11. **(Optional) Turn on online payment**: [Online payment](#online-payment-optional).
 
 Before you open to the public, fill in the details for the privacy notice
@@ -269,7 +269,7 @@ the free plans say today (checked on December 18, 2026):
 | Netlify Free | 300 credits a month with a hard limit and no automatic top-up; Netlify describes it as ideal for small experiments. Its pricing page doesn't mention commercial use. | [Pricing](https://netlify.com/pricing) and [credit-based plans](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) |
 
 Supabase Free has limits too (for example, it pauses the project after a week without
-activity and doesn't make backups): see the [technical manual, section 2](docs/manual-tecnico.md#2-stack-gratuito-y-sus-límites).
+activity and doesn't make backups): see the [technical manual, section 2](docs/en/manual-tecnico.md#2-free-stack-and-its-limits).
 
 ### Online payment (optional)
 
@@ -287,7 +287,7 @@ To turn it on:
 From then on, each client's profile shows **Create payment link** (*Crear liga de pago*).
 You send the link by WhatsApp or email. When the provider confirms the payment, it is
 recorded with the same split as a bank transfer. Step by step, with test mode:
-[technical manual, Online payment](docs/manual-tecnico.md#14-pago-en-línea-opcional).
+[technical manual, Online payment](docs/en/manual-tecnico.md#14-online-payment-optional).
 
 ---
 
@@ -333,7 +333,7 @@ it in the browser, and you can add a shortcut to your home screen.
 | Folder | What it is |
 |---|---|
 | `web/` | Next.js 16 (App Router): public website, admin panel (`/admin/*`), therapist portal (`/terapeuta/*`), calendar role (`/calendario`) and the API (`/api/*`). |
-| `bot/` | WhatsApp bot in Python 3.11 + FastAPI (through Evolution API): confirmations and 48/24 h reminders. Optional. |
+| `bot/` | WhatsApp bot in Python 3.11 + FastAPI (through Evolution API): confirmations, a reminder about 48 h before each session and a payment notice on Mondays. Optional. |
 | `supabase/migrations/` | Postgres schema, RLS, functions and Storage buckets (001 → 051). |
 | `supabase/seed.sql` | Fictional sample data for local development. |
 | `supabase/instalacion-completa.sql` | All the migrations in one file (generated with `npm run sql:instalacion`), to install without the CLI. |
@@ -382,7 +382,7 @@ Sample users (you sign in with a **username**; they all use the password
 In Supabase Auth, add `http://localhost:3000/**` to the *Redirect URLs* (for password
 recovery) and turn on *Secure password change*. In production, the recovery email needs
 your own SMTP server: see the
-[technical manual](docs/manual-tecnico.md#6-correo-recuperar-contraseña).
+[technical manual](docs/en/manual-tecnico.md#6-email-password-reset).
 
 ### WhatsApp bot (optional)
 
@@ -440,7 +440,7 @@ npm run mapa                              # regenerates docs/MAPA.md (also lists
 
 ### Operations
 
-Backups, monitoring, recovery and data retention: [docs/OPERACION.md](docs/OPERACION.md).
+Backups, monitoring, recovery and data retention: [docs/OPERACION.md](docs/en/OPERACION.md).
 There is an encrypted daily backup with GitHub Actions, which comes turned off (`.github/workflows/respaldo.yml`).
 Before you open the system to the public, fill in the details for the privacy notice (`NEXT_PUBLIC_RAZON_SOCIAL`,
 `NEXT_PUBLIC_DOMICILIO`, `NEXT_PUBLIC_CORREO_PRIVACIDAD`) and **ask a lawyer to review it**:

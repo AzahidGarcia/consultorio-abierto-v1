@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-tecnico.md dceaed516e24 -->
+<!-- fuente: docs/manual-tecnico.md 8df06d9c8778 -->
 # Technical manual · Consultorio Abierto
 
 [Español](../manual-tecnico.md) · **English** · [简体中文](../zh-CN/manual-tecnico.md) · [日本語](../ja/manual-tecnico.md) · [Português](../pt-BR/manual-tecnico.md) · [Deutsch](../de/manual-tecnico.md)
@@ -261,7 +261,7 @@ change in the test project first.
       'correo@tu-dominio.org', '5215500000000', true);
    ```
 3. Sign in with the username `coordinacion`; the system will ask you to change the password.
-   From there, create the other accounts in *Users*.
+   From there, create the other accounts in *System accounts*.
 
 ### 4.3 Web
 
@@ -394,7 +394,7 @@ works in the same browser where the reset was requested.
 **Account confirmation:** doesn't apply. The coordination team creates accounts that are already confirmed
 (`email_confirm: true` in `web/src/app/api/users/route.ts`), with a temporary password.
 
-**Until you have SMTP**, the coordination team can assign temporary passwords in *Users*.
+**Until you have SMTP**, the coordination team can assign temporary passwords in *System accounts*.
 
 ---
 
@@ -870,7 +870,7 @@ flowchart TD
 | Colors, fonts, themes | `web/src/config/apariencia.ts`, `web/src/app/globals.css`, `web/src/lib/fuentes.ts` | 4.5:1 contrast (run `npm test`), use tokens instead of fixed colors |
 | Website text, system wording | `web/src/config/nichos.ts`, `web/src/config/site.ts`, `web/src/lib/labels.ts` | The writing rules at the top of `nichos.ts` (gender-neutral nouns, feminine `sesion`) |
 | New practice type | `web/src/config/nichos.ts` and section [13](#13-add-a-practice-type) | Copy a complete preset; add it to `PRESETS` and to `NichoId` |
-| A new field (in the profile or the form) | The screen in `web/src/app/...`, its route in `web/src/app/api/...`, the validation in `web/src/lib/validation/`, a new migration in `supabase/migrations/` | A new numbered migration (don't edit the old ones), RLS on the column, `npm run sql:instalacion` |
+| A new field (in the profile or the form) | The screen in `web/src/app/...`, its route in `web/src/app/api/...`, the validation in `web/src/lib/validation/`, a new migration in `supabase/migrations/` | A new numbered migration (don't edit the old ones), RLS policies that cover the new column, `npm run sql:instalacion` |
 | A workflow (approvals, payments, schedule) | `docs/MAPA.md`, `web/src/lib/domain/`, the API route and its tests in `web/tests/` | The rule must live in `lib/domain/` and have a test; no money moves without approval |
 
 > [!WARNING]
@@ -882,45 +882,45 @@ flowchart TD
 **Colors**
 
 ```text
-Uso Consultorio Abierto (Next.js + Tailwind 4). Te paso web/src/config/apariencia.ts.
-Agrega un tema "Olivo" para un consultorio de nutrición: acento verde olivo, fondo
-arena claro, títulos con Fraunces y texto con Manrope. Respeta el formato de TEMAS
-y que el contraste sea de 4.5:1 o más (texto sobre fondo y tarjetas, fondo sobre acento).
-Solo cambia ese archivo y comenta lo que agregues.
+I use Consultorio Abierto (Next.js + Tailwind 4). Here is web/src/config/apariencia.ts.
+Add an "Olivo" theme for a nutrition practice: olive green accent, light sand
+background, headings in Fraunces and body text in Manrope. Follow the format of TEMAS
+and keep contrast at 4.5:1 or higher (text on background and cards, background on accent).
+Change only that file and comment what you add.
 ```
 
 **Text**
 
 ```text
-Te paso web/src/config/nichos.ts. Reescribe el bloque `sitio` del preset `nutricion`
-para un consultorio en Puebla que atiende a deportistas. Tono cercano y claro, sin
-promesas médicas. Respeta las reglas de redacción del comentario al inicio del archivo.
+Here is web/src/config/nichos.ts. Rewrite the `sitio` block of the `nutricion` preset
+for a practice in Puebla that works with athletes. Warm, clear tone, with no
+medical promises. Follow the writing rules in the comment at the top of the file.
 ```
 
 **New practice type**
 
 ```text
-Quiero usar Consultorio Abierto para una escuela de música. Te paso nichos.ts y la
-sección "Agregar un nicho" del manual técnico. Crea el preset `musica` (alumno,
-maestro, clase, salón, nota de avance), agrégalo a PRESETS y NichoId, y dime qué
-pruebas correr.
+I want to use Consultorio Abierto for a music school. Here are nichos.ts and the
+"Add a practice type" section of the technical manual. Create the `musica` preset (student,
+teacher, lesson, classroom, progress note), add it to PRESETS and NichoId, and tell me
+which tests to run.
 ```
 
 **New field**
 
 ```text
-Necesito guardar "¿Cómo nos conociste?" en las solicitudes de atención. Te paso
-solicitud-form.tsx, la ruta app/api/intake/route.ts y su validación. Propón primero
-un plan (migración nueva, validación, formulario, ficha). Después escribe el código
-con comentarios, una migración numerada después de la última y una prueba.
+I need to save "How did you hear about us?" in appointment requests. Here are
+solicitud-form.tsx, the app/api/intake/route.ts route and its validation. First propose
+a plan (new migration, validation, form, profile). Then write the code
+with comments, a migration numbered after the latest one, and a test.
 ```
 
 **Workflow**
 
 ```text
-Te paso docs/MAPA.md y web/src/lib/domain/reglas-pago.ts con sus pruebas. Quiero
-que las sesiones gratuitas no generen corte para la terapeuta. Explica qué archivos
-afecta según el mapa antes de cambiar nada.
+Here are docs/MAPA.md and web/src/lib/domain/reglas-pago.ts with its tests. I want
+free sessions not to count toward the therapist's settlement. Explain which files
+are affected, according to the map, before changing anything.
 ```
 
 ### How to check what the AI changed

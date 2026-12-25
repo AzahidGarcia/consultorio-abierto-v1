@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-tecnico.md dceaed516e24 -->
+<!-- fuente: docs/manual-tecnico.md 8df06d9c8778 -->
 # 技术手册 · Consultorio Abierto
 
 [Español](../manual-tecnico.md) · [English](../en/manual-tecnico.md) · **简体中文** · [日本語](../ja/manual-tecnico.md) · [Português](../pt-BR/manual-tecnico.md) · [Deutsch](../de/manual-tecnico.md)
@@ -740,7 +740,7 @@ flowchart TD
 | 颜色、字体、主题 | `web/src/config/apariencia.ts`、`web/src/app/globals.css`、`web/src/lib/fuentes.ts` | 对比度 4.5:1（运行 `npm test`），用 token，不写死颜色 |
 | 网站文字、系统用词 | `web/src/config/nichos.ts`、`web/src/config/site.ts`、`web/src/lib/labels.ts` | `nichos.ts` 开头的用词规则（名词不分性别，`sesion` 用阴性） |
 | 新的业务类型 | `web/src/config/nichos.ts` 和第 [13](#13-新增业务类型) 节 | 完整复制一个预设，并加进 `PRESETS` 和 `NichoId` |
-| 新字段（个人档案或表单里的） | `web/src/app/...` 里的页面、`web/src/app/api/...` 里的路由、`web/src/lib/validation/` 里的校验，以及 `supabase/migrations/` 里的一个新迁移 | 新建带编号的迁移（不改旧的），列要有 RLS，运行 `npm run sql:instalacion` |
+| 新字段（个人档案或表单里的） | `web/src/app/...` 里的页面、`web/src/app/api/...` 里的路由、`web/src/lib/validation/` 里的校验，以及 `supabase/migrations/` 里的一个新迁移 | 新建带编号的迁移（不改旧的），RLS 策略要覆盖新列，运行 `npm run sql:instalacion` |
 | 某个流程（审批、收款、日程） | `docs/MAPA.md`、`web/src/lib/domain/`、对应的 API 路由，以及 `web/tests/` 里的测试 | 规则要放在 `lib/domain/` 里并有测试；钱款相关的操作一律要审批 |
 
 > [!WARNING]

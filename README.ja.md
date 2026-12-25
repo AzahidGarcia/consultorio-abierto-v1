@@ -1,9 +1,9 @@
-<!-- fuente: README.md 308a8e036235 -->
+<!-- fuente: README.md 666257a31801 -->
 # Consultorio Abierto
 
 [Español](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · **日本語** · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
-> アプリ本体と、リンク先のマニュアル・スクリーンショットは現在スペイン語で、順次翻訳を進めています。不自然な日本語を見つけたら、修正案を添えてissueでお知らせください。
+> マニュアルは日本語で読めます。アプリの画面とスクリーンショットは、今のところスペイン語です。不自然な日本語を見つけたら、修正案を添えてissueでお知らせください。
 
 ![2脚の椅子が置かれた相談室と、サンプルデータが入った運営担当の週間カレンダー](docs/img/portada.png)
 
@@ -42,7 +42,7 @@
 | 利用申し込みフォーム | 自分のスケジュールと出席確認 | 部屋と専門スタッフの重複がわかるカレンダー |
 | オンライン決済リンク（任意） | 臨床記録つきのカルテ | 利用者、専門スタッフ、スペースの管理 |
 | WhatsAppボット（任意） | 運営担当への変更申請 | 承認と新規受け入れ |
-| 自分たちの情報を載せたプライバシーポリシー | 自分の支払いと統計 | 支払い、週次締め、書き出せるレポート |
+| 自分たちの情報を載せたプライバシーポリシー | 自分の支払いと統計 | 支払い、週次締め、レポート、CSVの書き出し |
 | | 書類管理とPDFへの署名 | リマインダー、各種設定、システムのアカウント |
 | | | 外観エディター：色、フォント、トップページのセクション |
 | | 管理画面のAIアシスタント（任意） | 管理画面のAIアシスタント（任意） |
@@ -71,7 +71,7 @@
 |---|---|---|---|
 | <img src="docs/img/celular/publico-inicio.png" width="180" alt="スマートフォンで見た公開サイト"> | <img src="docs/img/celular/publico-solicitud.png" width="180" alt="スマートフォンで見た利用申し込み"> | <img src="docs/img/celular/terapeuta-mi-agenda.png" width="180" alt="スマートフォンで見たスケジュール"> | <img src="docs/img/celular/terapeuta-ficha.png" width="180" alt="スマートフォンで見たカルテ"> |
 
-すべての画面の使い方は、[ユーザーマニュアル](docs/manual-usuario.md)で手順を追って説明しています。
+すべての画面の使い方は、[ユーザーマニュアル](docs/ja/manual-usuario.md)で手順を追って説明しています。
 
 ---
 
@@ -87,8 +87,8 @@
 
 | 方法 | 変更できるもの | 場所 |
 |---|---|---|
-| プログラミングなし | テーマ、6つの色、見出しと本文のフォント、大文字表示、角の丸み、トップページの各セクションの順番と表示・非表示 | 管理画面 → 外観（[マニュアル](docs/manual-usuario.md#714-apariencia-colores-fuentes-y-secciones-de-inicio)） |
-| プログラミングあり | 新しいテーマ、新しいフォント、トップページの新しいセクション、デザイントークン | `web/src/config/apariencia.ts`、`web/src/app/globals.css`、`web/src/lib/fuentes.ts`（[技術マニュアル](docs/manual-tecnico.md#18-apariencia-temas-y-tokens-de-diseño)） |
+| プログラミングなし | テーマ、6つの色、見出しと本文のフォント、大文字表示、角の丸み、トップページの各セクションの順番と表示・非表示 | 管理画面 → 外観（[マニュアル](docs/ja/manual-usuario.md#714-外観色フォントホームのセクション)） |
+| プログラミングあり | 新しいテーマ、新しいフォント、トップページの新しいセクション、デザイントークン | `web/src/config/apariencia.ts`、`web/src/app/globals.css`、`web/src/lib/fuentes.ts`（[技術マニュアル](docs/ja/manual-tecnico.md#18-外観テーマとデザイントークン)） |
 
 読みにくい配色（コントラスト比4.5:1未満）にはエディターが警告を出し、書式の正しくない色は受け付けません。変更を保存できるのは運営担当（superadmin）だけです。
 
@@ -96,7 +96,7 @@
 
 ## AIアシスタント（任意）
 
-管理画面の中のチャットで、システムの使い方を説明し、お知らせやリマインダーの文章づくりを手伝います。返すのは文章だけです。データベースは読まず、変更も行わず、各ロールに渡されるのは自分が使う画面のガイドだけです。OpenAIと互換API、Anthropic、Gemini、または自分のサーバーに置いたモデル（Ollama、LM Studio、vLLM）で動きます。初期状態では無効で、`ASISTENTE_*`の環境変数で有効にします。手順と安全対策は[技術マニュアル](docs/manual-tecnico.md#asistente-de-ia)をご覧ください。
+管理画面の中のチャットで、システムの使い方を説明し、お知らせやリマインダーの文章づくりを手伝います。返すのは文章だけです。データベースは読まず、変更も行わず、各ロールに渡されるのは自分が使う画面のガイドだけです。OpenAIと互換API、Anthropic、Gemini、または自分のサーバーに置いたモデル（Ollama、LM Studio、vLLM）で動きます。初期状態では無効で、`ASISTENTE_*`の環境変数で有効にします。手順と安全対策は[技術マニュアル](docs/ja/manual-tecnico.md#aiアシスタント)をご覧ください。
 
 ![運営担当の管理画面で開いたアシスタント（テストモード）](docs/img/escritorio/asistente.png)
 
@@ -113,7 +113,7 @@ ChatGPT、Claude、Gemini、Copilotなど、どのAIアシスタントでも、�
 | フォームやカルテの項目 | その画面（`web/src/app/...`）、対応するAPIルート、テーブルのマイグレーション |
 | 業務フロー（承認、支払い） | `docs/MAPA.md`、`web/src/lib/domain/`、その部分のテスト |
 
-AIが変更した内容を公開する前に、差分を確認し、`npm test`とe2eテストを実行して、別ブランチで試してください。コピーして使える指示の例も載せた完全なガイドは、[ユーザーマニュアル](docs/manual-usuario.md#cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio)（プログラミングなし）と[技術マニュアル](docs/manual-tecnico.md#19-cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio)（プログラミングあり）にあります。
+AIが変更した内容を公開する前に、差分を確認し、`npm test`とe2eテストを実行して、別ブランチで試してください。コピーして使える指示の例も載せた完全なガイドは、[ユーザーマニュアル](docs/ja/manual-usuario.md#aiに手伝ってもらって編集したり自分の事業に合わせたりする方法)（プログラミングなし）と[技術マニュアル](docs/ja/manual-tecnico.md#19-aiに手伝ってもらって編集したり自分の事業に合わせたりする方法)（プログラミングあり）にあります。
 
 ---
 
@@ -137,10 +137,10 @@ flowchart LR
 
 | マニュアル | 対象者 | 内容 |
 |---|---|---|
-| [ユーザーマニュアル](docs/manual-usuario.md) | 一般の方、専門スタッフ、運営担当 | 全画面のスクリーンショット、フロー図、ロールと権限、一連の操作の流れ、業種別の例、トラブルシューティング、よくある質問、用語集。 |
-| [技術マニュアル](docs/manual-tecnico.md) | インストールや保守をする人 | 図で見るアーキテクチャ、スクリーンショットつきのインストール手順、環境変数、メール、2段階認証、バックアップ、オンライン決済、ボット、AIアシスタント、技術用語集。 |
-| [運用](docs/OPERACION.md) | 保守をする人 | バックアップ、監視、復旧。 |
-| [デフォルト設定の理由](docs/DECISIONES.md) | カスタマイズする人 | なぜ今の初期設定になっているか。 |
+| [ユーザーマニュアル](docs/ja/manual-usuario.md) | 一般の方、専門スタッフ、運営担当 | 全画面のスクリーンショット、フロー図、ロールと権限、一連の操作の流れ、業種別の例、トラブルシューティング、よくある質問、用語集。 |
+| [技術マニュアル](docs/ja/manual-tecnico.md) | インストールや保守をする人 | 図で見るアーキテクチャ、スクリーンショットつきのインストール手順、環境変数、メール、2段階認証、バックアップ、オンライン決済、ボット、AIアシスタント、技術用語集。 |
+| [運用](docs/ja/OPERACION.md) | 保守をする人 | バックアップ、監視、復旧。 |
+| [デフォルト設定の理由](docs/ja/DECISIONES.md) | カスタマイズする人 | なぜ今の初期設定になっているか。 |
 
 ---
 
@@ -163,7 +163,7 @@ flowchart LR
 | `tutorias` | 生徒 / 講師 / 授業 / 教室（estudiante / docente / clase / aula） |
 | `coaching` | クライアント / コーチ / セッション / 部屋（cliente / coach / sesión / sala） |
 
-業種を選ぶと、システム全体（メニュー、フォーム、ヘルプ、公開サイト、ボットのメッセージ）の言葉づかいが切り替わり、予約の長さなどの推奨値も設定されます。新しい業種の追加方法は[技術マニュアル](docs/manual-tecnico.md#13-agregar-un-nicho-tipo-de-práctica)をご覧ください。
+業種を選ぶと、システム全体（メニュー、フォーム、ヘルプ、公開サイト、ボットのメッセージ）の言葉づかいが切り替わり、予約の長さなどの推奨値も設定されます。新しい業種の追加方法は[技術マニュアル](docs/ja/manual-tecnico.md#13-業種を追加する)をご覧ください。
 
 ---
 
@@ -174,9 +174,9 @@ GitHub、Supabase、ホスティング（Vercel、Netlify、Renderのいずれ�
 1. **プロジェクトを自分用にコピーする**：GitHubで**Fork**ボタンを押します。下のデプロイボタンは、このリポジトリが公開されているときに使えます。自分のコピーからデプロイする場合は、ボタンのURLにある`AzahidGarcia`を自分のユーザー名に変えてください。
 2. **Supabaseでプロジェクトを作成する**（無料）：[supabase.com](https://supabase.com)で作成します。データベースのパスワードは安全な場所に保管してください。
 3. **データベースを作成する**：[`supabase/instalacion-completa.sql`](supabase/instalacion-completa.sql)を開いて全文をコピーし、Supabaseの**SQL Editor**に貼り付けて、**Run**を一度だけ押します。エラーなしで終われば成功です。
-4. **Supabaseを設定する**（2分）：*Authentication > Sign In / Providers*で**Allow new users to sign up**をオフにし（アカウントは運営担当が作成します）、*URL Configuration*にサイトのURLを入力します。詳しくは[技術マニュアル、4.1](docs/manual-tecnico.md#41-supabase)をご覧ください。
+4. **Supabaseを設定する**（2分）：*Authentication > Sign In / Providers*で**Allow new users to sign up**をオフにし（アカウントは運営担当が作成します）、*URL Configuration*にサイトのURLを入力します。詳しくは[技術マニュアル、4.1](docs/ja/manual-tecnico.md#41-supabase)をご覧ください。
 5. **Supabaseのキーをコピーする**：*Project Settings > API*から、プロジェクトのURL、`anon`キー、`service_role`キー（こちらは秘密の情報です）をコピーします。
-6. **サイトを公開する**：ボタンを押し、求められる環境変数を入力します（それぞれの意味は[環境変数](docs/manual-tecnico.md#5-variables-de-entorno)を参照）。
+6. **サイトを公開する**：ボタンを押し、求められる環境変数を入力します（それぞれの意味は[環境変数](docs/ja/manual-tecnico.md#5-環境変数)を参照）。
 
    [![Vercelにデプロイ](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAzahidGarcia%2Fconsultorio-abierto-v1&root-directory=web&project-name=consultorio&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,NEXT_PUBLIC_SITE_URL,CLAVE_INSTALACION,NEXT_PUBLIC_NICHO,NEXT_PUBLIC_NOMBRE_ORGANIZACION&envDefaults=%7B%22NEXT_PUBLIC_NICHO%22%3A%22generico%22%7D&envDescription=Llaves%20de%20tu%20proyecto%20de%20Supabase%2C%20la%20direcci%C3%B3n%20del%20sitio%2C%20una%20clave%20para%20%2Finstalar%2C%20el%20tipo%20de%20pr%C3%A1ctica%20y%20el%20nombre.&envLink=https%3A%2F%2Fgithub.com%2FAzahidGarcia%2Fconsultorio-abierto-v1%2Fblob%2Fmain%2Fdocs%2Fmanual-tecnico.md%235-variables-de-entorno) [![Renderにデプロイ](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AzahidGarcia/consultorio-abierto-v1)
 
@@ -188,7 +188,7 @@ GitHub、Supabase、ホスティング（Vercel、Netlify、Renderのいずれ�
    |---|---|
    | ![インストールのチェック](docs/img/instalacion/instalar-1-revision.png) | ![運営担当アカウントの作成](docs/img/instalacion/instalar-2-formulario.png) |
 9. **事業所の設定をする**：管理画面の*設定 > パラメーター*（Configuración > Parámetros）で予約の長さ、配分の割合、営業時間を決め、部屋、専門スタッフ、チームのアカウントを登録します。
-10. **メールを設定する**：「パスワードをお忘れですか」（Olvidé mi contraseña）が使えるようになります（[技術マニュアル、第6節](docs/manual-tecnico.md#6-correo-recuperar-contraseña)）。
+10. **メールを設定する**：「パスワードをお忘れですか」（Olvidé mi contraseña）が使えるようになります（[技術マニュアル、第6節](docs/ja/manual-tecnico.md#6-メールパスワードの再設定)）。
 11. **オンライン決済を有効にする**（任意）：[オンライン決済](#オンライン決済任意)をご覧ください。
 
 一般公開の前に、プライバシーポリシーの情報（`NEXT_PUBLIC_RAZON_SOCIAL`、`NEXT_PUBLIC_DOMICILIO`、`NEXT_PUBLIC_CORREO_PRIVACIDAD`）を入力し、**必ず弁護士に確認してもらってください**。`/aviso-de-privacidad`はひな形にすぎず、このシステムは機微な個人情報（健康に関する情報）を保存します。
@@ -203,7 +203,7 @@ GitHub、Supabase、ホスティング（Vercel、Netlify、Renderのいずれ�
 | Render Free | 15分間アクセスがないとスリープし、復帰に約1分かかる。月750時間まで無料。Renderは"Do not use them for production applications"（本番アプリケーションには使わないこと）と記載している。 | [render.com/docs/free](https://render.com/docs/free) |
 | Netlify Free | 月300クレジットの固定上限で、自動追加はなし。小規模な実験に最適と説明されている。料金ページに商用利用についての記載はない。 | [料金](https://netlify.com/pricing)と[クレジット制プラン](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) |
 
-Supabase Freeにも制限があります（1週間操作がないとプロジェクトが一時停止する、バックアップがないなど）。[技術マニュアル、第2節](docs/manual-tecnico.md#2-stack-gratuito-y-sus-límites)をご覧ください。
+Supabase Freeにも制限があります（1週間操作がないとプロジェクトが一時停止する、バックアップがないなど）。[技術マニュアル、第2節](docs/ja/manual-tecnico.md#2-無料で使える構成とその制限)をご覧ください。
 
 ### オンライン決済（任意）
 
@@ -214,7 +214,7 @@ Supabase Freeにも制限があります（1週間操作がないとプロジェ
 3. 決済サービスの管理画面で、通知用のURL（Webhook）を登録します：`https://tu-sitio/api/pagos-en-linea/aviso`
 4. `/instalar`を開き、「オンライン決済」（Pago en línea）の項目が✓になっていることを確認します。
 
-これ以降、各利用者のカルテに**決済リンクを作成**（Crear liga de pago）が表示されます。リンクをWhatsAppやメールで送り、決済サービスが支払いを確認すると、銀行振込と同じ配分で記録されます。テストモードも含めた詳しい手順：[技術マニュアル、オンライン決済](docs/manual-tecnico.md#14-pago-en-línea-opcional)
+これ以降、各利用者のカルテに**決済リンクを作成**（Crear liga de pago）が表示されます。リンクをWhatsAppやメールで送り、決済サービスが支払いを確認すると、銀行振込と同じ配分で記録されます。テストモードも含めた詳しい手順：[技術マニュアル、オンライン決済](docs/ja/manual-tecnico.md#14-オンライン決済任意)
 
 ---
 
@@ -248,7 +248,7 @@ Supabase Freeにも制限があります（1週間操作がないとプロジェ
 | フォルダー | 内容 |
 |---|---|
 | `web/` | Next.js 16（App Router）：公開サイト、管理画面（`/admin/*`）、セラピスト用ポータル（`/terapeuta/*`）、カレンダーロール（`/calendario`）、API（`/api/*`）。 |
-| `bot/` | Python 3.11 + FastAPIのWhatsAppボット（Evolution API経由）：予約の確認と、48時間前・24時間前のリマインダー。任意。 |
+| `bot/` | Python 3.11 + FastAPIのWhatsAppボット（Evolution API経由）：予約の確認、各セッションの約48時間前のリマインダー、毎週月曜の支払いのお知らせ。任意。 |
 | `supabase/migrations/` | Postgresのスキーマ、RLS、関数、Storageのバケット（001 → 051）。 |
 | `supabase/seed.sql` | ローカル開発用の架空のサンプルデータ。 |
 | `supabase/instalacion-completa.sql` | 全マイグレーションを1つにまとめたファイル（`npm run sql:instalacion`で生成）。CLIなしのインストール用。 |
@@ -291,7 +291,7 @@ npm run dev                  # http://localhost:3000
 
 サンプルユーザー（**ユーザー名**でログインします。パスワードは全員`cambia-esta-clave-123`で、**ローカル開発専用**です。ログイン時に変更を求められます）：`admin`（superadmin）、`terapeuta1`～`terapeuta4`、`lectura`、`calendario`（`supabase/seed.sql`を参照）。
 
-Supabase Authでは、*Redirect URLs*に`http://localhost:3000/**`を追加し（パスワードの再設定用）、*Secure password change*を有効にします。本番環境で再設定メールを送るには、独自のSMTPが必要です。[技術マニュアル](docs/manual-tecnico.md#6-correo-recuperar-contraseña)をご覧ください。
+Supabase Authでは、*Redirect URLs*に`http://localhost:3000/**`を追加し（パスワードの再設定用）、*Secure password change*を有効にします。本番環境で再設定メールを送るには、独自のSMTPが必要です。[技術マニュアル](docs/ja/manual-tecnico.md#6-メールパスワードの再設定)をご覧ください。
 
 ### WhatsAppボット（任意）
 
@@ -346,7 +346,7 @@ npm run mapa                              # docs/MAPA.mdを再生成（SQL関数
 
 ### 運用
 
-バックアップ、監視、復旧、データの保存期間：[docs/OPERACION.md](docs/OPERACION.md)。GitHub Actionsによる暗号化された日次バックアップも用意していますが、初期状態では無効です（`.github/workflows/respaldo.yml`）。システムを一般公開する前に、プライバシーポリシーの情報（`NEXT_PUBLIC_RAZON_SOCIAL`、`NEXT_PUBLIC_DOMICILIO`、`NEXT_PUBLIC_CORREO_PRIVACIDAD`）を入力し、**必ず弁護士に確認してもらってください**。`/aviso-de-privacidad`のページはひな形です。
+バックアップ、監視、復旧、データの保存期間：[docs/OPERACION.md](docs/ja/OPERACION.md)。GitHub Actionsによる暗号化された日次バックアップも用意していますが、初期状態では無効です（`.github/workflows/respaldo.yml`）。システムを一般公開する前に、プライバシーポリシーの情報（`NEXT_PUBLIC_RAZON_SOCIAL`、`NEXT_PUBLIC_DOMICILIO`、`NEXT_PUBLIC_CORREO_PRIVACIDAD`）を入力し、**必ず弁護士に確認してもらってください**。`/aviso-de-privacidad`のページはひな形です。
 
 ### セキュリティ
 

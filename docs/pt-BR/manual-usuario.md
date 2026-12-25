@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-usuario.md b975f02ee307 -->
+<!-- fuente: docs/manual-usuario.md 9f687a1bfae2 -->
 # Manual do usuário · Consultorio Abierto
 
 [Español](../manual-usuario.md) · [English](../en/manual-usuario.md) · [简体中文](../zh-CN/manual-usuario.md) · [日本語](../ja/manual-usuario.md) · **Português** · [Deutsch](../de/manual-usuario.md)
@@ -107,7 +107,7 @@ flowchart LR
 | Solicitação de atendimento | Minhas solicitações | Aprovações |
 | Contato | Meus pagamentos | Pagamentos |
 | Aviso de privacidade | Espaços e eventos | Espaços, eventos e lembretes |
-| Entrar / Recuperar senha | Documentos | Relatórios e exportação |
+| Entrar / Recuperar senha | Documentos | Relatórios |
 | | Minhas estatísticas | Simulador do bot |
 | | Minha conta | Parâmetros do sistema |
 | | Ajuda | Contas do sistema · Ajuda · Aparência |
@@ -124,7 +124,7 @@ primeira é criada na instalação).
 | Pessoa atendida (paciente) | Quem recebe o atendimento | Site público e WhatsApp | Não tem conta. Pede atendimento, paga e recebe lembretes. |
 | Terapeuta | Quem conduz as sessões | `/terapeuta` | Vê **só** as pessoas atribuídas a ela, confirma sessões, escreve anotações e **solicita** mudanças. |
 | Coordenação | Quem administra | `/admin` | Tudo: agenda, pessoas, terapeutas, pagamentos, aprovações, configuração e contas. |
-| Leitura | Tesouraria, conselho, auditoria | `/admin/reportes` | Só vê relatórios e exporta. Não altera nada. |
+| Leitura | Tesouraria, conselho, auditoria | `/admin/reportes` | Só vê relatórios. Não exporta nem altera nada. |
 | Calendário | Quem organiza espaços ou eventos | `/calendario` | Vê o calendário e solicita eventos. |
 
 ### Quem pode fazer o quê?
@@ -139,7 +139,7 @@ primeira é criada na instalação).
 | Mudar o valor da sessão, dar alta, reatribuir | Solicita | ✅ | — | — |
 | Aprovar ou recusar solicitações | — | ✅ | — | — |
 | Ver relatórios | Os seus | ✅ | ✅ | — |
-| Exportar CSV | — | ✅ | ✅ | — |
+| Exportar CSV | — | ✅ | — | — |
 | Criar contas e mudar parâmetros | — | ✅ | — | — |
 | Mudar a aparência (cores, fontes, página inicial) | — | ✅ | — | — |
 | Usar o assistente de IA² | ✅ | ✅ | ✅ | ✅ |
@@ -271,7 +271,7 @@ a abordagem e as especialidades de cada uma.
 3. Conte em poucas palavras o motivo da consulta.
 4. Informe um contato de emergência.
 5. Se tiver preferência, escolha terapeuta e dias.
-6. Aceite o aviso de privacidade e clique em **Enviar**.
+6. Aceite o aviso de privacidade e clique em **Enviar solicitação**.
 
 Sua solicitação chega à coordenação como **admissão** (veja [7.5](#75-aprovações-e-novas-admissões)), e a equipe entra em contato.
 
@@ -495,7 +495,7 @@ criar, você vê quantas serão geradas.
 | ![Lista de usuárixs](../img/escritorio/admin-pacientes.png) | ![Ficha completa na coordenação](../img/escritorio/admin-ficha.png) |
 
 Cadastro, edição e alta. O **nome preferido** é o que aparece no calendário e no
-WhatsApp. O estado **com alta** arquiva sem apagar. A ficha da coordenação
+WhatsApp. O estado **Com alta** arquiva sem apagar. A ficha da coordenação
 mostra também o histórico de anotações, a origem (formulário, WhatsApp) e os
 documentos que faltam (por exemplo, o INE, documento de identidade mexicano, ou o termo de compromisso).
 
@@ -522,7 +522,7 @@ Cada cartão mostra **Antes** e **Solicitado**, quem pediu e quando vence.
 | Uma série | Cria todas as sessões dela. |
 | Uma sessão | Descarta sozinho as reservas de espaço que entravam em conflito. |
 | Uma mudança de valor | Salva o novo valor na ficha. |
-| Uma alta (saída) | Muda a pessoa para o estado com alta; o histórico dela é mantido. |
+| Uma alta (saída) | Muda a pessoa para o estado **Com alta**; o histórico dela é mantido. |
 | Uma admissão | Cria o cadastro da pessoa; depois você define terapeuta e valor da sessão. |
 
 O que foi recusado fica no **Histórico** com o motivo. **Pré-autorizar** registra
@@ -579,10 +579,15 @@ Teste conversas com o assistente do WhatsApp sem mexer em dados reais.
 ![Relatórios](../img/escritorio/admin-reportes.png)
 
 Resumos por semana ou mês: sessões, receita, presença e fechamento por terapeuta
-(parte bruta, valor devido em dinheiro e líquido a depositar). **Exportar** baixa um CSV.
+(parte bruta, valor devido em dinheiro e líquido a depositar). Esta tela não tem botão de exportar.
+
+Só a coordenação pode exportar para CSV. Os botões ficam em cada tela:
+**Exportar sessões** em *Calendário*, **Exportar eventos** em *Eventos*,
+**Exportar CSV** em *Terapeutas* e em *Usuárixs*, e **Exportar** em *Pagamentos*.
 
 > [!WARNING]
-> Os arquivos CSV contêm dados pessoais. Cada exportação fica no histórico de ações.
+> Os arquivos CSV contêm dados pessoais. Cada exportação fica no histórico de ações,
+> menos a de *Pagamentos*, que é gerada no seu navegador.
 > Guarde-os criptografados e apague quando não precisar mais. Por padrão, eles não incluem
 > motivo, anotações nem contato de emergência.
 
@@ -689,7 +694,7 @@ flowchart LR
 
 | Perfil | Entra em | Pode | Não pode |
 |---|---|---|---|
-| Leitura | Relatórios | Ver números, filtrar por datas e exportar | Alterar qualquer dado |
+| Leitura | Relatórios | Ver números e filtrar por datas | Exportar ou alterar qualquer dado |
 | Calendário | `/calendario` | Ver o calendário e solicitar eventos | Ver prontuários ou pagamentos |
 
 Os dois podem ativar a verificação em duas etapas em `/seguridad`.
@@ -738,7 +743,7 @@ sequenceDiagram
 
 1. A coordenação confere em *Pagamentos* se não restam transferências sem verificar.
 2. Ana confere no *Dashboard* se não tem sessões **sem anotação**.
-3. A coordenação abre *Relatórios* › semana › fechamento por terapeuta e exporta o CSV.
+3. A coordenação abre *Pagamentos*, escolhe a semana e clica em **Exportar**: o CSV traz a parte de cada terapeuta em cada pagamento.
 4. Cada terapeuta vê o seu líquido em *Meus pagamentos*.
 
 ---
@@ -885,7 +890,7 @@ A conversa não é salva: ela some quando você recarrega a página ou fecha a a
 |---|---|
 | Coordenação | "Como registro um pagamento?", "O que significa Em pausa?", "Como agendo uma série semanal de sessões?", "Escreva um aviso de recesso de 24 a 26 de dezembro." |
 | Terapeuta | "Como confirmo um agendamento?", "O que acontece se eu não escrever a anotação clínica?", "Me ajude a escrever um lembrete da sessão de amanhã às 17h." |
-| Leitura | "Como exporto um relatório?", "O que mostra o fechamento semanal?" |
+| Leitura | "O que são as vagas gratuitas do relatório?", "O que mostra o fechamento semanal?" |
 | Calendário | "Como solicito um evento?", "Quem aprova minhas solicitações de evento?" |
 
 Em outros tipos de atendimento, o assistente usa as palavras de cada um: em nutrição, "Como
@@ -961,7 +966,7 @@ tela você está.
 
 **E se eu errar ao confirmar uma sessão?** Peça à coordenação que corrija; a mudança fica no histórico de ações.
 
-**Os dados são apagados quando uma pessoa recebe alta?** Não. Ela fica arquivada (com alta), com o histórico completo.
+**Os dados são apagados quando uma pessoa recebe alta?** Não. Ela fica arquivada (estado **Com alta**), com o histórico completo.
 
 **Por que uma terapeuta não pode agendar direto?** Para que a agenda e o dinheiro passem por uma segunda revisão da coordenação.
 

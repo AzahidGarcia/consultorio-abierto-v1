@@ -1,4 +1,4 @@
-<!-- fuente: docs/correos/README.md 7560c240adb5 -->
+<!-- fuente: docs/correos/README.md 191feea0b2b5 -->
 # 西班牙语邮件模板
 
 [Español](../../correos/README.md) · [English](../../en/correos/README.md) · **简体中文** · [日本語](../../ja/correos/README.md) · [Português](../../pt-BR/correos/README.md) · [Deutsch](../../de/correos/README.md)

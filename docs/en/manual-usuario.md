@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-usuario.md b975f02ee307 -->
+<!-- fuente: docs/manual-usuario.md 9f687a1bfae2 -->
 # User manual · Consultorio Abierto
 
 [Español](../manual-usuario.md) · **English** · [简体中文](../zh-CN/manual-usuario.md) · [日本語](../ja/manual-usuario.md) · [Português](../pt-BR/manual-usuario.md) · [Deutsch](../de/manual-usuario.md)
@@ -107,7 +107,7 @@ flowchart LR
 | Appointment request | My requests | Approvals |
 | Contact | My payments | Payments |
 | Privacy notice | Spaces and events | Spaces, events and reminders |
-| Sign in / Reset password | Documents | Reports and export |
+| Sign in / Reset password | Documents | Reports |
 | | My statistics | Bot simulator |
 | | My account | System parameters |
 | | Help | System accounts · Help · Appearance |
@@ -124,7 +124,7 @@ created during installation).
 | Service user (patient) | The person who receives care | Public website and WhatsApp | Has no account. Requests an appointment, pays and gets reminders. |
 | Therapist | The person who gives the sessions | `/terapeuta` | Sees **only** the people assigned to them, confirms sessions, writes notes and **requests** changes. |
 | Coordination team | The people who run things | `/admin` | Everything: schedule, people, therapists, payments, approvals, settings and accounts. |
-| Read-only | Treasurer, board, auditors | `/admin/reportes` | Can only see reports and export them. Changes nothing. |
+| Read-only | Treasurer, board, auditors | `/admin/reportes` | Can only see reports. Can't export or change anything. |
 | Calendar | The person who organizes spaces or events | `/calendario` | Sees the calendar and requests events. |
 
 ### Who can do what?
@@ -139,7 +139,7 @@ created during installation).
 | Change a fee, discharge, reassign | Requests | ✅ | — | — |
 | Approve or reject requests | — | ✅ | — | — |
 | See reports | Their own | ✅ | ✅ | — |
-| Export CSV | — | ✅ | ✅ | — |
+| Export CSV | — | ✅ | — | — |
 | Create accounts and change parameters | — | ✅ | — | — |
 | Change the appearance (colors, fonts, home page) | — | ✅ | — | — |
 | Use the AI assistant² | ✅ | ✅ | ✅ | ✅ |
@@ -271,7 +271,7 @@ their approach and specialties.
 3. Briefly describe why you're looking for care.
 4. Enter an emergency contact.
 5. If you have a preference, choose a therapist and days.
-6. Accept the privacy notice and press **Send**.
+6. Accept the privacy notice and press **Submit request**.
 
 Your request reaches the coordination team as an **intake** (see [7.5](#75-approvals-and-new-intakes)) and they get in touch with you.
 
@@ -494,7 +494,7 @@ create it, you'll see how many sessions will be generated.
 | ![List of service users](../img/escritorio/admin-pacientes.png) | ![Full profile in the coordination panel](../img/escritorio/admin-ficha.png) |
 
 This is where you add, edit and discharge people. The **preferred name** is the one shown in the calendar and
-on WhatsApp. The **discharged** status archives without deleting. The coordination team's profile view
+on WhatsApp. The **Discharged** status archives without deleting. The coordination team's profile view
 also shows the note history, the source (form, WhatsApp) and any
 missing documents (for example, an INE, Mexico's voter ID card, or an agreement letter).
 
@@ -521,7 +521,7 @@ Each card shows **Before** and **Requested**, who asked for it and when it expir
 | A series | Creates all of its sessions. |
 | A session | Automatically discards the space reservations that conflicted with it. |
 | A fee change | Saves the new fee in the profile. |
-| A discharge | Changes the person's status to discharged; their history is kept. |
+| A discharge | Changes the person's status to **Discharged**; their history is kept. |
 | An intake | Adds the person; you then assign them a therapist and a fee. |
 
 Anything rejected stays in the **History** with its reason. **Pre-authorize** records
@@ -578,10 +578,15 @@ Try out conversations with the WhatsApp assistant without touching real data.
 ![Reports](../img/escritorio/admin-reportes.png)
 
 Summaries by week or month: sessions, income, attendance and settlement per therapist
-(gross share, cash owed and net amount to deposit). **Export** downloads a CSV.
+(gross share, cash owed and net amount to deposit). This screen has no export button.
+
+Only the coordination team can export to CSV. Each screen has its own button:
+**Export sessions** in *Calendar*, **Export events** in *Events*,
+**Export CSV** in *Therapists* and *Service users*, and **Export** in *Payments*.
 
 > [!WARNING]
-> The CSV files contain personal data. Every export is recorded in the audit log.
+> The CSV files contain personal data. Every export is recorded in the audit log,
+> except the one in *Payments*, which is put together in your browser.
 > Store them encrypted and delete them when you no longer need them. By default, they don't include
 > the reason for the visit, notes or emergency contact.
 
@@ -688,7 +693,7 @@ flowchart LR
 
 | Role | Signs in to | Can | Can't |
 |---|---|---|---|
-| Read-only | Reports | See figures, filter by date and export | Change any data |
+| Read-only | Reports | See figures and filter by date | Export or change any data |
 | Calendar | `/calendario` | See the calendar and request events | See records or payments |
 
 Both can turn on two-step verification at `/seguridad`.
@@ -737,7 +742,7 @@ sequenceDiagram
 
 1. In *Payments*, the coordination team checks that no bank transfers are left unverified.
 2. In *Dashboard*, Ana checks that she has no sessions **without a note**.
-3. The coordination team opens *Reports* › week › settlement per therapist and exports the CSV.
+3. The coordination team opens *Payments*, picks the week and presses **Export**: the CSV shows the therapist's share of each payment.
 4. Each therapist sees their net amount in *My payments*.
 
 ---
@@ -884,7 +889,7 @@ The conversation isn't saved: it's erased when you reload the page or close the 
 |---|---|
 | On the coordination team | "How do I record a payment?", "What does Paused mean?", "How do I schedule a weekly series of sessions?", "Write a notice that we'll be closed for the holidays from December 24 to 26." |
 | A therapist | "How do I confirm an appointment?", "What happens if I don't write the clinical note?", "Help me write a session reminder for tomorrow at 5 pm." |
-| Read-only | "How do I export a report?", "What does the weekly settlement show?" |
+| Read-only | "What do the free spots in the report mean?", "What does the weekly settlement show?" |
 | Calendar | "How do I request an event?", "Who approves my event requests?" |
 
 For other practice types, the assistant uses their wording: in nutrition, "How do I
@@ -960,7 +965,7 @@ screen you're on.
 
 **What if I make a mistake when confirming a session?** Ask the coordination team to correct it; the change is recorded in the audit log.
 
-**Is a person's data deleted when they are discharged?** No. They are archived (discharged) with their history.
+**Is a person's data deleted when they are discharged?** No. They are archived (**Discharged** status) with their history.
 
 **Why can't a therapist schedule directly?** So that the schedule and the money get a second review from the coordination team.
 

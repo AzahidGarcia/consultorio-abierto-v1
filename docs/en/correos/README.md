@@ -1,4 +1,4 @@
-<!-- fuente: docs/correos/README.md 7560c240adb5 -->
+<!-- fuente: docs/correos/README.md 191feea0b2b5 -->
 # Email template in Spanish
 
 [Español](../../correos/README.md) · **English** · [简体中文](../../zh-CN/correos/README.md) · [日本語](../../ja/correos/README.md) · [Português](../../pt-BR/correos/README.md) · [Deutsch](../../de/correos/README.md)
@@ -31,4 +31,4 @@ The email service that comes with Supabase only delivers to the addresses of the
 project's team, and only a few per hour: your therapists **won't** receive it.
 Set up your own SMTP (free) as explained in the technical manual, *Email* section.
 In the meantime, the coordination team can assign a temporary password from
-*Users*.
+*System accounts*.

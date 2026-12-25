@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-tecnico.md dceaed516e24 -->
+<!-- fuente: docs/manual-tecnico.md 8df06d9c8778 -->
 # Manual técnico · Consultorio Abierto
 
 [Español](../manual-tecnico.md) · [English](../en/manual-tecnico.md) · [简体中文](../zh-CN/manual-tecnico.md) · [日本語](../ja/manual-tecnico.md) · **Português** · [Deutsch](../de/manual-tecnico.md)
@@ -738,7 +738,7 @@ banco local com dados inventados (`supabase/seed.sql` mais
 
 ## 18. Aparência: temas e tokens de design
 
-A aparência tem duas portas de entrada que usam a mesma coisa por dentro: o editor do
+Há dois caminhos para mudar a aparência, e por dentro os dois usam a mesma base: o editor do
 painel (sem programar) e três arquivos (programando).
 
 ```mermaid
@@ -771,7 +771,7 @@ flowchart LR
 | `--brand-text`, `--brand-muted` | `text-brand-text`, `text-brand-muted` | Texto principal e secundário |
 | `--brand-bg`, `--brand-surface`, `--brand-surface-2` | `bg-brand-bg`, `bg-brand-surface` | Fundo, cartões, cartões ao passar o cursor |
 | `--brand-border` | `border-brand-border` | Linhas |
-| `--brand-red`, `--brand-green`, `--brand-yellow`, `--brand-blue`, `--brand-purple`, `--brand-orange` | `text-brand-red`… | Estados (pago, cancelado, pendente); se ajustam sozinhos a fundo claro ou escuro |
+| `--brand-red`, `--brand-green`, `--brand-yellow`, `--brand-blue`, `--brand-purple`, `--brand-orange` | `text-brand-red`… | Estados (pago, cancelado, pendente); ajustam-se sozinhos ao fundo claro ou escuro |
 | `--fuente-titulos`, `--fuente-texto` | `font-titulos`, `font-sans` | Tipografia |
 | `--titulos-transform` | (em `h1`–`h6` e `.font-titulos`) | Títulos em maiúsculas |
 | `--radio` | `rounded-tema` | Cantos de botões e cartões |
@@ -838,8 +838,8 @@ cor de destaque. Para usar um logotipo, coloque o arquivo em `web/public/` e tro
 
 ## 19. Como pedir a uma IA que ajude a editar ou adaptar o sistema ao seu negócio
 
-Serve com qualquer assistente: ChatGPT, Claude, Gemini, Copilot, Cursor ou outro. A
-IA trabalha melhor quando sabe **o que é o projeto, o que você quer e no que não deve mexer**.
+Funciona com qualquer assistente: ChatGPT, Claude, Gemini, Copilot, Cursor ou outro. A
+IA trabalha melhor quando sabe **o que é o projeto, o que você quer e em que ela não deve mexer**.
 
 ```mermaid
 flowchart TD
@@ -870,8 +870,8 @@ flowchart TD
 | Cores, fontes, temas | `web/src/config/apariencia.ts`, `web/src/app/globals.css`, `web/src/lib/fuentes.ts` | Contraste 4,5:1 (rode `npm test`), usar tokens e não cores fixas |
 | Textos do site, palavras do sistema | `web/src/config/nichos.ts`, `web/src/config/site.ts`, `web/src/lib/labels.ts` | Regras de redação no início de `nichos.ts` (substantivos sem gênero, `sesion` no feminino) |
 | Novo tipo de atendimento (nicho) | `web/src/config/nichos.ts` e a seção [13](#13-adicionar-um-nicho-tipo-de-atendimento) | Copiar um preset completo; adicioná-lo a `PRESETS` e a `NichoId` |
-| Um campo novo (na ficha ou no formulário) | A tela em `web/src/app/...`, a rota dela em `web/src/app/api/...`, a validação em `web/src/lib/validation/`, uma migração nova em `supabase/migrations/` | Migração nova numerada (não editar as antigas), RLS na coluna, `npm run sql:instalacion` |
-| Um fluxo (aprovações, pagamentos, agenda) | `docs/MAPA.md`, `web/src/lib/domain/`, a rota de API e os testes dela em `web/tests/` | Que a regra viva em `lib/domain/` e tenha teste; nada de dinheiro sem aprovação |
+| Um campo novo (na ficha ou no formulário) | A tela em `web/src/app/...`, a rota dela em `web/src/app/api/...`, a validação em `web/src/lib/validation/`, uma migração nova em `supabase/migrations/` | Migração nova numerada (não editar as antigas), políticas RLS que cubram a coluna nova, `npm run sql:instalacion` |
+| Um fluxo (aprovações, pagamentos, agenda) | `docs/MAPA.md`, `web/src/lib/domain/`, a rota de API e os testes dela em `web/tests/` | Manter a regra em `lib/domain/`, com teste; nada que envolva dinheiro sem aprovação |
 
 > [!WARNING]
 > Nunca cole `.env`, `SUPABASE_SERVICE_ROLE_KEY`, chaves do Stripe ou do Mercado Pago,
@@ -927,13 +927,13 @@ são afetados, segundo o mapa, antes de mudar qualquer coisa.
 
 | Verificação | Como |
 |---|---|
-| Que só mudou o que foi pedido | `git diff` ou a tela de mudanças do pull request |
-| Que compila | `cd web && npx tsc --noEmit` e `npm run build` |
+| Só mudou o que foi pedido | `git diff` ou a tela de mudanças do pull request |
+| O projeto compila | `cd web && npx tsc --noEmit` e `npm run build` |
 | Regras de negócio | `cd web && npm test` |
 | O que mais é afetado | `npm run impacto -- <archivo>` ([9](#9-mapa-de-dependências-e-npm-run-impacto)) e `npm run mapa:check` |
 | Permissões do banco | Se mexeu em migrações: `npm run sql:instalacion:check` e os testes de RLS |
 | Telas | Testes e2e ([10](#10-testes-e-verificação-automática)) e uma conferida sua no celular e no computador |
-| Segredos | Que não haja chaves nem senhas no diff |
+| Segredos | Nenhuma chave ou senha no diff |
 
 > [!TIP]
 > Trabalhe em uma branch e abra um pull request: o CI roda todas as verificações antes
@@ -962,7 +962,7 @@ e `web/src/components/asistente/` (o botão e o painel). Testes:
 |---|---|
 | Responde **só com texto** | Não tem ferramentas nem funções: não cria, edita, apaga, aprova, paga nem muda permissões |
 | Explica as telas do perfil de quem pergunta | Não lê o banco de dados nem vê dados de pessoas atendidas, agendamentos ou pagamentos |
-| Ajuda a redigir avisos, lembretes e mensagens | Não guarda conversas: elas vivem na aba do navegador e se perdem ao recarregar |
+| Ajuda a redigir avisos, lembretes e mensagens | Não guarda conversas: elas ficam só na aba do navegador e se perdem ao recarregar |
 | Usa as palavras do nicho ativo (paciente, sessão, aula...) | Não dá orientação clínica nem diagnósticos |
 
 A única coisa que o modelo recebe em cada pergunta:
@@ -986,7 +986,7 @@ ao navegador. Também estão em `web/.env.example`.
 |---|---|---|---|
 | `ASISTENTE_PROVEEDOR` | `desactivado`, `openai` (OpenAI e qualquer API compatível, inclusive locais), `anthropic`, `gemini` ou `demo` | `desactivado` | Não |
 | `ASISTENTE_MODELO` | Nome do modelo. Obrigatório, exceto em `demo` | vazia | Não |
-| `ASISTENTE_LLAVE` | Chave da API. Obrigatória em `anthropic` e `gemini` com a URL oficial; opcional em `openai` (os modelos locais não a pedem) | vazia | **Sim** |
+| `ASISTENTE_LLAVE` | Chave da API. Obrigatória em `anthropic` e `gemini` com a URL oficial; opcional em `openai` (os modelos locais não precisam dela) | vazia | **Sim** |
 | `ASISTENTE_URL` | Endereço base da API; o sistema acrescenta a rota de cada provedor (`/chat/completions`, `/messages`...) | a oficial: `https://api.openai.com/v1`, `https://api.anthropic.com/v1` ou `https://generativelanguage.googleapis.com/v1beta` | Não |
 | `ASISTENTE_MAX_TOKENS` | Tamanho máximo de cada resposta (de 1 a 8192) | `800` | Não |
 
@@ -1023,7 +1023,7 @@ ASISTENTE_URL=https://openrouter.ai/api/v1
 #   DeepSeek  https://api.deepseek.com
 ```
 
-Com a API oficial da OpenAI, o tamanho vai como `max_completion_tokens`; com as
+Com a API oficial da OpenAI, o limite de tamanho vai como `max_completion_tokens`; com as
 compatíveis, vai como `max_tokens`, que é o que elas entendem.
 
 **Anthropic (Claude)**
@@ -1064,7 +1064,7 @@ ollama serve                    # se ainda não roda como serviço
 ASISTENTE_PROVEEDOR=openai
 ASISTENTE_MODELO=nombre-del-modelo
 ASISTENTE_URL=http://localhost:11434/v1
-# ASISTENTE_LLAVE vazia: o Ollama não a pede
+# ASISTENTE_LLAVE vazia: o Ollama não precisa dela
 ```
 
 Com o LM Studio: carregue o modelo, ligue o servidor local na aba de
@@ -1122,7 +1122,7 @@ o modelo disser. As instruções do modelo são uma camada extra.
 | Chaves fora dos registros | A chave vai só em cabeçalhos; o aviso do painel mostra nomes de variáveis, nunca valores; se o provedor repetir a chave em um erro, o console a oculta. O que a pessoa escreve não vai para o console nem para o log de auditoria | "la llave solo va en encabezados", "el aviso nunca muestra el valor de la llave", "el detalle para la consola oculta la llave" |
 
 > [!IMPORTANT]
-> O limite de 20 por minuto vive **na memória, por instância**. Em hospedagem
+> O limite de 20 por minuto fica **na memória, por instância**. Em hospedagem
 > serverless (Vercel, Netlify), cada instância conta separadamente e o contador
 > zera quando a instância é desligada: é um freio, não um teto exato. Para
 > controlar o gasto, defina também um limite de uso no painel do provedor.
@@ -1195,7 +1195,7 @@ Se o provedor tiver uma API compatível com a da OpenAI, não é preciso código
 ## Requisitos e dispositivos compatíveis (resumo)
 
 **Para usar (pessoas atendidas, profissionais e coordenação).** Funciona no
-navegador; não é preciso instalar nada. Serve em qualquer sistema operacional
+navegador; não é preciso instalar nada. Roda em qualquer sistema operacional
 (Windows, macOS, Linux, ChromeOS, Android, iOS e iPadOS), desde que o navegador
 seja de uma destas versões ou mais novo:
 
@@ -1212,7 +1212,7 @@ antigos não funcionam.
 
 **Telas.** O layout se adapta desde celulares de 360 px de largura até
 monitores grandes: no celular, o menu do painel abre com o botão ☰, os
-formulários passam para uma coluna e as tabelas deslizam para o lado. Para o trabalho
+formulários passam para uma coluna e as tabelas rolam para o lado. Para o trabalho
 diário da coordenação (calendário, aprovações, relatórios), o melhor é um tablet
 na horizontal ou um computador. Não é um aplicativo de loja de apps (não é PWA): você usa pelo
 navegador e pode criar um atalho na tela inicial.
