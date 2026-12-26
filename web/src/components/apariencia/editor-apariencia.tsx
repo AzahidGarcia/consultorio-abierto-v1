@@ -124,7 +124,7 @@ export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
                 >
                   <span className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-brand-text" style={{ fontFamily: `var(${FUENTES[item.apariencia.fuentes.titulos].variable})` }}>
-                      {item.nombre}
+                      {t(item.nombre)}
                     </span>
                     {activo && <Check size={16} className="text-brand-teal" aria-hidden />}
                   </span>
@@ -133,7 +133,7 @@ export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
                       <span key={i} className="w-5 h-5 rounded-full border border-black/10" style={{ backgroundColor: c }} />
                     ))}
                   </span>
-                  <span className="block text-xs text-brand-muted">{item.descripcion}</span>
+                  <span className="block text-xs text-brand-muted">{t(item.descripcion)}</span>
                 </button>
               )
             })}

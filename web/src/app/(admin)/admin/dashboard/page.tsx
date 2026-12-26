@@ -17,6 +17,7 @@ import {
 import { lunesDeLaSemanaCDMX } from '@/lib/domain/tiempo'
 import { siteConfig } from '@/config/site'
 import { getT } from '@/lib/idiomas/servidor'
+import { Trans } from '@/lib/idiomas/trans'
 import { marca, type Texto } from '@/lib/idiomas/nucleo'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = 'force-dynamic'
 
 export default async function DashboardPage() {
-  const { t, formatMxn, formatDateTime } = await getT()
+  const { t, formatMxn, formatDateTime, tn } = await getT()
   const profile = await requireRole(['superadmin'])
   const supabase = await createServerClient()
 
@@ -144,21 +145,21 @@ export default async function DashboardPage() {
             <Link href="/admin/aprobaciones"
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-orange/10 border border-brand-orange/30 border-l-2 border-l-brand-orange text-sm text-brand-orange hover:bg-brand-orange/15 transition-colors">
               <AlertOctagon size={15} />
-              <span><strong>{pendingCount}</strong> aprobación{pendingCount !== 1 ? 'es' : ''} esperando tu revisión</span>
+              <span><Trans texto={tn(pendingCount, '<1>{n}</1> aprobación esperando tu revisión', '<1>{n}</1> aprobaciones esperando tu revisión')} partes={[<strong />]} /></span>
             </Link>
           )}
           {unverifiedCount > 0 && (
             <Link href="/admin/pagos"
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-yellow/10 border border-brand-yellow/30 border-l-2 border-l-brand-yellow text-sm text-brand-yellow hover:bg-brand-yellow/15 transition-colors">
               <Receipt size={15} />
-              <span><strong>{unverifiedCount}</strong> recibo{unverifiedCount !== 1 ? 's' : ''} por verificar</span>
+              <span><Trans texto={tn(unverifiedCount, '<1>{n}</1> recibo por verificar', '<1>{n}</1> recibos por verificar')} partes={[<strong />]} /></span>
             </Link>
           )}
           {intakeCount > 0 && (
             <Link href="/admin/aprobaciones"
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-blue/10 border border-brand-blue/30 border-l-2 border-l-brand-blue text-sm text-brand-blue hover:bg-brand-blue/15 transition-colors">
               <ClipboardList size={15} />
-              <span><strong>{intakeCount}</strong> solicitud{intakeCount !== 1 ? 'es' : ''} de ingreso pendiente{intakeCount !== 1 ? 's' : ''}</span>
+              <span><Trans texto={tn(intakeCount, '<1>{n}</1> solicitud de ingreso pendiente', '<1>{n}</1> solicitudes de ingreso pendientes')} partes={[<strong />]} /></span>
             </Link>
           )}
         </div>

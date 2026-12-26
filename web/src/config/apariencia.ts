@@ -16,7 +16,7 @@
 // tema por defecto, y el sistema nunca se rompe por esto.
 // ============================================================
 
-import { marca } from '../lib/idiomas/nucleo.ts'
+import { marca, type Texto } from '../lib/idiomas/nucleo.ts'
 
 // ── Fuentes ─────────────────────────────────────────────────
 // Cada una se carga en src/lib/fuentes.ts con next/font (se sirven desde tu
@@ -67,11 +67,11 @@ export interface Apariencia {
 // ── Temas predefinidos ──────────────────────────────────────
 const INICIO_COMPLETO = SECCION_IDS.map(id => ({ id, visible: true }))
 
-export interface Tema { id: string; nombre: string; descripcion: string; apariencia: Apariencia }
+export interface Tema { id: string; nombre: Texto; descripcion: Texto; apariencia: Apariencia }
 
 export const TEMAS: Tema[] = [
   {
-    id: 'salvia', nombre: 'Salvia', descripcion: 'Sereno y cálido: verde salvia, blanco hueso y serif elegante.',
+    id: 'salvia', nombre: marca('Salvia'), descripcion: marca('Sereno y cálido: verde salvia, blanco hueso y serif elegante.'),
     apariencia: {
       tema: 'salvia',
       colores: { acento: '#3F6B57', texto: '#18211D', fondo: '#F6F7F4', superficie: '#FFFFFF', borde: '#E1E6E0', secundario: '#5B6660' },
@@ -80,7 +80,7 @@ export const TEMAS: Tema[] = [
     },
   },
   {
-    id: 'bruma', nombre: 'Bruma', descripcion: 'Claro y profesional: blanco, gris azulado y azul profundo.',
+    id: 'bruma', nombre: marca('Bruma'), descripcion: marca('Claro y profesional: blanco, gris azulado y azul profundo.'),
     apariencia: {
       tema: 'bruma',
       colores: { acento: '#2F55A4', texto: '#111827', fondo: '#F7F9FC', superficie: '#FFFFFF', borde: '#E2E8F0', secundario: '#5B6578' },
@@ -89,7 +89,7 @@ export const TEMAS: Tema[] = [
     },
   },
   {
-    id: 'arcilla', nombre: 'Arcilla', descripcion: 'Cercano y editorial: tonos tierra y serif con personalidad.',
+    id: 'arcilla', nombre: marca('Arcilla'), descripcion: marca('Cercano y editorial: tonos tierra y serif con personalidad.'),
     apariencia: {
       tema: 'arcilla',
       colores: { acento: '#A24F2C', texto: '#211A16', fondo: '#FAF6F1', superficie: '#FFFFFF', borde: '#EADFD3', secundario: '#6E6157' },
@@ -98,7 +98,7 @@ export const TEMAS: Tema[] = [
     },
   },
   {
-    id: 'lavanda', nombre: 'Lavanda', descripcion: 'Suave y acogedor: lila profundo sobre blanco y esquinas redondas.',
+    id: 'lavanda', nombre: marca('Lavanda'), descripcion: marca('Suave y acogedor: lila profundo sobre blanco y esquinas redondas.'),
     apariencia: {
       tema: 'lavanda',
       colores: { acento: '#6247A0', texto: '#1D1A26', fondo: '#F8F7FB', superficie: '#FFFFFF', borde: '#E6E2EF', secundario: '#625D70' },
@@ -107,7 +107,7 @@ export const TEMAS: Tema[] = [
     },
   },
   {
-    id: 'noche', nombre: 'Noche', descripcion: 'Oscuro y sobrio: azul noche con acento dorado, para pantallas con poca luz.',
+    id: 'noche', nombre: marca('Noche'), descripcion: marca('Oscuro y sobrio: azul noche con acento dorado, para pantallas con poca luz.'),
     apariencia: {
       tema: 'noche',
       colores: { acento: '#E0B15C', texto: '#E8ECF3', fondo: '#10151F', superficie: '#172031', borde: '#26314A', secundario: '#9AA5B8' },

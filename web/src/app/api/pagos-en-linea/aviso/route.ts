@@ -4,6 +4,7 @@ import { proveedorActivo, FirmaInvalidaError } from '@/lib/pagos-en-linea'
 import { registrarPago } from '@/lib/domain/pagos'
 import { logAction } from '@/lib/audit'
 import { safeDbError } from '@/lib/log'
+import { getTInstalacion } from '@/lib/idiomas/servidor'
 
 // ============================================================
 // POST /api/pagos-en-linea/aviso — el proveedor (Stripe o Mercado Pago)
@@ -95,7 +96,7 @@ export async function POST(request: Request) {
     payment_method: 'transfer',
     sessionFee: patient?.session_fee ?? null,
     sessionDate,
-    verification_notes: `Pago en línea (${proveedor.nombre}) ${aviso.idExterno}`,
+    verification_notes: (await getTInstalacion()).t('Pago en línea ({proveedor}) {folio}', { proveedor: proveedor.nombre, folio: aviso.idExterno }),
     verified: true,
   })
   if (error || !pago) {

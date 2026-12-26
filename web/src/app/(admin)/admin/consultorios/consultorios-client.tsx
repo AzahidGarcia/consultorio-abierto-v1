@@ -450,14 +450,11 @@ export function ConsultoriosClient({
             )}
             {form.slot && (
               <p className="text-xs text-brand-teal font-medium">
-                Horario:{' '}
-                {form.slot}
-                {' '}–{' '}
-                {(() => {
+                {t('Horario: {inicio} – {fin}', { inicio: form.slot, fin: (() => {
                   const end = new Date(`2000-01-01T${form.slot}:00`)
                   end.setMinutes(end.getMinutes() + Number(form.duration))
                   return end.toTimeString().slice(0, 5)
-                })()}
+                })() })}
                 {selectedRoom && <> · {selectedRoom.name}</>}
               </p>
             )}

@@ -2,7 +2,7 @@
 // Leen el código con el analizador de TypeScript (no con expresiones
 // regulares): así un texto en varias líneas o con comillas raras no se escapa.
 import { createRequire } from 'node:module'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -21,6 +21,7 @@ export const esVariante = (idioma) => idioma === 'es-419' || idioma in IDIOMA_PA
 
 const CATALOGOS = path.join(WEB, 'src/idiomas')
 export const leerCatalogo = (idioma) => JSON.parse(readFileSync(path.join(CATALOGOS, `${idioma}.json`), 'utf8'))
+export const escribirCatalogo = (idioma, catalogo) => writeFileSync(path.join(CATALOGOS, `${idioma}.json`), JSON.stringify(catalogo, null, 2) + '\n')
 export const TEXTOS = path.join(RAIZ, 'scripts/idiomas/textos.json')
 
 /** Orden alfabético estable, igual en cualquier computadora. */
@@ -66,6 +67,13 @@ export function literales(nodo) {
   return []
 }
 
+/** Nombres de las variables de t(texto, { n, fecha: … }). null si no se pueden leer (vienen en una variable). */
+function variablesPasadas(nodo) {
+  if (!nodo || nodo.getText() === 'undefined') return []
+  if (!ts.isObjectLiteralExpression(nodo) || nodo.properties.some(ts.isSpreadAssignment)) return null
+  return nodo.properties.map((p) => p.name.getText())
+}
+
 /** Una clave que es solo una palabra del nicho ("{Persona}") no se traduce: ya viene traducida. */
 const soloPalabras = (texto) => texto.replace(/\{\w+\}/g, '').trim().length === 0 || !/\p{L}/u.test(texto.replace(/\{\w+\}/g, ''))
 
@@ -88,7 +96,16 @@ export async function extraer() {
       const f = traductora(n)
       if (f) {
         const mal = (x) => problemas.push(`${archivo}:${lineaDe(sf, n)} ${x}`)
-        const [a, b, c, , e] = n.arguments
+        const [a, b, c, d, e] = n.arguments
+        // Las variables que se pasan deben ser las que pide la frase (y no pisar las del nicho)
+        const pasadas = variablesPasadas(f === 'tn' ? d : b)
+        if (f === 't' || f === 'tn') {
+          const frases = f === 'tn' ? [...literales(b), ...literales(c)] : literales(a)
+          for (const nombre of pasadas ?? []) if (PALABRAS_NICHO.includes(nombre)) mal(`{${nombre}} ya es una palabra del nicho: usa otro nombre.`)
+          for (const [, nombre] of frases.join(' ').matchAll(/\{(\w+)\}/g)) {
+            if (pasadas && !pasadas.includes(nombre) && !PALABRAS_NICHO.includes(nombre) && !(f === 'tn' && nombre === 'n')) mal(`falta pasar la variable {${nombre}}.`)
+          }
+        }
         if (f === 'tn') {
           const [uno, muchos] = [literales(b), literales(c)]
           if (uno.length === 1 && muchos.length === 1) anota(claveDe(uno[0], literales(e)[0]), archivo, { plural: muchos[0] })
@@ -131,4 +148,67 @@ export async function extraer() {
     for (const texto of sueltos) anota(texto, NICHOS)
   }
   return { textos: ordenar(textos), problemas }
+}
+
+/** Contenido de textos.json. */
+export const textosJson = (textos) => JSON.stringify(textos, null, 2) + '\n'
+
+/** Formas plurales que usa un idioma: ['one', 'other'] en inglés, solo ['other'] en japonés. */
+export function formasPlurales(idioma) {
+  // "many" (portugués y español) solo se usa desde un millón: no se pide
+  return new Intl.PluralRules(idioma).resolvedOptions().pluralCategories.filter((f) => f !== 'many')
+}
+
+/** Lo que falta traducir, listo para llenarse: textos vacíos y, en plurales, cada forma vacía. */
+export function faltantes(textos, idioma, catalogo) {
+  const salida = {}
+  for (const [clave, { plural }] of Object.entries(textos)) {
+    if (catalogo[clave]) continue
+    salida[clave] = plural ? Object.fromEntries(formasPlurales(idioma).map((f) => [f, ''])) : ''
+  }
+  return salida
+}
+
+const marcasDe = (texto) => (texto.match(/<\/?\d+\/?>/g) ?? []).sort().join(' ')
+/** Variables que hay que llenar desde el código. Las del nicho se llenan solas y cada idioma usa las que necesite. */
+const variablesDe = (texto) => {
+  const nombres = [...texto.matchAll(/\{(\w+)(?::[^{}]*)?\}/g)].map((m) => m[1])
+  return [...new Set(nombres)].filter((n) => !PALABRAS_NICHO.includes(n)).sort().join(' ')
+}
+
+/** Errores de un catálogo (lo que rompería una pantalla) y claves que ya no se usan. */
+export function revisarCatalogo(idioma, catalogo, textos) {
+  const errores = []
+  const sobran = []
+  for (const [clave, traduccion] of Object.entries(catalogo)) {
+    const original = textos[clave]
+    if (!original) { sobran.push(clave); continue }
+    if (traduccion === '') continue // cuenta como faltante
+    const mal = (que) => errores.push(`${JSON.stringify(clave)}: ${que}`)
+    if (Boolean(original.plural) !== (typeof traduccion === 'object')) {
+      mal(original.plural ? 'necesita formas plurales' : 'debe ser un solo texto')
+      continue
+    }
+    if (clave.endsWith('||género')) {
+      if (!['m', 'f', 'n'].includes(traduccion)) mal('el género es m, f o n')
+      continue
+    }
+    const formas = original.plural ? traduccion : { texto: traduccion }
+    if (original.plural) {
+      const necesarias = formasPlurales(idioma)
+      for (const f of necesarias) if (!formas[f]) mal(`falta la forma "${f}"`)
+      for (const f of Object.keys(formas)) if (f !== 'many' && !necesarias.includes(f)) mal(`la forma "${f}" no existe en ${idioma}`)
+    }
+    const español = original.plural ?? clave.split('||')[0]
+    for (const [forma, texto] of Object.entries(formas)) {
+      if (!texto) continue
+      const [hay, debe] = [variablesDe(texto), variablesDe(español)]
+      // En singular se vale escribir "un pago" sin {n}
+      const sinN = debe.split(' ').filter((v) => v !== 'n').join(' ')
+      if (hay !== debe && !(forma === 'one' && hay === sinN)) mal(`variables "${hay}", se esperaban "${debe}"`)
+      if (marcasDe(texto) !== marcasDe(español)) mal('las marcas <1>…</1> no coinciden')
+      for (const [, nombre] of texto.matchAll(/\{(\w+):/g)) if (!PALABRAS_NICHO.includes(nombre)) mal(`{${nombre}:…} solo sirve con palabras del nicho`)
+    }
+  }
+  return { errores, sobran }
 }

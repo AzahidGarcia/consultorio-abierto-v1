@@ -23,7 +23,7 @@ const DURATION_OPTIONS = [
 ]
 
 export function EventosClient({ rooms, events: initialEvents }: { rooms: Room[]; events: CalendarEvent[] }) {
-  const { t, locale, formatDateTime } = useT()
+  const { t, locale, formatDateTime, tn } = useT()
   const [events] = React.useState(initialEvents)
   const [showForm, setShowForm] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
@@ -96,7 +96,7 @@ export function EventosClient({ rooms, events: initialEvents }: { rooms: Room[];
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <p className="text-sm text-brand-muted">
-          {upcoming.length === 0 ? t('No hay eventos próximos.') : `${upcoming.length} evento${upcoming.length !== 1 ? 's' : ''} próximo${upcoming.length !== 1 ? 's' : ''}.`}
+          {upcoming.length === 0 ? t('No hay eventos próximos.') : tn(upcoming.length, '{n} evento próximo.', '{n} eventos próximos.')}
         </p>
         <Button onClick={() => setShowForm(true)} leftIcon={<CalendarPlus size={16} />}>
           {t('Solicitar evento')}

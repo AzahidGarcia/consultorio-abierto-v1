@@ -15,6 +15,8 @@ import { BalancePolicyCard } from '@/components/shared/balance-policy-card'
 import { toast } from '@/components/ui/toast'
 import { createBrowserClient } from '@/lib/supabase/browser'
 import { useT } from '@/lib/idiomas/cliente'
+import { LISTA_NOTAS_AUTOMATICAS } from '@/lib/labels'
+import { traducirSiEsDeFabrica } from '@/lib/idiomas/nucleo'
 import type { Idiomas } from '@/lib/idiomas/catalogos'
 import { Trans } from '@/lib/idiomas/trans'
 
@@ -67,7 +69,7 @@ function statusVariant(s: string): 'success' | 'danger' | 'warning' {
 interface SessionOption { id: string; scheduled_at: string; status: string }
 
 export function MisPagosClient({ userId, therapistId, paymentRequests: initial, myPatients, balancePolicy }: Props) {
-  const { t, locale, formatMxn, formatDateTime, relativeTime } = useT()
+  const { t, locale, formatMxn, formatDateTime, relativeTime, tn } = useT()
   const [items, setItems] = React.useState(initial)
   const [paymentOpen, setPaymentOpen] = React.useState(false)
   const [paymentForm, setPaymentForm] = React.useState({
@@ -183,7 +185,7 @@ export function MisPagosClient({ userId, therapistId, paymentRequests: initial, 
         <p className="text-sm text-brand-muted">
           {items.length === 0
             ? t('No has enviado solicitudes de pago aún.')
-            : `${items.length} solicitud${items.length !== 1 ? 'es' : ''} enviada${items.length !== 1 ? 's' : ''}`}
+            : tn(items.length, '{n} solicitud enviada', '{n} solicitudes enviadas')}
         </p>
         <Button
           leftIcon={<DollarSign size={15} />}
@@ -245,7 +247,7 @@ export function MisPagosClient({ userId, therapistId, paymentRequests: initial, 
                     {item.reviewer_notes && (
                       <div className="rounded-lg border border-brand-border bg-brand-bg p-3 text-sm mt-2">
                         <p className="text-xs uppercase tracking-wide text-brand-muted mb-1">{t('Respuesta de coordinación')}</p>
-                        <p>{item.reviewer_notes}</p>
+                        <p>{traducirSiEsDeFabrica(t, item.reviewer_notes, LISTA_NOTAS_AUTOMATICAS)}</p>
                         {item.reviewed_at && (
                           <p className="text-xs text-brand-muted mt-1">{formatDateTime(item.reviewed_at)}</p>
                         )}

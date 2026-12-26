@@ -19,7 +19,7 @@ import { Asistente } from './asistente'
 
 export async function AsistenteDelPanel({ rol }: { rol: UserRole }) {
   const { t } = await getT()
-  const config = leerConfigAsistente(process.env)
+  const config = leerConfigAsistente(process.env, t)
   const esAdministracion = rol === 'superadmin'
   if (!config.listo && !esAdministracion) return null
 

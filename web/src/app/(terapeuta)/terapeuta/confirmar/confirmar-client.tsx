@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalBody, ModalFooter } from '@/components/ui/modal'
 import { SessionStatusBadge } from '@/components/shared/status-badge'
 import { toast } from '@/components/ui/toast'
-import { useT } from '@/lib/idiomas/cliente'
+import { useT, useTInstalacion } from '@/lib/idiomas/cliente'
 
 interface Session {
   id: string
@@ -47,6 +47,7 @@ export function ConfirmarClient({
   noteMin?: number
 }) {
   const { t, formatMxn, formatDateTime, tn } = useT()
+  const instalacion = useTInstalacion()
   const NOTE_MIN = noteMin
   const NOSHOW_NOTE_MIN = 10
   const router = useRouter()
@@ -158,7 +159,9 @@ export function ConfirmarClient({
 
     const sessionFee = modal.session.patient?.session_fee ?? 0
     const feeMismatch = sessionFee > 0 && Math.abs(amount - sessionFee) > 0.01
-    const autoNote = `Pago ${payMethod === 'cash' ? 'efectivo' : 'transferencia'} — ${formatDateTime(modal.session.scheduled_at)}`
+    // Se guarda en la base y la lee coordinación: va en el idioma de la instalación
+    const fecha = instalacion.formatDateTime(modal.session.scheduled_at)
+    const autoNote = payMethod === 'cash' ? instalacion.t('Pago efectivo — {fecha}', { fecha }) : instalacion.t('Pago transferencia — {fecha}', { fecha })
 
     setSubmittingPay(true)
     try {
@@ -466,7 +469,7 @@ export function ConfirmarClient({
                             className="w-4 h-4 rounded border-brand-border accent-brand-teal"
                           />
                           <span className="text-sm text-brand-text">
-                            Cobrar el 100% de la consulta por cancelación tardía
+                            {t('Cobrar el 100% de la consulta por cancelación tardía')}
                             {modal.session.patient?.session_fee
                               ? ` (${formatMxn(modal.session.patient.session_fee)})`
                               : ''}

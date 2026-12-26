@@ -140,7 +140,7 @@ export function esDireccionLocal(url: string): boolean {
  * Lee las variables ASISTENTE_* y dice si el asistente se puede usar.
  * Nunca lanza error: con algo mal escrito queda desactivado y con un aviso.
  */
-export function leerConfigAsistente(env: VariablesAsistente): ConfigAsistente {
+export function leerConfigAsistente(env: VariablesAsistente, t: Traductor['t'] = crearTraductor(IDIOMA_BASE).t): ConfigAsistente {
   const elegido = limpio(env.ASISTENTE_PROVEEDOR).toLowerCase()
   const modelo = limpio(env.ASISTENTE_MODELO)
   const llave = limpio(env.ASISTENTE_LLAVE)
@@ -156,7 +156,7 @@ export function leerConfigAsistente(env: VariablesAsistente): ConfigAsistente {
 
   if (elegido === '' || elegido === 'desactivado') return apagado(null)
   if (!(PROVEEDORES_ASISTENTE as readonly string[]).includes(elegido)) {
-    return apagado('ASISTENTE_PROVEEDOR solo acepta: desactivado, openai, anthropic, gemini o demo.')
+    return apagado(t('ASISTENTE_PROVEEDOR solo acepta: desactivado, openai, anthropic, gemini o demo.'))
   }
   const proveedor = elegido as (typeof PROVEEDORES_ASISTENTE)[number]
 
@@ -172,8 +172,8 @@ export function leerConfigAsistente(env: VariablesAsistente): ConfigAsistente {
   // ASISTENTE_URL propia (un proxy de tu organización) puede no hacer falta.
   if ((proveedor === 'anthropic' || proveedor === 'gemini') && !llave && !urlEscrita) faltan.push('ASISTENTE_LLAVE')
 
-  let aviso: string | null = faltan.length ? `Falta: ${faltan.join(', ')}.` : null
-  if (!/^https?:\/\/[^/\s]+/i.test(url)) aviso = 'ASISTENTE_URL debe empezar con http:// o https://.'
+  let aviso: string | null = faltan.length ? t('Falta: {variables}.', { variables: faltan.join(', ') }) : null
+  if (!/^https?:\/\/[^/\s]+/i.test(url)) aviso = t('ASISTENTE_URL debe empezar con http:// o https://.')
 
   return { proveedor, modelo, llave, url, maxTokens, listo: aviso === null, local: esDireccionLocal(url), aviso }
 }

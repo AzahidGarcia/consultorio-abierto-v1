@@ -122,9 +122,9 @@ export function Asistente({ activo, procesoLocal, aviso, sugerencias }: Props) {
   }
 
   // Las palabras del nicho dicen "pacientes", "clientes", "estudiantes"...
-  const avisoPrivacidad = t('No escribas datos personales de {personas}. ') + (procesoLocal
-    ? t('Lo que escribas se procesa en el servidor de tu organización.')
-    : t('Lo que escribas se envía al proveedor de IA que configuró tu organización.'))
+  const avisoPrivacidad = procesoLocal
+    ? t('No escribas datos personales de {personas}. Lo que escribas se procesa en el servidor de tu organización.')
+    : t('No escribas datos personales de {personas}. Lo que escribas se envía al proveedor de IA que configuró tu organización.')
 
   return (
     <>
@@ -215,7 +215,7 @@ export function Asistente({ activo, procesoLocal, aviso, sugerencias }: Props) {
                         : 'self-start max-w-[85%] rounded-tema bg-brand-surface-2 text-brand-text px-3 py-2 text-sm whitespace-pre-wrap break-words'
                     }
                   >
-                    <span className="sr-only">{m.rol === 'usuario' ? t('Tú: ') : t('Asistente: ')}</span>
+                    <span className="sr-only">{m.rol === 'usuario' ? t('Tú:') : t('Asistente:')}{' '}</span>
                     {/* Siempre como texto: React lo escapa. Nunca dangerouslySetInnerHTML ni
                         Markdown a HTML, porque la respuesta del modelo puede traer HTML (XSS). */}
                     {m.texto}

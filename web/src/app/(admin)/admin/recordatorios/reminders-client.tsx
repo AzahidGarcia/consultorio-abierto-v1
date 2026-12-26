@@ -82,7 +82,7 @@ export function RemindersClient({
   paymentReminders,
   sessionReminders,
 }: RemindersClientProps) {
-  const { t, locale, formatDateTime } = useT()
+  const { t, locale, formatDateTime, tn } = useT()
   // Filter: only patients with phone for payment reminders
   const paymentRows = paymentReminders.filter(
     (s) => s.patient && s.patient.phone,
@@ -102,8 +102,7 @@ export function RemindersClient({
             {t('Recordatorios de pago esta semana')}
           </CardTitle>
           <Badge variant={paymentRows.length > 0 ? 'warning' : 'muted'}>
-            {paymentRows.length}{' '}
-            {paymentRows.length === 1 ? t('{persona}') : t('{personas}')}
+            {tn(paymentRows.length, '{n} {persona}', '{n} {personas}')}
           </Badge>
         </CardHeader>
         <CardContent className="p-0">
@@ -160,8 +159,7 @@ export function RemindersClient({
             {t('Recordatorios de {sesion} (próximas 48h)')}
           </CardTitle>
           <Badge variant={sessionRows.length > 0 ? 'info' : 'muted'}>
-            {sessionRows.length}{' '}
-            {sessionRows.length === 1 ? t('{sesion}') : t('{sesiones}')}
+            {tn(sessionRows.length, '{n} {sesion}', '{n} {sesiones}')}
           </Badge>
         </CardHeader>
         <CardContent className="p-0">

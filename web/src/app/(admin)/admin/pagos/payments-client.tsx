@@ -197,7 +197,7 @@ export function PaymentsClient({
         terapeuta: p.therapist?.preferred_name || p.therapist?.full_name || '',
         monto: p.amount,
         metodo: p.payment_method === 'transfer' ? t('Transferencia') : t('Efectivo'),
-        verificado: p.receipt_verified ? t('Sí') : 'No',
+        verificado: p.receipt_verified ? t('Sí') : t('No'),
         parte_terapeuta: p.therapist_share,
         parte_organizacion: p.association_share,
         notas: p.verification_notes || '',

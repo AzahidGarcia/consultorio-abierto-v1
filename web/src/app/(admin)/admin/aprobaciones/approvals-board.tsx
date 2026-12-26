@@ -1,6 +1,6 @@
 'use client'
 
-import { FORM_LABEL, SELECT } from '@/lib/labels'
+import { LISTA_NOTAS_AUTOMATICAS, NOTAS_AUTOMATICAS, FORM_LABEL, SELECT } from '@/lib/labels'
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
@@ -24,7 +24,7 @@ import {
 import { HelpTooltip, APPROVAL_STATUS_HELP, APPROVAL_TYPE_HELP } from '@/components/ui/tooltip'
 import { toast } from '@/components/ui/toast'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca, type Texto } from '@/lib/idiomas/nucleo'
+import { marca, type Texto, traducirSiEsDeFabrica } from '@/lib/idiomas/nucleo'
 import { Trans } from '@/lib/idiomas/trans'
 import type { Idiomas } from '@/lib/idiomas/catalogos'
 
@@ -275,7 +275,7 @@ function ApprovalCard({
         {approval.reviewer_notes && (
           <div className="mt-3 rounded-lg border border-brand-border bg-brand-bg p-3 text-sm">
             <p className="text-xs uppercase tracking-wide text-brand-muted mb-1">{t('Respuesta')}</p>
-            <p>{approval.reviewer_notes}</p>
+            <p>{traducirSiEsDeFabrica(t, approval.reviewer_notes, LISTA_NOTAS_AUTOMATICAS)}</p>
             {approval.reviewed_at && (
               <p className="text-xs text-brand-muted mt-1">
                 {formatDateTime(approval.reviewed_at)}
@@ -286,7 +286,7 @@ function ApprovalCard({
         {approval.status === 'pending' && onAction && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-brand-muted">
-              {t('Expira en')}{' '}<span className="text-brand-yellow font-medium">{expiresIn}</span>
+              <Trans texto={t('Expira en <1>{tiempo}</1>', { tiempo: expiresIn })} partes={[<span className="text-brand-yellow font-medium" />]} />
             </p>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={() => onAction('cancel')}>
@@ -404,7 +404,7 @@ function IntakeCard({
         {item.reviewer_notes && (
           <div className="mt-3 rounded-lg border border-brand-border bg-brand-bg p-3 text-sm">
             <p className="text-xs uppercase tracking-wide text-brand-muted mb-1">{t('Notas de revisión')}</p>
-            <p>{item.reviewer_notes}</p>
+            <p>{traducirSiEsDeFabrica(t, item.reviewer_notes, LISTA_NOTAS_AUTOMATICAS)}</p>
             {item.reviewed_at && (
               <p className="text-xs text-brand-muted mt-1">{formatDateTime(item.reviewed_at)}</p>
             )}
@@ -975,7 +975,7 @@ function IntakeReviewModal({
     setLoading(true)
     try {
       const body = isApprove
-        ? { action: 'approve', therapist_id: therapistId, session_fee: Number(sessionFee), reviewer_notes: notes || 'Aprobado.' }
+        ? { action: 'approve', therapist_id: therapistId, session_fee: Number(sessionFee), reviewer_notes: notes || NOTAS_AUTOMATICAS.aprobado }
         : { action: 'reject', reviewer_notes: notes }
 
       const res = await fetch(`/api/intake/${target.item.id}`, {
@@ -989,7 +989,7 @@ function IntakeReviewModal({
         return
       }
       toast.success(isApprove ? t('Ingreso aprobado: {expediente} creado.') : t('Solicitud rechazada.'))
-      onResolved(target.item.id, isApprove ? 'approved' : 'rejected', notes || (isApprove ? 'Aprobado.' : ''))
+      onResolved(target.item.id, isApprove ? 'approved' : 'rejected', notes || (isApprove ? NOTAS_AUTOMATICAS.aprobado : ''))
       onClose()
     } catch {
       toast.error(t('Error de red.'))

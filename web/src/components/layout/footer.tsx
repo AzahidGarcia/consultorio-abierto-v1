@@ -92,7 +92,7 @@ export async function Footer() {
       <div className="border-t border-brand-border">
         <div className="mx-auto max-w-6xl px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-2 text-xs text-brand-muted">
           {/* Agrega punto solo si la razón social no termina en uno (p. ej. "A.C.") */}
-          <p>{t('© {anio} {organizacion} Todos los derechos reservados.', { anio: year, organizacion: legal.endsWith('.') ? legal : `${legal}.` })}</p>
+          <p>{t('© {anio} {nombre} Todos los derechos reservados.', { anio: year, nombre: legal.endsWith('.') ? legal : `${legal}.` })}</p>
           <p>
             <Trans
               texto={t('Sus datos están protegidos. Lea nuestro <1>aviso de privacidad</1> antes de compartir información sensible.')}

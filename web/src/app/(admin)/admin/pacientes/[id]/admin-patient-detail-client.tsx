@@ -526,9 +526,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
                         </div>
                         {s.session_notes_author_id && (
                           <span className="text-xs text-brand-muted">
-                            {t('Escrita por')}{' '}<span className="font-medium text-brand-text">
-                              {authorsMap[s.session_notes_author_id] || t('{Profesional}')}
-                            </span>
+                            <Trans texto={t('Escrita por <1>{nombre}</1>', { nombre: authorsMap[s.session_notes_author_id] || t('{Profesional}') })} partes={[<span className="font-medium text-brand-text" />]} />
                             {s.session_notes_updated_at && <> · {formatDateTime(s.session_notes_updated_at)}</>}
                           </span>
                         )}
@@ -752,8 +750,8 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
                 return (
                   <p className={`text-xs mt-1 ${tooBig ? 'text-brand-red' : willCompress ? 'text-brand-teal' : 'text-brand-muted'}`}>
                     {t('{nombre} · {kb} KB', { nombre: uploadFile.name, kb: (uploadFile.size / 1024).toFixed(0) })}
-                    {tooBig && t(' — demasiado grande')}
-                    {willCompress && t(' — se comprimirá automáticamente')}
+                    {tooBig && <> {t('— demasiado grande')}</>}
+                    {willCompress && <> {t('— se comprimirá automáticamente')}</>}
                   </p>
                 )
               })()}

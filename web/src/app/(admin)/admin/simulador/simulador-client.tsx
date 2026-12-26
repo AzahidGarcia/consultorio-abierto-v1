@@ -115,8 +115,7 @@ export function SimuladorClient({ botUrl, defaultPhone }: Props) {
             </Button>
           </div>
           <p className="text-xs text-brand-muted">
-            El simulador envía un POST a {botUrl || 'NEXT_PUBLIC_BOT_URL'}{' '}
-            usando el token configurado en el servidor.
+            {t('El simulador envía un POST a {url} usando el token configurado en el servidor.', { url: botUrl || 'NEXT_PUBLIC_BOT_URL' })}
           </p>
         </CardContent>
       </Card>

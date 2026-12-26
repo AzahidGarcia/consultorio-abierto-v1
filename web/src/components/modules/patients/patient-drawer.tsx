@@ -208,7 +208,7 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
                   )}
                   <Row label={t('Referido por')} value={data.patient.referred_by || '—'} />
                   {data.patient.referred_by && (
-                    <Row label={t('Referido interno')} value={data.patient.is_internal_referral ? t('Sí (de la {organizacion})') : 'No'} />
+                    <Row label={t('Referido interno')} value={data.patient.is_internal_referral ? t('Sí (de la {organizacion})') : t('No')} />
                   )}
                   <Row label={t('Fuente de alta')} value={data.patient.intake_source} />
                   <Row label={t('Notas de coordinación')} value={data.patient.coordinator_notes || '—'} />

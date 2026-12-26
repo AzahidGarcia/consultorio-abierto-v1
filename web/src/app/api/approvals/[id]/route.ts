@@ -10,7 +10,7 @@ import { registrarPago } from '@/lib/domain/pagos'
 import { diaDeLaSemanaCDMX } from '@/lib/domain/tiempo'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { safeDbError } from '@/lib/log'
-import { getT } from '@/lib/idiomas/servidor'
+import { getT, getTInstalacion } from '@/lib/idiomas/servidor'
 import { marca } from '@/lib/idiomas/nucleo'
 
 const GENERIC = marca('No se pudo procesar la solicitud.')
@@ -26,7 +26,6 @@ async function discardCompetingRoomApprovals(
   durationMinutes?: number,
   endIso?: string,
 ) {
-  const { t } = await getT()
   const start = new Date(startIso)
   const end = endIso
     ? new Date(endIso)
@@ -725,9 +724,9 @@ export async function PATCH(
     if (payload.patient_id && payload.new_therapist_id) {
       const newTherapistId = payload.new_therapist_id
       const now = new Date().toISOString()
-      const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
-      // Este resumen se guarda en la base (reviewer_notes): va siempre en español,
-      // nunca en el idioma de quien aprueba.
+      // Este resumen se guarda en la base (reviewer_notes) y lo leen varias personas:
+      // va en el idioma de la instalación, no en el de quien aprueba.
+      const instalacion = await getTInstalacion()
       const summaryParts: string[] = []
 
       const { data: patientData } = await supabase
@@ -795,7 +794,14 @@ export async function PATCH(
         }
 
         summaryParts.push(
-          `${individualSessions.length} sesión${individualSessions.length !== 1 ? 'es' : ''} individual${individualSessions.length !== 1 ? 'es' : ''} futura${individualSessions.length !== 1 ? 's' : ''} re-asignada${individualSessions.length !== 1 ? 's' : ''} a ${newTherapistName}${conflictingIds.length > 0 ? ` (⚠️ ${conflictingIds.length} en conflicto de horario — requiere reagendado manual)` : ''}.`
+          conflictingIds.length > 0
+            ? instalacion.tn(
+                individualSessions.length,
+                '{n} sesión individual futura re-asignada a {nombre} (⚠️ {conflictos} en conflicto de horario — requiere reagendado manual).',
+                '{n} sesiones individuales futuras re-asignadas a {nombre} (⚠️ {conflictos} en conflicto de horario — requiere reagendado manual).',
+                { nombre: newTherapistName, conflictos: conflictingIds.length },
+              )
+            : instalacion.tn(individualSessions.length, '{n} sesión individual futura re-asignada a {nombre}.', '{n} sesiones individuales futuras re-asignadas a {nombre}.', { nombre: newTherapistName }),
         )
       }
 
@@ -822,7 +828,7 @@ export async function PATCH(
             is_active: false, series_status: 'cancelled',
             ended_at: new Date().toISOString().slice(0, 10),
           }).eq('id', series.id)
-          summaryParts.push(`Serie recurrente cancelada (${futureIds.length} sesiones futuras eliminadas). El horario quedó liberado.`)
+          summaryParts.push(instalacion.t('Serie recurrente cancelada ({n} sesiones futuras eliminadas). El horario quedó liberado.', { n: futureIds.length }))
         } else {
           // Transfer: re-assign each future series session, tagging conflicts
           let seriesConflicts = 0
@@ -853,9 +859,17 @@ export async function PATCH(
             }
           }
           await supabase.from('recurrence_schedules').update({ therapist_id: newTherapistId }).eq('id', series.id)
-          const dayLabel = `${DAY_NAMES[series.day_of_week]} ${String(series.time_of_day).slice(0, 5)}`
+          const dia = instalacion.t(DIA_CORTO[series.day_of_week] ?? '')
+          const datosSerie = {
+            horario: `${dia.charAt(0).toUpperCase()}${dia.slice(1)} ${String(series.time_of_day).slice(0, 5)}`,
+            nombre: newTherapistName,
+            n: futureIds.length,
+            conflictos: seriesConflicts,
+          }
           summaryParts.push(
-            `Serie recurrente (${dayLabel}) transferida a ${newTherapistName} — ${futureIds.length} sesiones futuras re-asignadas${seriesConflicts > 0 ? ` (⚠️ ${seriesConflicts} en conflicto — requieren reagendado manual)` : ''}.`
+            seriesConflicts > 0
+              ? instalacion.t('Serie recurrente ({horario}) transferida a {nombre} — {n} sesiones futuras re-asignadas (⚠️ {conflictos} en conflicto — requieren reagendado manual).', datosSerie)
+              : instalacion.t('Serie recurrente ({horario}) transferida a {nombre} — {n} sesiones futuras re-asignadas.', datosSerie)
           )
         }
       }
@@ -888,12 +902,15 @@ export async function PATCH(
         }
       }
 
-      if (keptCount > 0) summaryParts.push(`${keptCount} solicitud${keptCount !== 1 ? 'es' : ''} de pago de terapeutx anterior conservada${keptCount !== 1 ? 's' : ''} — pendiente${keptCount !== 1 ? 's' : ''} de revisión.`)
-      if (rejectedCount > 0) summaryParts.push(`${rejectedCount} solicitud${rejectedCount !== 1 ? 'es' : ''} no relacionada${rejectedCount !== 1 ? 's' : ''} con pagos rechazada${rejectedCount !== 1 ? 's' : ''} automáticamente.`)
+      if (keptCount > 0) summaryParts.push(instalacion.tn(keptCount, '{n} solicitud de pago de terapeutx anterior conservada — pendiente de revisión.', '{n} solicitudes de pago de terapeutx anterior conservadas — pendientes de revisión.'))
+      if (rejectedCount > 0) summaryParts.push(instalacion.tn(rejectedCount, '{n} solicitud no relacionada con pagos rechazada automáticamente.', '{n} solicitudes no relacionadas con pagos rechazadas automáticamente.'))
 
       // Build auto-summary and update reviewer_notes (visible to both therapists via "Mis solicitudes")
       const coordinatorNote = parsed.data.reviewer_notes?.trim() ?? ''
-      const autoNotes = `Reasignación de ${patientName} aprobada. ${summaryParts.join(' ')}${coordinatorNote ? ` Nota de coordinación: ${coordinatorNote}` : ''}`
+      const autoNotes = [
+        instalacion.t('Reasignación de {nombre} aprobada.', { nombre: patientName }),
+        summaryParts.join(' '),
+      ].join(' ') + (coordinatorNote ? ` ${instalacion.t('Nota de coordinación: {comentario}', { comentario: coordinatorNote })}` : '')
       await supabase.from('pending_approvals').update({ reviewer_notes: autoNotes }).eq('id', id)
 
       result = {

@@ -18,12 +18,12 @@ export async function generateMetadata(): Promise<Metadata> {
  * ajustarlo a lo que realmente hace con los datos.
  */
 export default async function AvisoDePrivacidadPage() {
-  const { t } = await getT()
+  const { t, enFrase } = await getT()
   const p = siteConfig.privacy
   return (
     <main className="mx-auto max-w-3xl px-4 py-16 text-brand-text">
       <h1 className="font-titulos text-3xl font-bold mb-2">{t('Aviso de privacidad')}</h1>
-      <p className="text-sm text-brand-muted mb-10">{t('Última actualización: {lastUpdated}', { lastUpdated: p.lastUpdated })}</p>
+      <p className="text-sm text-brand-muted mb-10">{t('Última actualización: {fecha}', { fecha: p.lastUpdated })}</p>
 
       <div className="flex flex-col gap-8 leading-relaxed text-[15px]">
         <section>
@@ -39,8 +39,7 @@ export default async function AvisoDePrivacidadPage() {
             <li>{t('Identificación y contacto: nombre, nombre preferido, rango de edad, teléfono y correo.')}</li>
             <li>{t('Datos de una persona de contacto en caso de emergencia (nombre y teléfono).')}</li>
             <li>
-              <strong>{t('Datos personales sensibles:')}</strong>{' '}
-              {t('el {valor}, las {notas} de tus {sesiones} y los documentos de tu {expediente}, que pueden revelar información sensible (por ejemplo, sobre tu salud).', { valor: T.motivo.toLowerCase() })}
+              <Trans texto={t('<1>Datos personales sensibles:</1> el {motivo}, las {notas} de tus {sesiones} y los documentos de tu {expediente}, que pueden revelar información sensible (por ejemplo, sobre tu salud).', { motivo: enFrase(t(T.motivo)) })} partes={[<strong />]} />
             </li>
             <li>{t('Datos de pago de tus {sesiones} (monto, método y comprobante).')}</li>
           </ul>
@@ -62,10 +61,7 @@ export default async function AvisoDePrivacidadPage() {
         <section>
           <h2 className="font-titulos text-xl font-semibold mb-2">{t('Con quién se comparten')}</h2>
           <p>
-            {`Solo el equipo de coordinación y tu ${T.profesional.singular} ven tu ${T.expediente.singular}.`} Usamos proveedores de
-            tecnología que guardan la información por nuestra cuenta (alojamiento de la base de datos y
-            del sitio, y el servicio de mensajería); algunos pueden estar fuera de México. No vendemos
-            ni cedemos tus datos.
+            {t('Solo el equipo de coordinación y tu {profesional} ven tu {expediente}. Usamos proveedores de tecnología que guardan la información por nuestra cuenta (alojamiento de la base de datos y del sitio, y el servicio de mensajería); algunos pueden estar fuera de México. No vendemos ni cedemos tus datos.')}
           </p>
         </section>
 
@@ -79,7 +75,7 @@ export default async function AvisoDePrivacidadPage() {
         <section>
           <h2 className="font-titulos text-xl font-semibold mb-2">{t('Tus derechos (ARCO)')}</h2>
           <p>
-            {t('Puedes pedir acceso a tus datos, corregirlos, cancelarlos u oponerte a su uso, así como revocar tu consentimiento, escribiendo a')}{' '}<Trans texto={t('<1>{contactEmail}</1>. Te respondemos en un máximo de 20 días hábiles.', { contactEmail: p.contactEmail })} partes={[<a className="text-brand-teal underline" href={`mailto:${p.contactEmail}`} />]} />
+            <Trans texto={t('Puedes pedir acceso a tus datos, corregirlos, cancelarlos u oponerte a su uso, así como revocar tu consentimiento, escribiendo a <1>{contactEmail}</1>. Te respondemos en un máximo de 20 días hábiles.', { contactEmail: p.contactEmail })} partes={[<a className="text-brand-teal underline" href={`mailto:${p.contactEmail}`} />]} />
           </p>
         </section>
 

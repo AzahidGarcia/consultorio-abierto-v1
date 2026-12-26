@@ -38,7 +38,7 @@ const EMPTY_FORM = {
 }
 
 export function TerapeutasClient({ therapists: initial, role }: Props) {
-  const { t } = useT()
+  const { t, tn } = useT()
   const router = useRouter()
   const [therapists, setTherapists] = React.useState(initial)
   const [createOpen, setCreateOpen] = React.useState(false)
@@ -160,7 +160,7 @@ export function TerapeutasClient({ therapists: initial, role }: Props) {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-brand-muted font-medium">
-                        {item._patient_count} {item._patient_count !== 1 ? t('{personas}') : t('{persona}')}
+                        {tn(item._patient_count ?? 0, '{n} {persona}', '{n} {personas}')}
                       </span>
                       {role === 'superadmin' && (
                         <button

@@ -58,7 +58,7 @@ export function ConfirmDialog({
         {typeof message !== 'string' ? <ModalBody>{message}</ModalBody> : null}
         <ModalFooter>
           <Button variant="ghost" onClick={handleCancel} disabled={loading}>
-            {cancelLabel}
+            {cancelLabel ?? t('Cancelar')}
           </Button>
           <Button
             variant={
@@ -71,7 +71,7 @@ export function ConfirmDialog({
             loading={loading}
             onClick={handleConfirm}
           >
-            {confirmLabel}
+            {confirmLabel ?? t('Confirmar')}
           </Button>
         </ModalFooter>
       </ModalContent>

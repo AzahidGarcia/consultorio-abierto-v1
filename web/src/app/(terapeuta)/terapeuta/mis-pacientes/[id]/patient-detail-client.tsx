@@ -685,7 +685,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
               <span className="text-brand-muted mx-1.5">·</span>
               <span>{t('Cada {dia} a las {hora}', { dia: t(DAY_NAMES[currentSeries.day_of_week]), hora: formatTimeOfDayMx(currentSeries.time_of_day) })}</span>
               <span className="text-brand-muted mx-1.5">·</span>
-              <span className="text-brand-muted text-xs">desde {new Date(currentSeries.started_at + 'T12:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+              <span className="text-brand-muted text-xs">{t('desde {fecha}', { fecha: new Date(currentSeries.started_at + 'T12:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' }) })}</span>
             </div>
           </div>
           <Button
@@ -1329,8 +1329,8 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
                 return (
                   <p className={`text-xs mt-1 ${tooBig ? 'text-brand-red' : willCompress ? 'text-brand-teal' : 'text-brand-muted'}`}>
                     {t('{mb} MB', { mb })}
-                    {tooBig && t(' — demasiado grande')}
-                    {willCompress && t(' — se comprimirá automáticamente')}
+                    {tooBig && <> {t('— demasiado grande')}</>}
+                    {willCompress && <> {t('— se comprimirá automáticamente')}</>}
                   </p>
                 )
               })()}

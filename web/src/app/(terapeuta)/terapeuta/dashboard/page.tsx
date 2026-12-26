@@ -360,8 +360,8 @@ export default async function TerapeutaDashboardPage() {
                         <p className="font-medium text-brand-text">{t('Ficha incompleta')}</p>
                         <p className="text-xs text-brand-muted">
                           {p.preferred_name || p.full_name}
-                          {!p.onboarding_completed && t(' · onboarding pendiente')}
-                          {(!p.emergency_contact_name?.trim() || !p.emergency_contact_phone?.trim()) && t(' · contacto de emergencia faltante')}
+                          {!p.onboarding_completed && <> {t('· onboarding pendiente')}</>}
+                          {(!p.emergency_contact_name?.trim() || !p.emergency_contact_phone?.trim()) && <> {t('· contacto de emergencia faltante')}</>}
                         </p>
                       </div>
                       <Link href={`/terapeuta/mis-pacientes/${p.id}`} className="text-xs text-brand-teal hover:underline shrink-0">
@@ -378,7 +378,7 @@ export default async function TerapeutaDashboardPage() {
                           {new Date(s.scheduled_at).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })}
                           {' '}
                           {new Date(s.scheduled_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
-                          {' · '}Reagendar con coordinación
+                          {' · '}{t('Reagendar con coordinación')}
                         </p>
                       </div>
                       <Link href="/terapeuta/mis-solicitudes" className="text-xs text-brand-orange hover:underline shrink-0">

@@ -52,7 +52,7 @@ const STEPS = [
     border: 'border-brand-teal/35',
     text: 'text-brand-teal',
     title: marca('Empiezas'),
-    desc: `Tu primera ${T.sesion.singular} (de unos ${NICHO.sugerido.duracionSesionMin} minutos) incluye una entrevista inicial. Después acuerdas la frecuencia (típicamente semanal) y modalidad (presencial o videollamada).`,
+    desc: marca('Tu primera {sesion} (de unos {minutos} minutos) incluye una entrevista inicial. Después acuerdas la frecuencia (típicamente semanal) y modalidad (presencial o videollamada).'),
   },
 ]
 
@@ -116,7 +116,7 @@ export default async function ComoAgendarPage() {
                       {t(step.title)}
                     </h2>
                     <p className="mt-2 text-sm text-brand-muted leading-relaxed">
-                      {t(step.desc)}
+                      {t(step.desc, { minutos: NICHO.sugerido.duracionSesionMin })}
                     </p>
                   </div>
                 </div>

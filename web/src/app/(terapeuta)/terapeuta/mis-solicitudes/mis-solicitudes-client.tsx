@@ -1,6 +1,6 @@
 'use client'
 
-import { APPROVAL_TYPE_LABEL, ERROR } from '@/lib/labels'
+import { APPROVAL_TYPE_LABEL, ERROR, LISTA_NOTAS_AUTOMATICAS } from '@/lib/labels'
 import * as React from 'react'
 import { LogOut, Loader2, CalendarDays, Repeat2 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
@@ -26,7 +26,7 @@ import { HelpTooltip, APPROVAL_STATUS_HELP, APPROVAL_TYPE_HELP } from '@/compone
 import { toast } from '@/components/ui/toast'
 import { createBrowserClient } from '@/lib/supabase/browser'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca, type Texto, traducirOpciones } from '@/lib/idiomas/nucleo'
+import { marca, type Texto, traducirOpciones, traducirSiEsDeFabrica } from '@/lib/idiomas/nucleo'
 import { Trans } from '@/lib/idiomas/trans'
 
 interface Approval {
@@ -357,7 +357,7 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
                       <p className="text-xs uppercase tracking-wide text-brand-muted mb-1">
                         {t('Respuesta de coordinación')}
                       </p>
-                      <p>{a.reviewer_notes}</p>
+                      <p>{traducirSiEsDeFabrica(t, a.reviewer_notes, LISTA_NOTAS_AUTOMATICAS)}</p>
                       {a.reviewed_at && (
                         <p className="text-xs text-brand-muted mt-1">
                           {formatDateTime(a.reviewed_at)}
@@ -408,7 +408,7 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
                         <p className="text-xs uppercase tracking-wide text-brand-muted mb-1">
                           {t('Respuesta de coordinación')}
                         </p>
-                        <p>{item.reviewer_notes}</p>
+                        <p>{traducirSiEsDeFabrica(t, item.reviewer_notes, LISTA_NOTAS_AUTOMATICAS)}</p>
                         {item.reviewed_at && (
                           <p className="text-xs text-brand-muted mt-1">
                             {formatDateTime(item.reviewed_at)}

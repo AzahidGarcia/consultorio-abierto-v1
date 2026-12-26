@@ -185,7 +185,7 @@ export default async function MiEstadisticaPage() {
                       </p>
                       <p className="text-xs text-brand-muted">
                         {new Date(s.scheduled_at).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })}
-                        {' · '}{s.duration_minutes} min
+                        {' · '}{t('{n} min', { n: s.duration_minutes })}
                       </p>
                     </div>
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${

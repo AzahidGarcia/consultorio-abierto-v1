@@ -59,7 +59,7 @@ export function SelectField({
         name={name}
       >
         <SelectTrigger id={id} error={!!error}>
-          <SelectValue placeholder={placeholder} />
+          <SelectValue placeholder={placeholder ?? t('Selecciona…')} />
         </SelectTrigger>
         <SelectContent>
           {options.map((opt) => (

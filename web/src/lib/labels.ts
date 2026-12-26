@@ -274,6 +274,7 @@ export const DIA_CORTO: Record<number, Texto> = {
 // Se GUARDAN en la base en español (no cambies el texto: las ya guardadas
 // dejarían de reconocerse). Al pintarlas: traducirSiEsDeFabrica(t, nota, LISTA_NOTAS_AUTOMATICAS).
 export const NOTAS_AUTOMATICAS = {
+  aprobado: marcaTexto('Aprobado.'),
   salaOcupada: marcaTexto('El espacio ya fue asignado a otra solicitud aprobada al mismo tiempo.'),
   cambioDeProfesional: marcaTexto('Rechazado automáticamente: el/la usuarix fue reasignadx a otro/a terapeutx (therapist_change aprobado). Si es necesario, el/la terapeutx nuevx puede recrear la solicitud.'),
 }

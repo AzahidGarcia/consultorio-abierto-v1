@@ -146,8 +146,7 @@ export function SolicitudForm({ therapists }: Props) {
           </div>
           <h1 className="font-titulos text-2xl font-bold text-brand-text">{t('Solicitud de atención')}</h1>
           <p className="text-brand-muted text-sm max-w-sm leading-relaxed">
-            {t('{bienvenida}. Llena este formulario para solicitar {servicio} en {nombre}.', { bienvenida: t(T.bienvenida), nombre: siteConfig.name })}
-            El equipo de coordinación se pondrá en contacto contigo.
+            {t('{bienvenida}. Llena este formulario para solicitar {servicio} en {nombre}. El equipo de coordinación se pondrá en contacto contigo.', { bienvenida: t(T.bienvenida), nombre: siteConfig.name })}
           </p>
         </div>
 
@@ -251,7 +250,7 @@ export function SolicitudForm({ therapists }: Props) {
               className="mt-1 h-4 w-4 accent-brand-teal"
             />
             <span>
-              {t('Leí el')}{' '}<Trans texto={t('<1>aviso de privacidad</1> y doy mi consentimiento expreso para que {nombre} trate mis datos, incluidos los sensibles (como los de salud), para dar seguimiento a esta solicitud. *', { nombre: siteConfig.name })} partes={[<a href="/aviso-de-privacidad" target="_blank" rel="noopener noreferrer" className="text-brand-teal underline" />]} />
+              <Trans texto={t('Leí el <1>aviso de privacidad</1> y doy mi consentimiento expreso para que {nombre} trate mis datos, incluidos los sensibles (como los de salud), para dar seguimiento a esta solicitud. *', { nombre: siteConfig.name })} partes={[<a href="/aviso-de-privacidad" target="_blank" rel="noopener noreferrer" className="text-brand-teal underline" />]} />
             </span>
           </label>
 
