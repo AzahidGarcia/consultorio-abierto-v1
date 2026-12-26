@@ -10,23 +10,23 @@ import { siteConfig } from '@/config/site'
 import { T } from '@/config/nichos'
 import { opciones, RANGO_MENOR } from '@/config/opciones'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import { marca, type Texto } from '@/lib/idiomas/nucleo'
 import { Trans } from '@/lib/idiomas/trans'
+import { DIAS_SEMANA } from '@/lib/labels'
 
 interface Therapist { id: string; preferred_name: string | null; full_name: string; specialties: string[] }
 interface Props { therapists: Therapist[] }
 
-const DAYS_OPTIONS = [marca('Lunes'), marca('Martes'), marca('Miércoles'), marca('Jueves'), marca('Viernes'), marca('Sábado')]
 // '< 18' solo aparece si la instalación acepta menores en línea (config/opciones.ts)
 const AGE_OPTIONS = [...(opciones.aceptaMenores ? [RANGO_MENOR] : []), '18-24', '25-34', '35-44', '45-54', '55-64', '65+']
 
 // Nombre legible de cada campo, para los mensajes de error del servidor.
-const FIELD_LABELS: Record<string, string> = {
+const FIELD_LABELS: Record<string, Texto> = {
   full_name: marca('nombre legal'),
   preferred_name: marca('cómo te gusta que te llamen'),
-  age_range: 'edad',
+  age_range: marca('edad'),
   phone: marca('teléfono'),
-  email: 'email',
+  email: marca('email'),
   emergency_contact_name: marca('nombre del contacto de emergencia'),
   emergency_contact_phone: marca('teléfono del contacto de emergencia'),
   reason_for_consultation: marca('qué te trae a buscar apoyo'),
@@ -96,9 +96,9 @@ export function SolicitudForm({ therapists }: Props) {
         // El servidor dice qué campos fallaron: se nombran para que la
         // persona sepa qué corregir en vez de un "Datos inválidos" genérico.
         const fields = Object.keys(json?.details ?? {})
-          .map((k) => FIELD_LABELS[k] ?? k)
+          .map((k) => FIELD_LABELS[k] ? t(FIELD_LABELS[k]) : k)
         setError(fields.length > 0
-          ? t('Revisa estos campos: {valor}.', { valor: fields.join(', ') })
+          ? t('Revisa estos campos: {campos}.', { campos: fields.join(', ') })
           : json?.error || t('Error al enviar la solicitud.'))
         return
       }
@@ -146,7 +146,7 @@ export function SolicitudForm({ therapists }: Props) {
           </div>
           <h1 className="font-titulos text-2xl font-bold text-brand-text">{t('Solicitud de atención')}</h1>
           <p className="text-brand-muted text-sm max-w-sm leading-relaxed">
-            {`${T.bienvenida}. Llena este formulario para solicitar ${T.servicio} en ${siteConfig.name}.`}
+            {t('{bienvenida}. Llena este formulario para solicitar {servicio} en {nombre}.', { bienvenida: t(T.bienvenida), nombre: siteConfig.name })}
             El equipo de coordinación se pondrá en contacto contigo.
           </p>
         </div>
@@ -227,12 +227,12 @@ export function SolicitudForm({ therapists }: Props) {
             <h2 className="font-titulos font-semibold text-brand-text mb-3">{t('Disponibilidad (opcional)')}</h2>
             <p className="text-xs text-brand-muted mb-3">{t('¿Qué días podrías asistir?')}</p>
             <div className="flex flex-wrap gap-2">
-              {DAYS_OPTIONS.map((day) => {
+              {DIAS_SEMANA.slice(0, 6).map((day) => {
                 const active = form.preferred_days.includes(day)
                 return (
                   <button key={day} type="button" onClick={() => toggleDay(day)} aria-pressed={active}
                     className={`px-3 py-1.5 rounded-lg text-sm border transition-colors ${active ? 'bg-brand-teal/15 border-brand-teal text-brand-teal' : 'border-brand-border text-brand-muted hover:border-brand-teal/40'}`}>
-                    {day}
+                    {t(day)}
                   </button>
                 )
               })}

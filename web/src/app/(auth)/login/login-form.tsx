@@ -8,13 +8,14 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { loginAction, type LoginState } from './actions'
 import { useT } from '@/lib/idiomas/cliente'
+import type { Idiomas } from '@/lib/idiomas/catalogos'
 
 const initialState: LoginState = { error: null }
 
 export function LoginForm({ initialReason }: { initialReason?: string }) {
   const { t } = useT()
   const [state, formAction] = useActionState(loginAction, initialState)
-  const banner = bannerForReason(initialReason)
+  const banner = bannerForReason(initialReason, t)
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
@@ -85,7 +86,7 @@ function SubmitButton() {
   )
 }
 
-function bannerForReason(reason?: string): string | null {
+function bannerForReason(reason: string | undefined, t: Idiomas['t']): string | null {
   switch (reason) {
     case 'timeout':
       return t('Tu sesión expiró por inactividad. Vuelve a iniciar sesión.')

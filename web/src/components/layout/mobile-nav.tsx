@@ -4,13 +4,12 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Calendar, Users, CheckCircle2, Inbox } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { T } from '@/config/nichos'
 import { useT } from '@/lib/idiomas/cliente'
 import { marca } from '@/lib/idiomas/nucleo'
 
 const ITEMS = [
   { href: '/terapeuta/mi-agenda', label: marca('Agenda'), icon: Calendar },
-  { href: '/terapeuta/mis-pacientes', label: t('{Personas}'), icon: Users },
+  { href: '/terapeuta/mis-pacientes', label: marca('{Personas}'), icon: Users },
   { href: '/terapeuta/confirmar', label: marca('Confirmar'), icon: CheckCircle2 },
   { href: '/terapeuta/mis-solicitudes', label: marca('Solicitudes'), icon: Inbox },
 ]
@@ -61,7 +60,7 @@ export function MobileNav() {
                   <Icon size={19} />
                 </span>
                 <span className={cn('transition-all duration-200', active && 'font-medium')}>
-                  {it.label}
+                  {t(it.label)}
                 </span>
               </Link>
             </li>

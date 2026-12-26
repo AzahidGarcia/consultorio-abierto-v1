@@ -16,7 +16,6 @@
 import * as React from 'react'
 import { usePathname } from 'next/navigation'
 import { RotateCcw, Send, Sparkles, X } from 'lucide-react'
-import { T } from '@/config/nichos'
 import { useT } from '@/lib/idiomas/cliente'
 import { Trans } from '@/lib/idiomas/trans'
 

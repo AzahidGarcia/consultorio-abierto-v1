@@ -6,7 +6,6 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ScrollReveal } from '@/components/ui/scroll-reveal'
 import { siteConfig } from '@/config/site'
-import { T } from '@/config/nichos'
 import { getT } from '@/lib/idiomas/servidor'
 import { marca } from '@/lib/idiomas/nucleo'
 
@@ -73,14 +72,14 @@ export default async function DonantesPage() {
         {BENEFITS.map((b, i) => {
           const Icon = b.icon
           return (
-            <ScrollReveal key={b.title} delay={i * 80}>
+            <ScrollReveal key={t(b.title)} delay={i * 80}>
               <Card className="card-spotlight h-full border border-brand-border">
                 <CardContent className="p-6">
                   <div className={`mb-4 inline-flex rounded-xl p-2.5 transition-transform duration-200 hover:scale-110 ${b.ring}`}>
                     <Icon className={b.color} size={22} />
                   </div>
-                  <h3 className="font-titulos text-lg font-semibold">{b.title}</h3>
-                  <p className="mt-1 text-sm text-brand-muted leading-relaxed">{b.desc}</p>
+                  <h3 className="font-titulos text-lg font-semibold">{t(b.title)}</h3>
+                  <p className="mt-1 text-sm text-brand-muted leading-relaxed">{t(b.desc)}</p>
                 </CardContent>
               </Card>
             </ScrollReveal>

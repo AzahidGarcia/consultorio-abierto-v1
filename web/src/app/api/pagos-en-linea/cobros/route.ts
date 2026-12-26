@@ -6,8 +6,7 @@ import { logAction, extractRequestMeta } from '@/lib/audit'
 import { safeDbError } from '@/lib/log'
 import { proveedorActivo, monedaPagos, urlSitio } from '@/lib/pagos-en-linea'
 import { siteConfig } from '@/config/site'
-import { ENTITY } from '@/lib/labels'
-import { getT } from '@/lib/idiomas/servidor'
+import { getT, getTInstalacion } from '@/lib/idiomas/servidor'
 import { marca } from '@/lib/idiomas/nucleo'
 
 // ============================================================
@@ -139,7 +138,8 @@ export async function POST(request: NextRequest) {
     const { url, idExterno } = await proveedor.crearCobro({
       montoCentavos: Math.round(monto * 100),
       moneda,
-      concepto: `${ENTITY.Session} · ${siteConfig.name}`,
+      // Lo lee quien paga: va en el idioma de la instalación, no en el de quien crea la liga
+      concepto: (await getTInstalacion()).t('{Sesion} · {nombre}', { nombre: siteConfig.name }),
       referencia: cobro.id,
       urlExito: `${base}/pago/gracias`,
       urlCancelar: `${base}/pago/cancelado`,

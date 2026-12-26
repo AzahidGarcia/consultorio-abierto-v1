@@ -11,9 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalBody, ModalFooter } from '@/components/ui/modal'
 import { toast } from '@/components/ui/toast'
-import { ACTION, ERROR, SUCCESS } from '@/lib/labels'
+import { ACTION, ERROR, SUCCESS, DIAS_SEMANA } from '@/lib/labels'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
 
 interface Therapist {
   id: string; full_name: string; preferred_name: string | null
@@ -27,7 +26,6 @@ interface Props {
   role: 'superadmin' | 'readonly'
 }
 
-const DAYS = [marca('Lunes'), marca('Martes'), marca('Miércoles'), marca('Jueves'), marca('Viernes'), marca('Sábado'), marca('Domingo')]
 
 const EMPTY_FORM = {
   full_name: '',
@@ -60,7 +58,9 @@ export function TerapeutasClient({ therapists: initial, role }: Props) {
   const handleToggleStatus = async (item: Therapist, e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
-    if (!confirm(`¿${item.status === 'active' ? 'Inactivar' : 'Activar'} a ${item.preferred_name || item.full_name}?`)) return
+    if (!confirm(item.status === 'active'
+      ? t('¿Inactivar a {nombre}?', { nombre: item.preferred_name || item.full_name })
+      : t('¿Activar a {nombre}?', { nombre: item.preferred_name || item.full_name }))) return
     setTogglingId(item.id)
     try {
       const newStatus = item.status === 'active' ? 'inactive' : 'active'
@@ -214,14 +214,14 @@ export function TerapeutasClient({ therapists: initial, role }: Props) {
             <div>
               <p className="text-sm font-medium text-brand-text mb-2">{t('Días de atención')}</p>
               <div className="flex flex-wrap gap-2">
-                {DAYS.map((day) => (
+                {DIAS_SEMANA.map((day) => (
                   <button key={day} type="button" onClick={() => toggleDay(day)}
                     className={`px-3 py-1.5 rounded-lg text-xs border transition-colors ${
                       form.schedule_days.includes(day)
                         ? 'bg-brand-teal/15 border-brand-teal text-brand-teal'
                         : 'border-brand-border text-brand-muted hover:border-brand-teal/50'
                     }`}>
-                    {day}
+                    {t(day)}
                   </button>
                 ))}
               </div>

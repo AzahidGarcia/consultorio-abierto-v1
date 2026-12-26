@@ -15,6 +15,11 @@
  * `id` y sus textos, agrégalo a PRESETS y al tipo NichoId. Ver
  * docs/manual-tecnico.md ("Agregar un nicho").
  *
+ * Otros idiomas: los textos de aquí son la clave del catálogo. Las palabras se
+ * traducen con el contexto "nicho" ("paciente||nicho") y su género con
+ * "género" (m, f o n); ver scripts/idiomas/README.md. Si agregas un preset,
+ * corre `node scripts/idiomas/extrae-textos.mjs`.
+ *
  * Reglas de redacción para que las frases funcionen con cualquier preset:
  * - Usa sustantivos que no cambian con el género (paciente, cliente,
  *   estudiante, terapeuta, docente, profesional, especialista).
@@ -563,5 +568,18 @@ export function elegirNicho(valor: string | undefined): Nicho {
  */
 export const NICHO: Nicho = elegirNicho(process.env.NEXT_PUBLIC_NICHO)
 
-/** Atajo: palabras del preset activo. */
+/**
+ * Atajo: palabras del preset activo, EN ESPAÑOL. Para lo que se guarda o es
+ * interno (nombres de archivo, instrucciones del asistente). En pantalla usa
+ * las variables del traductor: t('Agregar {persona}').
+ */
 export const T = NICHO.terminos
+
+/**
+ * Título de inicio como una sola frase, para que cada idioma ponga la parte
+ * resaltada donde le toque: "Terapia <1>cercana</1> a tu ritmo."
+ */
+export function fraseInicio(nicho: Nicho): string {
+  const { heroTitulo, heroResaltado, heroCierre } = nicho.sitio
+  return `${heroTitulo} <1>${heroResaltado}</1> ${heroCierre}`
+}

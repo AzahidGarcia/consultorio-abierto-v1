@@ -17,16 +17,15 @@ import {
 } from '@/components/ui/table'
 import { PatientStatusBadge, SessionStatusBadge } from '@/components/shared/status-badge'
 import { toast } from '@/components/ui/toast'
-import { APPROVAL_TYPE_LABEL, ENTITY, FREQ_LABEL, NAV_LABEL, SELECT, mayuscula } from '@/lib/labels'
-import { NICHO } from '@/config/nichos'
+import { APPROVAL_TYPE_LABEL, etiquetaFrecuencia, FREQ_LABEL, NAV_LABEL, SELECT } from '@/lib/labels'
 import { computeShares, porcentajeOrganizacion, type ConfigReparto } from '@/lib/domain/reglas-pago'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import { marca, traducirOpciones } from '@/lib/idiomas/nucleo'
 import { Trans } from '@/lib/idiomas/trans'
 
 const FREQ_OPTIONS = [
-  { value: 'weekly', label: t(FREQ_LABEL.weekly) },
-  { value: 'biweekly', label: t(FREQ_LABEL.biweekly) },
+  { value: 'weekly', label: FREQ_LABEL.weekly },
+  { value: 'biweekly', label: FREQ_LABEL.biweekly },
 ]
 
 interface Patient {
@@ -75,7 +74,7 @@ interface ActiveSeries {
   is_active: boolean
 }
 
-const DAY_NAMES = ['domingo', 'lunes', 'martes', marca('miércoles'), 'jueves', 'viernes', marca('sábado')]
+const DAY_NAMES = [marca('domingo'), marca('lunes'), marca('martes'), marca('miércoles'), marca('jueves'), marca('viernes'), marca('sábado')]
 
 const DURATION_OPTIONS = [
   { value: '50', label: marca('50 min') },
@@ -296,7 +295,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
       })
       const json = await res.json()
       if (!res.ok) { toast.error(json?.error || t('No se pudo enviar la solicitud.')); return }
-      toast.success(t('Solicitud de {accionAlta} enviada a coordinación.', { accionAlta: t(NICHO.estados.accionAlta) }))
+      toast.success(t('Solicitud de {accionAlta} enviada a coordinación.'))
       setDischargeOpen(false)
       setDischargeNotes('')
     } catch { toast.error(t('Error de red.'))
@@ -485,7 +484,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
     }
 
     if (fileToUpload.size > MAX_FILE_BYTES) {
-      toast.error(t('El archivo pesa {valor} MB. Usa un PDF o una imagen más pequeña.', { valor: (fileToUpload.size / 1024 / 1024).toFixed(1) }))
+      toast.error(t('El archivo pesa {peso} MB. Usa un PDF o una imagen más pequeña.', { peso: (fileToUpload.size / 1024 / 1024).toFixed(1) }))
       setUploading(false)
       return
     }
@@ -684,7 +683,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
             <div className="text-sm text-brand-text">
               <span className="font-medium">{t('Serie semanal activa')}</span>
               <span className="text-brand-muted mx-1.5">·</span>
-              <span>{t('Cada {valor} a las {hora}', { valor: DAY_NAMES[currentSeries.day_of_week], hora: formatTimeOfDayMx(currentSeries.time_of_day) })}</span>
+              <span>{t('Cada {dia} a las {hora}', { dia: t(DAY_NAMES[currentSeries.day_of_week]), hora: formatTimeOfDayMx(currentSeries.time_of_day) })}</span>
               <span className="text-brand-muted mx-1.5">·</span>
               <span className="text-brand-muted text-xs">desde {new Date(currentSeries.started_at + 'T12:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
             </div>
@@ -741,7 +740,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
         <Card className="card-lift border border-brand-border">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center justify-between gap-2 flex-wrap text-sm">
-              {mayuscula(NICHO.terminos.proceso)}
+              {t('{Proceso}')}
               <div className="flex items-center gap-1 flex-wrap">
                 <Button size="sm" variant="ghost" leftIcon={<DollarSign size={13} />}
                   onClick={() => { setFeeChangeValue(String(patient.session_fee)); setFeeChangeNotes(''); setFeeChangeOpen(true) }}>
@@ -749,7 +748,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
                 </Button>
                 <Button size="sm" variant="ghost" leftIcon={<UserX size={13} />}
                   onClick={() => { setDischargeNotes(''); setDischargeOpen(true) }}>
-                  {mayuscula(NICHO.estados.accionAlta)}
+                  {t('{AccionAlta}')}
                 </Button>
                 {allTherapists.length > 1 && (
                   <Button size="sm" variant="ghost"
@@ -774,9 +773,9 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
           </CardHeader>
           <CardContent>
             <dl className="grid gap-2">
-              <Row label={t('Cuota')} value={patient.is_free_tier ? SELECT.freeRoom : formatMxn(patient.session_fee)} />
+              <Row label={t('Cuota')} value={t(patient.is_free_tier ? SELECT.freeRoom : formatMxn(patient.session_fee))} />
               <Row label={t('Motivo')} value={patient.reason_for_consultation || '—'} />
-              <Row label={t('Frecuencia')} value={patient.session_frequency ? ((FREQ_LABEL as Record<string, string>)[patient.session_frequency] ?? patient.session_frequency) : '—'} />
+              <Row label={t('Frecuencia')} value={patient.session_frequency ? etiquetaFrecuencia(t, patient.session_frequency) : '—'} />
               {patient.frequency_notes && <Row label={t('Notas freq.')} value={patient.frequency_notes} />}
               {patient.referred_by && <Row label={t('Referido por')} value={patient.referred_by} />}
               <div className="grid grid-cols-3 gap-3 text-sm items-center">
@@ -947,7 +946,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <p className="text-xs text-brand-muted bg-brand-surface-2 rounded-lg px-3 py-2">
-              <Trans texto={t('La cuota no se edita aquí. Usa el botón <1>Cuota</1> en la sección "{valor}".', { valor: mayuscula(NICHO.terminos.proceso) })} partes={[<strong />]} />
+              <Trans texto={t('La cuota no se edita aquí. Usa el botón <1>Cuota</1> en la sección "{Proceso}".')} partes={[<strong />]} />
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Input label={t('¿Cómo le llaman?')} value={formPersonal.preferred_name}
@@ -1066,7 +1065,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
       <Modal open={editProcess} onOpenChange={(o) => !o && setEditProcess(false)}>
         <ModalContent>
           <ModalHeader>
-            <ModalTitle>{t('Proponer cambio: {valor}', { valor: mayuscula(NICHO.terminos.proceso) })}</ModalTitle>
+            <ModalTitle>{t('Proponer cambio: {Proceso}')}</ModalTitle>
             <ModalDescription>{t('Esta solicitud será revisada por coordinación antes de aplicarse.')}</ModalDescription>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
@@ -1074,7 +1073,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
               label={t('Frecuencia de {sesiones}')}
               value={formProcess.session_frequency}
               onValueChange={(v) => setFormProcess((p) => ({ ...p, session_frequency: v }))}
-              options={FREQ_OPTIONS}
+              options={traducirOpciones(t, FREQ_OPTIONS)}
             />
             <Input label={t('Notas de frecuencia')} value={formProcess.frequency_notes}
               placeholder={t('ej: Lunes y jueves a las 11:00')}
@@ -1161,9 +1160,8 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
             </label>
             {paymentForm.method === 'cash' && (
               <p className="text-xs text-brand-orange bg-brand-orange/5 rounded-md px-3 py-2">
-                {`Efectivo: ${ENTITY.therapist} retiene el monto completo y adeuda el `}{porcentajeOrganizacion(configReparto)}{`% a la ${ENTITY.organization}`}
-                {' '}(solo si la cuota es de {formatMxn(configReparto.fee_threshold)} o más).
-                {adeudoEstimado > 0 && t(' Adeudo estimado: {monto}.', { monto: formatMxn(adeudoEstimado) })}
+                {t('Efectivo: {profesional} retiene el monto completo y adeuda el {porcentaje}% a la {organizacion} (solo si la cuota es de {umbral} o más).', { porcentaje: porcentajeOrganizacion(configReparto), umbral: formatMxn(configReparto.fee_threshold) })}
+                {adeudoEstimado > 0 && <> {t('Adeudo estimado: {monto}.', { monto: formatMxn(adeudoEstimado) })}</>}
               </p>
             )}
             <Textarea
@@ -1223,7 +1221,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
             <div className="grid grid-cols-2 gap-3">
               <SelectField label={t('Duración')} value={sessionReqForm.duration}
                 onValueChange={(v) => setSessionReqForm((f) => ({ ...f, duration: v }))}
-                options={DURATION_OPTIONS}
+                options={traducirOpciones(t, DURATION_OPTIONS)}
               />
               <SelectField label={t('{Sala} (opcional)')} value={sessionReqForm.room_id}
                 onValueChange={(v) => setSessionReqForm((f) => ({ ...f, room_id: v }))}
@@ -1277,7 +1275,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
             <div className="grid grid-cols-2 gap-3">
               <SelectField label={t('Duración')} value={recurrenceReqForm.duration}
                 onValueChange={(v) => setRecurrenceReqForm((f) => ({ ...f, duration: v }))}
-                options={DURATION_OPTIONS}
+                options={traducirOpciones(t, DURATION_OPTIONS)}
               />
               <SelectField label={t('{Sala} (opcional)')} value={recurrenceReqForm.room_id}
                 onValueChange={(v) => setRecurrenceReqForm((f) => ({ ...f, room_id: v }))}
@@ -1311,7 +1309,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
               label={t('Tipo de documento *')}
               value={uploadForm.doc_type}
               onValueChange={(v) => setUploadForm((f) => ({ ...f, doc_type: v }))}
-              options={DOC_TYPE_OPTIONS}
+              options={traducirOpciones(t, DOC_TYPE_OPTIONS)}
               placeholder={t('Selecciona el tipo…')}
             />
             <div>

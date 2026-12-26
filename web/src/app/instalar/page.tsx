@@ -6,6 +6,7 @@ import { getProfile } from '@/lib/auth'
 import { existeCoordinacion, revisarInstalacion, supabaseConfigurado, type EstadoPaso } from '@/lib/instalacion'
 import { PrimeraCuentaForm } from './primera-cuenta-form'
 import { getT } from '@/lib/idiomas/servidor'
+import type { Idiomas } from '@/lib/idiomas/catalogos'
 
 // ============================================================
 // /instalar — asistente de primera ejecución.
@@ -23,10 +24,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('Instalación'), robots: { index: false } }
 }
 
-const ICONO: Record<EstadoPaso, React.ReactNode> = {
-  ok: <CheckCircle2 size={18} className="text-brand-teal shrink-0" aria-label={t('Listo')} />,
-  falta: <XCircle size={18} className="text-brand-red shrink-0" aria-label={t('Falta')} />,
-  aviso: <AlertTriangle size={18} className="text-brand-orange shrink-0" aria-label={t('Revisar')} />,
+function Icono({ estado, t }: { estado: EstadoPaso; t: Idiomas['t'] }) {
+  if (estado === 'ok') return <CheckCircle2 size={18} className="text-brand-teal shrink-0" aria-label={t('Listo')} />
+  if (estado === 'falta') return <XCircle size={18} className="text-brand-red shrink-0" aria-label={t('Falta')} />
+  return <AlertTriangle size={18} className="text-brand-orange shrink-0" aria-label={t('Revisar')} />
 }
 
 export default async function InstalarPage() {
@@ -46,7 +47,7 @@ export default async function InstalarPage() {
     }
   }
 
-  const pasos = await revisarInstalacion(hayCoordinacion)
+  const pasos = await revisarInstalacion(hayCoordinacion, t)
 
   return (
     <Contenedor>
@@ -56,7 +57,7 @@ export default async function InstalarPage() {
       <ul className="flex flex-col gap-3 mb-8">
         {pasos.map((p) => (
           <li key={p.titulo} className="flex gap-3 rounded-xl border border-brand-border p-3">
-            {ICONO[p.estado]}
+            <Icono estado={p.estado} t={t} />
             <div>
               <p className="text-sm font-semibold text-brand-text">{p.titulo}</p>
               <p className="text-sm text-brand-muted">{p.detalle}</p>

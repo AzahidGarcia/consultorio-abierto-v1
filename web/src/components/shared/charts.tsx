@@ -1,6 +1,5 @@
 'use client'
 
-import { ENTITY } from '@/lib/labels'
 import * as React from 'react'
 import {
   BarChart,
@@ -42,7 +41,7 @@ export function SessionsByTherapistChart({ data }: { data: TherapistBar[] }) {
           dataKey="name"
           tick={{ fontSize: 11, fill: MUTED }}
           angle={-35}
-          textAnchor={t('end')}
+          textAnchor="end"
           interval={0}
         />
         <YAxis tick={{ fontSize: 11, fill: MUTED }} allowDecimals={false} />
@@ -54,7 +53,7 @@ export function SessionsByTherapistChart({ data }: { data: TherapistBar[] }) {
             fontSize: 12,
           }}
         />
-        <Bar dataKey="sesiones" name={ENTITY.Sessions} fill={TEAL} radius={[4, 4, 0, 0]} />
+        <Bar dataKey="sesiones" name={t('{Sesiones}')} fill={TEAL} radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   )

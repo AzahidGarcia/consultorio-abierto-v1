@@ -18,12 +18,11 @@ import {
 import { SessionStatusBadge, PatientStatusBadge } from '@/components/shared/status-badge'
 import { Avatar } from '@/components/ui/avatar'
 import { toast } from '@/components/ui/toast'
-import { ENTITY, FREQ_LABEL, SUCCESS } from '@/lib/labels'
+import { etiquetaFrecuencia, SUCCESS, DIAS_SEMANA } from '@/lib/labels'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import { traducirSiEsDeFabrica } from '@/lib/idiomas/nucleo'
 import { Trans } from '@/lib/idiomas/trans'
 
-const DAYS = [marca('Lunes'), marca('Martes'), marca('Miércoles'), marca('Jueves'), marca('Viernes'), marca('Sábado'), marca('Domingo')]
 
 interface Therapist {
   id: string; full_name: string; preferred_name: string | null
@@ -70,7 +69,7 @@ interface Props {
 
 
 export function TherapistDetailClient({ therapist: initial, patients, sessions, payments, authorsMap, documents: initialDocs, therapistId }: Props) {
-  const { t, formatMxn, formatDateTime } = useT()
+  const { t, formatMxn, formatDateTime, tn } = useT()
   const router = useRouter()
   const [therapist, setTherapist] = React.useState(initial)
   const [editOpen, setEditOpen] = React.useState(false)
@@ -143,7 +142,7 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
       <div className="flex items-center gap-1.5 text-xs text-brand-muted mb-5">
         <Link href="/admin/terapeutas" className="hover:text-brand-text flex items-center gap-1">
           <ArrowLeft size={13} />
-          {t(ENTITY.Therapists)}
+          {t('{tituloProfesionales}')}
         </Link>
         <ChevronRight size={12} />
         <span className="text-brand-text font-medium truncate max-w-[200px]">
@@ -165,7 +164,7 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
               )}
             </div>
             <p className="text-sm text-brand-muted mt-0.5">
-              {t('Alta {fecha} · {activeCount} {valor} en atención', { fecha: formatDateTime(therapist.created_at), activeCount, valor: activeCount !== 1 ? ENTITY.patients : ENTITY.patient })}
+              {tn(activeCount, 'Alta {fecha} · {n} {persona} en atención', 'Alta {fecha} · {n} {personas} en atención', { fecha: formatDateTime(therapist.created_at) })}
             </p>
           </div>
         </div>
@@ -218,7 +217,7 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
                   ? <div className="flex flex-wrap gap-1">{therapist.specialties.map((s) => <Badge key={s} variant="teal">{s}</Badge>)}</div>
                   : '—'
               } />
-              <Row label={t('Días')} value={therapist.schedule_days?.join(', ') || '—'} />
+              <Row label={t('Días')} value={therapist.schedule_days?.map((d) => traducirSiEsDeFabrica(t, d, DIAS_SEMANA)).join(', ') || '—'} />
               <Row label={t('Presentación')} value={therapist.bio_short || '—'} />
             </dl>
           </CardContent>
@@ -269,7 +268,7 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
                       </p>
                     </TableCell>
                     <TableCell className="text-xs text-brand-muted">
-                      {p.session_frequency ? (FREQ_LABEL as Record<string, string>)[p.session_frequency] ?? p.session_frequency : '—'}
+                      {p.session_frequency ? etiquetaFrecuencia(t, p.session_frequency) : '—'}
                     </TableCell>
                     <TableCell><PatientStatusBadge status={p.status} /></TableCell>
                   </TableRow>
@@ -478,14 +477,14 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
             <div>
               <p className="text-sm font-medium text-brand-text mb-2">{t('Días de atención')}</p>
               <div className="flex flex-wrap gap-2">
-                {DAYS.map((day) => (
+                {DIAS_SEMANA.map((day) => (
                   <button key={day} type="button" onClick={() => toggleDay(day)}
                     className={`px-3 py-1.5 rounded-lg text-xs border transition-colors ${
                       form.schedule_days.includes(day)
                         ? 'bg-brand-teal/15 border-brand-teal text-brand-teal'
                         : 'border-brand-border text-brand-muted hover:border-brand-teal/50'
                     }`}>
-                    {day}
+                    {t(day)}
                   </button>
                 ))}
               </div>
@@ -545,7 +544,7 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
                   <p className="text-brand-muted">{t('{fecha} · {duration_minutes} min', { fecha: formatDateTime(notesSession.scheduled_at), duration_minutes: notesSession.duration_minutes })}</p>
                   {notesSession.session_notes_author_id && (
                     <p className="text-xs text-brand-muted mt-1">
-                      <Trans texto={t('Escrita por: <1>{valor}</1>', { valor: authorsMap[notesSession.session_notes_author_id] || notesSession.session_notes_author_id })} partes={[<span className="font-medium text-brand-text" />]} />
+                      <Trans texto={t('Escrita por: <1>{nombre}</1>', { nombre: authorsMap[notesSession.session_notes_author_id] || notesSession.session_notes_author_id })} partes={[<span className="font-medium text-brand-text" />]} />
                       {notesSession.session_notes_updated_at && (
                         <> · {formatDateTime(notesSession.session_notes_updated_at)}</>
                       )}
@@ -631,7 +630,7 @@ function SendDocumentModal({
               className="block w-full text-sm text-brand-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:bg-brand-teal/10 file:text-brand-teal hover:file:bg-brand-teal/20 cursor-pointer"
             />
             {file && (
-              <p className="text-xs text-brand-muted mt-1">{t('{nombre} · {valor} KB', { nombre: file.name, valor: (file.size / 1024).toFixed(0) })}</p>
+              <p className="text-xs text-brand-muted mt-1">{t('{nombre} · {peso} KB', { nombre: file.name, peso: (file.size / 1024).toFixed(0) })}</p>
             )}
           </div>
         </ModalBody>

@@ -12,10 +12,7 @@ import { Modal, ModalContent, ModalHeader, ModalTitle, ModalBody, ModalFooter } 
 import { toast } from '@/components/ui/toast'
 import type { CalendarEvent } from '@/types/database'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
-
-const DATE_FMT = new Intl.DateTimeFormat(locale, { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', timeZone: 'America/Mexico_City' })
-const TIME_FMT = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' })
+import { marca, traducirOpciones } from '@/lib/idiomas/nucleo'
 
 interface Room { id: string; name: string; type: string }
 interface Props { events: CalendarEvent[]; rooms: Room[]; isSuperadmin: boolean }
@@ -31,7 +28,7 @@ const DURATION_OPTIONS = [
 ]
 
 export function EventosClient({ events: initial, rooms, isSuperadmin }: Props) {
-  const { t } = useT()
+  const { t, formatDate, formatTime } = useT()
   const canCreate = isSuperadmin
   const [events, setEvents] = React.useState(initial)
   const [showAdd, setShowAdd] = React.useState(false)
@@ -129,8 +126,8 @@ export function EventosClient({ events: initial, rooms, isSuperadmin }: Props) {
                 {ev.is_public && <Badge variant="info" className="text-xs">{t('Público')}</Badge>}
               </div>
               <p className="text-sm text-brand-muted capitalize mt-0.5">
-                {DATE_FMT.format(new Date(ev.starts_at))} · {TIME_FMT.format(new Date(ev.starts_at))}
-                {ev.ends_at && ` – ${TIME_FMT.format(new Date(ev.ends_at))}`}
+                {formatDate(ev.starts_at, { weekday: 'long', month: 'long' })} · {formatTime(ev.starts_at)}
+                {ev.ends_at && ` – ${formatTime(ev.ends_at)}`}
               </p>
               {ev.description && <p className="text-sm text-brand-text mt-2">{ev.description}</p>}
             </div>
@@ -196,7 +193,7 @@ export function EventosClient({ events: initial, rooms, isSuperadmin }: Props) {
                   label={t('Duración')}
                   value={form.duration}
                   onValueChange={(v) => setForm((p) => ({ ...p, duration: v, slot: '' }))}
-                  options={DURATION_OPTIONS}
+                  options={traducirOpciones(t, DURATION_OPTIONS)}
                 />
                 <Input type="date" label={t('Fecha *')} value={form.date}
                   onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))} />
@@ -208,7 +205,7 @@ export function EventosClient({ events: initial, rooms, isSuperadmin }: Props) {
                 {availableSlots.length > 0 && (
                   <div>
                     <p className="text-xs text-brand-muted mb-2">
-                      Selecciona horario{isWeekend ? ' (Sáb–Dom: 10:00–15:00)' : ' (Lun–Vie: 10:00–20:00)'}:
+                      {isWeekend ? t('Selecciona horario (Sáb–Dom: 10:00–15:00):') : t('Selecciona horario (Lun–Vie: 10:00–20:00):')}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {availableSlots.map((slot) => (

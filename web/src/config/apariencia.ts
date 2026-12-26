@@ -16,17 +16,19 @@
 // tema por defecto, y el sistema nunca se rompe por esto.
 // ============================================================
 
+import { marca } from '../lib/idiomas/nucleo.ts'
+
 // ── Fuentes ─────────────────────────────────────────────────
 // Cada una se carga en src/lib/fuentes.ts con next/font (se sirven desde tu
 // propio dominio). La variable CSS de cada una tiene que coincidir.
 export const FUENTES = {
-  jakarta:   { nombre: 'Plus Jakarta Sans', variable: '--font-jakarta',   estilo: 'Sans moderna' },
-  inter:     { nombre: 'Inter',             variable: '--font-inter',     estilo: 'Sans neutra' },
-  manrope:   { nombre: 'Manrope',           variable: '--font-manrope',   estilo: 'Sans geométrica' },
-  grotesk:   { nombre: 'Space Grotesk',     variable: '--font-grotesk',   estilo: 'Sans con carácter' },
-  fraunces:  { nombre: 'Fraunces',          variable: '--font-fraunces',  estilo: 'Serif editorial' },
-  dmserif:   { nombre: 'DM Serif Display',  variable: '--font-dmserif',   estilo: 'Serif elegante' },
-  lora:      { nombre: 'Lora',              variable: '--font-lora',      estilo: 'Serif clásica' },
+  jakarta:   { nombre: 'Plus Jakarta Sans', variable: '--font-jakarta',   estilo: marca('Sans moderna') },
+  inter:     { nombre: 'Inter',             variable: '--font-inter',     estilo: marca('Sans neutra') },
+  manrope:   { nombre: 'Manrope',           variable: '--font-manrope',   estilo: marca('Sans geométrica') },
+  grotesk:   { nombre: 'Space Grotesk',     variable: '--font-grotesk',   estilo: marca('Sans con carácter') },
+  fraunces:  { nombre: 'Fraunces',          variable: '--font-fraunces',  estilo: marca('Serif editorial') },
+  dmserif:   { nombre: 'DM Serif Display',  variable: '--font-dmserif',   estilo: marca('Serif elegante') },
+  lora:      { nombre: 'Lora',              variable: '--font-lora',      estilo: marca('Serif clásica') },
 } as const
 
 export type FuenteId = keyof typeof FUENTES
@@ -34,11 +36,11 @@ export const FUENTE_IDS = Object.keys(FUENTES) as FuenteId[]
 
 // ── Secciones del inicio público ────────────────────────────
 export const SECCIONES_INICIO = {
-  hero:      'Portada principal (título y botones)',
-  mision:    'Misión y cuotas',
-  servicios: 'Servicios',
-  pasos:     'Cómo agendar',
-  donantes:  'Donativos (si están encendidos)',
+  hero:      marca('Portada principal (título y botones)'),
+  mision:    marca('Misión y cuotas'),
+  servicios: marca('Servicios'),
+  pasos:     marca('Cómo agendar'),
+  donantes:  marca('Donativos (si están encendidos)'),
 } as const
 
 export type SeccionId = keyof typeof SECCIONES_INICIO

@@ -33,7 +33,7 @@ const EMPTY_FORM = {
 }
 
 export function PatientsClient({ initialPatients, therapists }: Props) {
-  const { t, formatMxn } = useT()
+  const { t, formatMxn, enFrase } = useT()
   const router = useRouter()
   const [patients, setPatients] = React.useState(initialPatients)
   const [search, setSearch] = React.useState('')
@@ -122,7 +122,7 @@ export function PatientsClient({ initialPatients, therapists }: Props) {
           <SelectField label={t(FORM_LABEL.therapistFilter)} value={therapistFilter} onValueChange={setTherapistFilter}
             options={[{ value: 'all', label: t(SELECT.allInclusive) }, ...therapists.map((item) => ({ value: item.id, label: item.preferred_name || item.full_name }))]} />
           <SelectField label={t(FORM_LABEL.statusFilter)} value={statusFilter} onValueChange={setStatusFilter}
-            options={[{ value: 'active_paused', label: `${SELECT.statusActive} y ${SELECT.statusPaused.toLowerCase()}` }, { value: 'all', label: t('{allInclusive} (incluye {valor})', { allInclusive: t(SELECT.allInclusive), valor: SELECT.statusDischarged.toLowerCase() }) }, { value: 'active', label: t(SELECT.statusActive) }, { value: 'paused', label: t(SELECT.statusPaused) }, { value: 'discharged', label: t(SELECT.statusDischarged) }, { value: 'archived', label: t(SELECT.statusArchived) }]} />
+            options={[{ value: 'active_paused', label: t('{estado1} y {estado2}', { estado1: t(SELECT.statusActive), estado2: enFrase(t(SELECT.statusPaused)) }) }, { value: 'all', label: t('{todas} (incluye {estado})', { todas: t(SELECT.allInclusive), estado: enFrase(t(SELECT.statusDischarged)) }) }, { value: 'active', label: t(SELECT.statusActive) }, { value: 'paused', label: t(SELECT.statusPaused) }, { value: 'discharged', label: t(SELECT.statusDischarged) }, { value: 'archived', label: t(SELECT.statusArchived) }]} />
           <div className="grid gap-2 grid-cols-2">
             <SelectField label={t(FORM_LABEL.feeFilter)} value={feeFilter} onValueChange={setFeeFilter}
               options={[{ value: 'all', label: t(SELECT.allFem) }, { value: 'free', label: t(SELECT.feeFree) }, { value: 'paid', label: t(SELECT.feePaid) }]} />

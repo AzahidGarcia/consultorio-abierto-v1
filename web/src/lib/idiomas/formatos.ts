@@ -15,6 +15,10 @@ const TZ = 'America/Mexico_City'
 const MONEDA = 'MXN'
 
 export interface Formatos {
+  /** Una etiqueta escrita dentro de una frase: en minúsculas, salvo en alemán (los sustantivos van con mayúscula). */
+  enFrase: (texto: string) => string
+  /** Encabezado de una columna del calendario, en dos partes: { dia: 'jueves,', fecha: '24 dic' }. Recibe "YYYY-MM-DD". */
+  encabezadoDia: (fecha: string) => { dia: string; fecha: string }
   formatMxn: (value: number) => string
   formatDate: (iso: string | null | undefined, opts?: Intl.DateTimeFormatOptions) => string
   formatTime: (iso: string | null | undefined) => string
@@ -39,9 +43,22 @@ export function crearFormatos({ locale, t }: Pick<Traductor, 'locale' | 't'>): F
   const formatDate: Formatos['formatDate'] = (iso, opts) => fecha(iso, { ...DIA, ...opts })
 
   return {
+    enFrase: (texto) => (locale === 'de' ? texto : texto.toLocaleLowerCase(locale)),
     formatDate,
     formatTime: (iso) => fecha(iso, HORA),
     formatDateTime: (iso) => fecha(iso, { ...DIA, ...HORA }),
+
+    encabezadoDia(fecha) {
+      // Por partes, y no cortando el texto en los espacios: en japonés y chino no hay
+      const partes = new Intl.DateTimeFormat(locale, { weekday: 'long', day: '2-digit', month: 'short' })
+        .formatToParts(new Date(fecha + 'T12:00:00'))
+      const i = partes.findIndex((p) => p.type === 'weekday')
+      const coma = partes[i + 1]?.value.trim() === ',' ? ',' : ''
+      return {
+        dia: partes[i].value + coma,
+        fecha: partes.filter((_, j) => j !== i && !(coma && j === i + 1)).map((p) => p.value).join('').trim(),
+      }
+    },
 
     formatMxn: (value) =>
       new Intl.NumberFormat(locale, {

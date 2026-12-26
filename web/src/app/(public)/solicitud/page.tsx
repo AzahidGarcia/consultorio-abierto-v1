@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { createServerClient } from '@/lib/supabase/server'
 import { SolicitudForm } from './solicitud-form'
 import { siteConfig } from '@/config/site'
-import { T } from '@/config/nichos'
 import { getT } from '@/lib/idiomas/servidor'
 
 export async function generateMetadata(): Promise<Metadata> {

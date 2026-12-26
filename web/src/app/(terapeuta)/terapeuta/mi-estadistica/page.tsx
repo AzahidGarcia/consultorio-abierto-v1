@@ -52,7 +52,7 @@ function StatCard({
 }
 
 export default async function MiEstadisticaPage() {
-  const { t, locale, formatMxn } = await getT()
+  const { t, locale, formatMxn, enFrase } = await getT()
   const profile = await requireRole(['admin'])
 
   if (!profile.therapist_id) {
@@ -149,22 +149,22 @@ export default async function MiEstadisticaPage() {
 
       <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3">{t('Este mes — {monthName}', { monthName })}</p>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6 stagger-list">
-        <StatCard label={t('{Sesiones} realizadas')} value={String(sessionsMonthRes.count ?? 0)} sub={t('con estatus \'Realizada\'')} accent={t('blue')} />
-        <StatCard label={t('Ingresos totales')} value={formatMxn(sumMonth.total)} sub={t('suma de cobros del mes')} accent={t('green')} />
-        <StatCard label={t('Tu parte')} value={formatMxn(sumMonth.therapist)} sub={t('ingresos que te corresponden')} accent={t('teal')} />
-        <StatCard label={t('Aporte a la organización')} value={formatMxn(sumMonth.assoc)} sub={t('contribución del mes')} accent={t('purple')} />
+        <StatCard label={t('{Sesiones} realizadas')} value={String(sessionsMonthRes.count ?? 0)} sub={t('con estatus \'Realizada\'')} accent="blue" />
+        <StatCard label={t('Ingresos totales')} value={formatMxn(sumMonth.total)} sub={t('suma de cobros del mes')} accent="green" />
+        <StatCard label={t('Tu parte')} value={formatMxn(sumMonth.therapist)} sub={t('ingresos que te corresponden')} accent="teal" />
+        <StatCard label={t('Aporte a la organización')} value={formatMxn(sumMonth.assoc)} sub={t('contribución del mes')} accent="purple" />
       </div>
 
       <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3">{t('Acumulado {yearLabel}', { yearLabel })}</p>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8 stagger-list">
-        <StatCard label={t('{Sesiones} realizadas')} value={String(sessionsYearRes.count ?? 0)} accent={t('blue')} />
-        <StatCard label={t('Ingresos totales')} value={formatMxn(sumYear.total)} accent={t('green')} />
-        <StatCard label={t('Tu parte')} value={formatMxn(sumYear.therapist)} accent={t('teal')} />
-        <StatCard label={t('Aporte a la organización')} value={formatMxn(sumYear.assoc)} accent={t('purple')} />
+        <StatCard label={t('{Sesiones} realizadas')} value={String(sessionsYearRes.count ?? 0)} accent="blue" />
+        <StatCard label={t('Ingresos totales')} value={formatMxn(sumYear.total)} accent="green" />
+        <StatCard label={t('Tu parte')} value={formatMxn(sumYear.therapist)} accent="teal" />
+        <StatCard label={t('Aporte a la organización')} value={formatMxn(sumYear.assoc)} accent="purple" />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8">
-        <StatCard label={t('{Personas} en atención')} value={String(patientsRes.count ?? 0)} sub={`${PATIENT_STATUS_LABEL.active} o ${PATIENT_STATUS_LABEL.paused.toLowerCase()}`} accent={t('teal')} />
+        <StatCard label={t('{Personas} en atención')} value={String(patientsRes.count ?? 0)} sub={t('{estado1} o {estado2}', { estado1: t(PATIENT_STATUS_LABEL.active), estado2: enFrase(t(PATIENT_STATUS_LABEL.paused)) })} accent="teal" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

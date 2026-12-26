@@ -16,11 +16,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import { marca, type Texto } from '@/lib/idiomas/nucleo'
 
 type Cobro = { id: string; amount: number; estado: string; url: string | null; created_at: string }
 
-const ESTADO: Record<string, string> = {
+const ESTADO: Record<string, Texto> = {
   pendiente: marca('Esperando pago'),
   pagado: marca('Pagado'),
   fallido: marca('No se pudo cobrar'),
@@ -93,7 +93,7 @@ export function LigaDePago({ patientId, cuota }: { patientId: string; cuota: num
   return (
     <div className="px-4 pb-4 flex flex-col gap-3 border-b border-brand-border">
       <p className="text-xs text-brand-muted">
-        {t('Pago en línea con {proveedor}. El pago se registra solo cuando {proveedor} confirma que se pagó.', { proveedor })}
+        {t('Pago en línea con {proveedor}. El pago se registra solo cuando {proveedor} confirma que se pagó.', { proveedor: proveedor ?? '' })}
       </p>
       <div className="flex items-end gap-2">
         <div className="w-32">
@@ -108,7 +108,7 @@ export function LigaDePago({ patientId, cuota }: { patientId: string; cuota: num
         <ul className="flex flex-col gap-1 text-xs">
           {cobros.slice(0, 5).map((c) => (
             <li key={c.id} className="flex items-center justify-between gap-2">
-              <span>{formatDateTime(c.created_at)} · {formatMxn(c.amount)} · {ESTADO[c.estado] ?? c.estado}</span>
+              <span>{formatDateTime(c.created_at)} · {formatMxn(c.amount)} · {ESTADO[c.estado] ? t(ESTADO[c.estado]) : c.estado}</span>
               {c.estado === 'pendiente' && c.url && (
                 <Button size="sm" variant="ghost" leftIcon={<Copy size={12} />} onClick={() => copiar(c.url!)}>
                   {t('Copiar liga')}

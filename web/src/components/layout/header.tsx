@@ -1,6 +1,9 @@
+'use client'
+
 import * as React from 'react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
+import { useT } from '@/lib/idiomas/cliente'
 
 interface Crumb {
   label: string
@@ -22,6 +25,7 @@ export function PageHeader({
   actions,
   className,
 }: PageHeaderProps) {
+  const { t } = useT()
   return (
     <header
       className={cn(

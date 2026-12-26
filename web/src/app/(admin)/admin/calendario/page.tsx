@@ -47,7 +47,7 @@ export default async function CalendarioPage() {
       <PageHeader
         title={t('Calendario')}
         description={t('{Sesiones} y eventos de la semana pasada, esta semana y las dos siguientes.')}
-        actions={profile.role === 'superadmin' ? <ExportButton entity={t('sessions')} label={t('Exportar {sesiones}')} /> : undefined}
+        actions={profile.role === 'superadmin' ? <ExportButton entity="sessions" label={t('Exportar {sesiones}')} /> : undefined}
       />
       <CalendarioClient
         sessions={(sessionsRes.data || []) as never[]}

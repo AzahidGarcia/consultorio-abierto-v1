@@ -15,7 +15,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ScrollReveal } from '@/components/ui/scroll-reveal'
 import { siteConfig } from '@/config/site'
-import { NICHO, T } from '@/config/nichos'
+import { NICHO } from '@/config/nichos'
 import { leerApariencia } from '@/lib/apariencia'
 import type { SeccionId } from '@/config/apariencia'
 import { getT } from '@/lib/idiomas/servidor'
@@ -273,10 +273,10 @@ export default async function LandingPage() {
                     {step.n}
                   </span>
                   <h3 className="mt-4 font-titulos text-lg font-semibold">
-                    {step.title}
+                    {t(step.title)}
                   </h3>
                   <p className="mt-1.5 text-sm text-brand-muted leading-relaxed">
-                    {step.desc}
+                    {t(step.desc)}
                   </p>
                 </CardContent>
               </Card>
@@ -326,13 +326,13 @@ export default async function LandingPage() {
               <div className="mt-8 grid gap-4 sm:grid-cols-3">
                 {IMPACT.map((kpi) => (
                   <div
-                    key={kpi.label}
+                    key={t(kpi.label)}
                     className="rounded-tema border border-brand-border/60 bg-brand-bg/70 p-5 text-center card-lift hover:border-brand-teal/30"
                   >
                     <p className={`font-titulos text-4xl font-semibold leading-none ${kpi.color}`}>
                       {kpi.n}
                     </p>
-                    <p className="mt-2 text-sm text-brand-muted">{kpi.label}</p>
+                    <p className="mt-2 text-sm text-brand-muted">{t(kpi.label)}</p>
                   </div>
                 ))}
               </div>

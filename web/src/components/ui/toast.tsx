@@ -1,13 +1,11 @@
 'use client'
 
 import { Toaster as HotToaster, toast as hotToast } from 'react-hot-toast'
-import { useT } from '@/lib/idiomas/cliente'
 
 export function Toaster() {
-  const { t } = useT()
   return (
     <HotToaster
-      position={t('top-right')}
+      position="top-right"
       gutter={8}
       toastOptions={{
         duration: 4000,
@@ -16,7 +14,7 @@ export function Toaster() {
           color: 'var(--brand-text)',
           border: '1px solid var(--brand-border)',
           borderRadius: 'var(--radio)',
-          padding: t('12px 16px'),
+          padding: '12px 16px',
           fontSize: '14px',
           fontFamily: 'var(--fuente-texto), system-ui, sans-serif',
           maxWidth: '420px',

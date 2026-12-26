@@ -46,7 +46,7 @@ export function ContactForm() {
       <Card className="glass-surface border-brand-teal/20 auth-card-enter">
         <CardContent className="p-8 text-center">
           <div className="w-12 h-12 rounded-full bg-brand-teal/15 flex items-center justify-center mx-auto mb-4">
-            <svg xmlns={t('http://www.w3.org/2000/svg')} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-brand-teal"><polyline points="20 6 9 17 4 12"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-brand-teal"><polyline points="20 6 9 17 4 12"/></svg>
           </div>
           <h3 className="font-titulos text-xl font-semibold text-brand-teal">
             {t('¡Gracias!')}

@@ -28,34 +28,35 @@ import { cn } from '@/lib/utils'
 import { createBrowserClient } from '@/lib/supabase/browser'
 import { NAV_SECTION, NAV_LABEL, ROLE_LABEL } from '@/lib/labels'
 import { useT } from '@/lib/idiomas/cliente'
+import type { Texto } from '@/lib/idiomas/nucleo'
 
 interface NavItem {
   href: string
-  label: string
+  label: Texto
   icon: React.ElementType
   badgeKey?: 'requests' | 'payments'
 }
 
-const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
+const NAV_GROUPS: Array<{ label: Texto; items: NavItem[] }> = [
   {
-    label: t(NAV_SECTION.clinical),
+    label: NAV_SECTION.clinical,
     items: [
-      { href: '/terapeuta/dashboard', label: t(NAV_LABEL.dashboard), icon: LayoutDashboard },
-      { href: '/terapeuta/mi-agenda', label: t(NAV_LABEL.myAgenda), icon: Calendar },
-      { href: '/terapeuta/mis-pacientes', label: t(NAV_LABEL.myPatients), icon: Users },
-      { href: '/terapeuta/confirmar', label: t(NAV_LABEL.confirmToday), icon: CheckCircle2 },
+      { href: '/terapeuta/dashboard', label: NAV_LABEL.dashboard, icon: LayoutDashboard },
+      { href: '/terapeuta/mi-agenda', label: NAV_LABEL.myAgenda, icon: Calendar },
+      { href: '/terapeuta/mis-pacientes', label: NAV_LABEL.myPatients, icon: Users },
+      { href: '/terapeuta/confirmar', label: NAV_LABEL.confirmToday, icon: CheckCircle2 },
     ],
   },
   {
-    label: t(NAV_SECTION.operation),
+    label: NAV_SECTION.operation,
     items: [
-      { href: '/terapeuta/pagos', label: t(NAV_LABEL.myPayments), icon: CreditCard },
-      { href: '/terapeuta/consultorios', label: t(NAV_LABEL.rooms), icon: Building2 },
-      { href: '/terapeuta/eventos', label: t(NAV_LABEL.events), icon: CalendarDays },
-      { href: '/terapeuta/mis-solicitudes', label: t(NAV_LABEL.myRequests), icon: Inbox, badgeKey: 'requests' },
-      { href: '/terapeuta/documentos', label: t(NAV_LABEL.documents), icon: FileText },
-      { href: '/terapeuta/mi-estadistica', label: t(NAV_LABEL.myStats), icon: BarChart2 },
-      { href: '/terapeuta/ayuda', label: t(NAV_LABEL.help), icon: HelpCircle },
+      { href: '/terapeuta/pagos', label: NAV_LABEL.myPayments, icon: CreditCard },
+      { href: '/terapeuta/consultorios', label: NAV_LABEL.rooms, icon: Building2 },
+      { href: '/terapeuta/eventos', label: NAV_LABEL.events, icon: CalendarDays },
+      { href: '/terapeuta/mis-solicitudes', label: NAV_LABEL.myRequests, icon: Inbox, badgeKey: 'requests' },
+      { href: '/terapeuta/documentos', label: NAV_LABEL.documents, icon: FileText },
+      { href: '/terapeuta/mi-estadistica', label: NAV_LABEL.myStats, icon: BarChart2 },
+      { href: '/terapeuta/ayuda', label: NAV_LABEL.help, icon: HelpCircle },
     ],
   },
 ]
@@ -153,8 +154,8 @@ export function TerapeutaSidebar({ fullName, therapistId, pendingRequests = 0 }:
         {/* Nav */}
         <nav className="flex-1 overflow-y-auto py-1 px-2">
           {NAV_GROUPS.map((group) => (
-            <div key={group.label}>
-              <span className="sidebar-section-label">{group.label}</span>
+            <div key={t(group.label)}>
+              <span className="sidebar-section-label">{t(group.label)}</span>
               <ul className="flex flex-col gap-0.5 mb-1">
                 {group.items.map((item) => {
                   const Icon = item.icon
@@ -173,7 +174,7 @@ export function TerapeutaSidebar({ fullName, therapistId, pendingRequests = 0 }:
                         )}
                       >
                         <span className="nav-icon shrink-0"><Icon size={17} /></span>
-                        <span className="flex-1">{item.label}</span>
+                        <span className="flex-1">{t(item.label)}</span>
                         {badge !== null && (
                           <Badge variant="orange" className="ml-auto">{badge}</Badge>
                         )}

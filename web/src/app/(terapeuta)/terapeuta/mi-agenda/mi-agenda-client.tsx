@@ -22,7 +22,8 @@ import { SessionStatusBadge, PatientStatusBadge } from '@/components/shared/stat
 import { toast } from '@/components/ui/toast'
 import { BUSINESS_TIMEZONE, fechaCDMX, semanaISO, sumarDiasAFecha } from '@/lib/domain/tiempo'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import type { Idiomas } from '@/lib/idiomas/catalogos'
+import { marca, traducirOpciones } from '@/lib/idiomas/nucleo'
 
 interface MySession {
   id: string
@@ -92,7 +93,7 @@ function shiftMonday(mondayStr: string, weeks: number): string {
 }
 
 /** Texto de la semana mostrada, p. ej. "Sem 3 · 12–17 ene 2026". */
-function weekLabel(mondayStr: string): string {
+function weekLabel(mondayStr: string, { t, locale }: Idiomas): string {
   const mon = new Date(mondayStr + 'T12:00:00')
   const sat = new Date(sumarDiasAFecha(mondayStr, 5) + 'T12:00:00')
   const week = semanaISO(mondayStr).semana
@@ -102,7 +103,8 @@ function weekLabel(mondayStr: string): string {
 }
 
 export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, therapistId, myPatients, orphanPayments = [] }: Props) {
-  const { t, locale } = useT()
+  const idiomas = useT()
+  const { t, locale } = idiomas
   const router = useRouter()
   const [filterNoPago, setFilterNoPago] = React.useState(false)
   const [requestTarget, setRequestTarget] = React.useState<{
@@ -267,7 +269,7 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
           >
             {t('Anterior')}
           </Button>
-          <p className="text-sm font-medium text-brand-text text-center">{weekLabel(weekMonday)}</p>
+          <p className="text-sm font-medium text-brand-text text-center">{weekLabel(weekMonday, idiomas)}</p>
           <Button
             variant="ghost"
             size="sm"
@@ -479,7 +481,7 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <SelectField label={t('Duración')} value={sessionReqForm.duration}
                 onValueChange={(v) => setSessionReqForm((f) => ({ ...f, duration: v }))}
-                options={DURATION_OPTIONS_AGENDA} />
+                options={traducirOpciones(t, DURATION_OPTIONS_AGENDA)} />
               <SelectField label={t('{Sala} (opcional)')} value={sessionReqForm.room_id}
                 onValueChange={(v) => setSessionReqForm((f) => ({ ...f, room_id: v }))}
                 options={[{ value: '', label: t('Sin preferencia') }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]} />
@@ -537,7 +539,7 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <SelectField label={t('Duración')} value={recurrenceReqForm.duration}
                 onValueChange={(v) => setRecurrenceReqForm((f) => ({ ...f, duration: v }))}
-                options={DURATION_OPTIONS_AGENDA} />
+                options={traducirOpciones(t, DURATION_OPTIONS_AGENDA)} />
               <SelectField label={t('{Sala} (opcional)')} value={recurrenceReqForm.room_id}
                 onValueChange={(v) => setRecurrenceReqForm((f) => ({ ...f, room_id: v }))}
                 options={[{ value: '', label: t('Sin preferencia') }, ...rooms.map((r) => ({ value: r.id, label: r.name }))]} />

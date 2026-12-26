@@ -6,7 +6,7 @@ import { SelectField } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
 import { BALANCE_POLICY_LABEL } from '@/lib/labels'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import { marca, type Texto, traducirOpciones } from '@/lib/idiomas/nucleo'
 import { Trans } from '@/lib/idiomas/trans'
 
 interface Props {
@@ -17,15 +17,15 @@ interface Props {
 const POLICY_OPTIONS = [
   {
     value: 'arrastrar',
-    label: t(BALANCE_POLICY_LABEL.arrastrar),
+    label: BALANCE_POLICY_LABEL.arrastrar,
   },
   {
     value: 'liquidar',
-    label: t(BALANCE_POLICY_LABEL.liquidar),
+    label: BALANCE_POLICY_LABEL.liquidar,
   },
 ]
 
-const POLICY_DESC: Record<string, string> = {
+const POLICY_DESC: Record<string, Texto> = {
   arrastrar: marca('El adeudo de efectivo se descuenta de tus próximos cortes hasta saldarse.'),
   liquidar:  marca('Depositas el adeudo cada semana. Si no depositas, el saldo se arrastra y queda como vencido.'),
 }
@@ -69,10 +69,10 @@ export function BalancePolicyCard({ therapistId, initialPolicy }: Props) {
           label=""
           value={policy}
           onValueChange={handleChange}
-          options={POLICY_OPTIONS}
+          options={traducirOpciones(t, POLICY_OPTIONS)}
         />
         <p className="text-xs text-brand-muted leading-snug">
-          {POLICY_DESC[policy]}
+          {t(POLICY_DESC[policy])}
         </p>
         {saving && <p className="text-xs text-brand-muted">{t('Guardando…')}</p>}
         <p className="text-xs text-brand-muted border-t border-brand-border pt-2">

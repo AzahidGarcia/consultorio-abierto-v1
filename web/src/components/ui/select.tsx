@@ -30,7 +30,7 @@ export function SelectField({
   label,
   error,
   helper,
-  placeholder = t('Selecciona…'),
+  placeholder,
   value,
   defaultValue,
   onValueChange,

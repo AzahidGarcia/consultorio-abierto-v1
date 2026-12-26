@@ -21,7 +21,7 @@ const STEPS = [
   {
     n: '01',
     color: 'brand-teal',
-    gradient: marca('from-brand-teal/20 to-brand-teal/5'),
+    gradient: 'from-brand-teal/20 to-brand-teal/5',
     border: 'border-brand-teal/35',
     text: 'text-brand-teal',
     title: marca('Escríbenos por WhatsApp'),
@@ -30,7 +30,7 @@ const STEPS = [
   {
     n: '02',
     color: 'brand-teal',
-    gradient: marca('from-brand-teal/20 to-brand-teal/5'),
+    gradient: 'from-brand-teal/20 to-brand-teal/5',
     border: 'border-brand-teal/35',
     text: 'text-brand-teal',
     title: marca('Definimos tu cuota'),
@@ -39,7 +39,7 @@ const STEPS = [
   {
     n: '03',
     color: 'brand-teal',
-    gradient: marca('from-brand-teal/20 to-brand-teal/5'),
+    gradient: 'from-brand-teal/20 to-brand-teal/5',
     border: 'border-brand-teal/35',
     text: 'text-brand-teal',
     title: marca('Te asignamos {profesional}'),
@@ -48,7 +48,7 @@ const STEPS = [
   {
     n: '04',
     color: 'brand-teal',
-    gradient: marca('from-brand-teal/20 to-brand-teal/5'),
+    gradient: 'from-brand-teal/20 to-brand-teal/5',
     border: 'border-brand-teal/35',
     text: 'text-brand-teal',
     title: marca('Empiezas'),
@@ -99,7 +99,7 @@ export default async function ComoAgendarPage() {
 
           <div className="flex flex-col gap-8">
             {STEPS.map((step, i) => (
-              <ScrollReveal key={step.n} delay={i * 90} direction={t('left')}>
+              <ScrollReveal key={step.n} delay={i * 90} direction="left">
                 <div className="flex gap-5 items-start">
                   {/* Circle badge */}
                   <div
@@ -113,10 +113,10 @@ export default async function ComoAgendarPage() {
                     className={`flex-1 rounded-2xl border ${step.border} bg-brand-surface p-5 card-lift hover:bg-brand-surface-2 transition-all duration-200`}
                   >
                     <h2 className={`font-titulos text-lg font-semibold ${step.text}`}>
-                      {step.title}
+                      {t(step.title)}
                     </h2>
                     <p className="mt-2 text-sm text-brand-muted leading-relaxed">
-                      {step.desc}
+                      {t(step.desc)}
                     </p>
                   </div>
                 </div>

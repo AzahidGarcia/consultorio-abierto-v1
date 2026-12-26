@@ -15,7 +15,7 @@
 // {persona}"), para que funcionen con cualquier palabra del preset.
 
 import { NICHO, T } from '@/config/nichos'
-import { marca, marcaTexto, type Texto } from '@/lib/idiomas/nucleo'
+import { marca, marcaTexto, type Texto, type Traductor } from '@/lib/idiomas/nucleo'
 
 // ── Estados de la persona atendida ─────────────────────────────
 export const PATIENT_STATUS_LABEL = {
@@ -76,6 +76,12 @@ export const FREQ_LABEL = {
   twice_weekly: marca('Dos veces/sem.'),
   monthly:     marca('Mensual'),
   custom:      marca('Personalizada'),
+}
+
+/** Frecuencia ya traducida; si la base trae un valor desconocido, sale tal cual ("—" si no hay). */
+export function etiquetaFrecuencia(t: Traductor['t'], valor: string | null | undefined): string {
+  if (!valor) return '—'
+  return valor in FREQ_LABEL ? t(FREQ_LABEL[valor as keyof typeof FREQ_LABEL]) : valor
 }
 
 // ── Roles ──────────────────────────────────────────────────────
@@ -225,6 +231,39 @@ export const ERROR = {
   // Nuevo: cuenta de profesional sin registro vinculado
   profileNotLinked: marca('Tu cuenta aún no está vinculada a un registro de {profesional}. Contacta a coordinación.'),
 }
+
+// ── Días de la semana que se GUARDAN en la base ────────────────
+// Se guardan tal cual, en español; solo la etiqueta se traduce al pintarla:
+// traducirSiEsDeFabrica(t, dia, DIAS_SEMANA).
+export const DIAS_SEMANA = [
+  marcaTexto('Lunes'), marcaTexto('Martes'), marcaTexto('Miércoles'), marcaTexto('Jueves'),
+  marcaTexto('Viernes'), marcaTexto('Sábado'), marcaTexto('Domingo'),
+]
+
+// ── Parámetros del sistema ─────────────────────────────────────
+// Nombre y descripción que trae la base desde las migraciones (025, 032 y 040).
+// Van aquí para que se puedan traducir; si alguien los cambió en su base, se
+// muestran como los escribió.
+export const TEXTOS_PARAMETROS = [
+  marcaTexto('Terapeuta en transferencia (%)'),
+  marcaTexto('Porcentaje del monto que recibe el terapeuta en pagos por transferencia. La organización recibe el complemento.'),
+  marcaTexto('Terapeuta en efectivo (%)'),
+  marcaTexto('Porcentaje del monto que recibe el terapeuta en pagos en efectivo. La organización recibe el complemento.'),
+  marcaTexto('Duración de sesión (minutos)'),
+  marcaTexto('Duración estándar de una sesión clínica. Se usa como valor por defecto al agendar.'),
+  marcaTexto('Mínimo de caracteres en nota clínica'),
+  marcaTexto('Número mínimo de caracteres que debe tener una nota clínica para considerarse válida y liberar el pago.'),
+  marcaTexto('Vigencia de solicitudes (horas)'),
+  marcaTexto('Horas de vigencia de una solicitud de aprobación pendiente antes de expirar automáticamente.'),
+  marcaTexto('Aviso de cancelación (horas)'),
+  marcaTexto('Horas de anticipación requeridas para que una cancelación no genere cargo al paciente.'),
+  marcaTexto('Umbral de comisión (MXN)'),
+  marcaTexto('Tarifa de sesión mínima a partir de la cual aplica el reparto. Por debajo: 100% al terapeuta.'),
+  marcaTexto('Hora inicio calendario'),
+  marcaTexto('Hora de inicio visible en la vista de calendario y espacios (24h, 0-12)'),
+  marcaTexto('Hora fin calendario'),
+  marcaTexto('Hora de fin visible en la vista de calendario y espacios (24h, 13-27 para incluir madrugada)'),
+]
 
 // ── Días de la semana abreviados (0 = domingo) ─────────────────
 export const DIA_CORTO: Record<number, Texto> = {

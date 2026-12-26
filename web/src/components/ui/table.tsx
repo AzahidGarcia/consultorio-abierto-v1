@@ -1,5 +1,8 @@
+'use client'
+
 import * as React from 'react'
 import { cn } from '@/lib/utils'
+import { useT } from '@/lib/idiomas/cliente'
 
 export function Table({
   className,
@@ -113,19 +116,20 @@ export function TableCaption({
 }
 
 export function TableEmpty({
-  message = t('Sin resultados.'),
+  message,
   colSpan = 1,
 }: {
   message?: string
   colSpan?: number
 }) {
+  const { t } = useT()
   return (
     <tr>
       <td
         colSpan={colSpan}
         className="px-3 py-12 text-center text-sm text-brand-muted"
       >
-        {message}
+        {message ?? t('Sin resultados.')}
       </td>
     </tr>
   )

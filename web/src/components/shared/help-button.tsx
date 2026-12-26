@@ -32,8 +32,8 @@ export function HelpButton({ role }: Props) {
       {open && (
         <div
           role="dialog"
-          aria-modal={t('true')}
-          aria-label={article.title}
+          aria-modal="true"
+          aria-label={t(article.title)}
           className="fixed inset-0 z-50 flex items-end justify-end p-4 md:p-8"
           onClick={() => setOpen(false)}
         >
@@ -44,7 +44,7 @@ export function HelpButton({ role }: Props) {
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2 text-brand-teal">
                 <HelpCircle size={16} />
-                <h3 className="font-semibold text-sm">{article.title}</h3>
+                <h3 className="font-semibold text-sm">{t(article.title)}</h3>
               </div>
               <button
                 type="button"
@@ -57,7 +57,7 @@ export function HelpButton({ role }: Props) {
             </div>
 
             <p className="text-sm text-brand-muted leading-relaxed">
-              {article.summary}
+              {t(article.summary)}
             </p>
 
             {article.tips.length > 0 && (
@@ -67,7 +67,7 @@ export function HelpButton({ role }: Props) {
                     <span className="shrink-0 mt-0.5 w-4 h-4 rounded-full bg-brand-teal/15 text-brand-teal flex items-center justify-center text-[9px] font-bold">
                       {i + 1}
                     </span>
-                    {tip}
+                    {t(tip)}
                   </li>
                 ))}
               </ul>

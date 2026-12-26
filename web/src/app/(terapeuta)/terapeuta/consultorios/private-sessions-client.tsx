@@ -29,11 +29,8 @@ interface Props {
   therapistId: string
 }
 
-const DAY_FMT = new Intl.DateTimeFormat(locale, { weekday: 'long', day: '2-digit', month: 'long', timeZone: 'America/Mexico_City' })
-const HOUR_FMT = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' })
-
 export function PrivateSessionsClient({ rooms, initialSessions, therapistId }: Props) {
-  const { t } = useT()
+  const { t, formatDate, formatTime } = useT()
   const [sessions] = React.useState(initialSessions)
   const [showAdd, setShowAdd] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
@@ -148,7 +145,7 @@ export function PrivateSessionsClient({ rooms, initialSessions, therapistId }: P
                   <Calendar size={16} className="text-brand-teal shrink-0" />
                   <div>
                     <p className="text-sm font-medium text-brand-text">
-                      {DAY_FMT.format(new Date(s.scheduled_at))} · {HOUR_FMT.format(new Date(s.scheduled_at))}
+                      {formatDate(s.scheduled_at, { weekday: 'long', month: 'long', year: undefined })} · {formatTime(s.scheduled_at)}
                     </p>
                     <p className="text-xs text-brand-muted">
                       {t('{duration_minutes} min · {nombre}', { duration_minutes: s.duration_minutes, nombre: s.room?.name ?? '—' })}</p>
@@ -217,7 +214,7 @@ export function PrivateSessionsClient({ rooms, initialSessions, therapistId }: P
             </Button>
             {availableSlots.length > 0 && (
               <div>
-                <p className="text-xs text-brand-muted mb-2">Selecciona horario{isWeekend ? ' (Sáb–Dom: 10:00–15:00)' : ' (Lun–Vie: 10:00–20:00)'}:</p>
+                <p className="text-xs text-brand-muted mb-2">{isWeekend ? t('Selecciona horario (Sáb–Dom: 10:00–15:00):') : t('Selecciona horario (Lun–Vie: 10:00–20:00):')}</p>
                 <div className="flex flex-wrap gap-2">
                   {availableSlots.map((slot) => (
                     <button

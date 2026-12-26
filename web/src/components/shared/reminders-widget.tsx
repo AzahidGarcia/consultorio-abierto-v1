@@ -19,13 +19,11 @@ interface Reminder {
   created_at: string
 }
 
-const DATE_FMT = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' })
-
-function formatDue(due: string) {
+function formatDue(due: string, locale: string) {
   const d = new Date(due)
   const now = new Date()
   const isOverdue = d < now
-  return { label: DATE_FMT.format(d), overdue: isOverdue }
+  return { label: new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' }).format(d), overdue: isOverdue }
 }
 
 interface Props {
@@ -33,7 +31,7 @@ interface Props {
 }
 
 export function RemindersWidget({ initialReminders }: Props) {
-  const { t } = useT()
+  const { t, tn, locale } = useT()
   const [reminders, setReminders] = React.useState(initialReminders)
   const [showAdd, setShowAdd] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
@@ -93,7 +91,7 @@ export function RemindersWidget({ initialReminders }: Props) {
   }
 
   const ReminderRow = ({ r }: { r: Reminder }) => {
-    const due = r.due_at ? formatDue(r.due_at) : null
+    const due = r.due_at ? formatDue(r.due_at, locale) : null
     return (
       <li className="flex items-start gap-3 py-2.5 group">
         <button
@@ -172,7 +170,7 @@ export function RemindersWidget({ initialReminders }: Props) {
                     onClick={() => setShowCompleted((s) => !s)}
                     className="text-xs text-brand-muted hover:text-brand-text transition-colors"
                   >
-                    {showCompleted ? '▲' : '▼'} {completed.length} completado{completed.length !== 1 ? 's' : ''}
+                    {showCompleted ? '▲' : '▼'} {tn(completed.length, '{n} completado', '{n} completados')}
                   </button>
                   {showCompleted && (
                     <ul className="mt-2 divide-y divide-brand-border opacity-60">

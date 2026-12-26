@@ -1,10 +1,12 @@
-import { ENTITY } from '@/lib/labels'
+import { T } from '@/config/nichos'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createServerClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
 import { toCsv, csvResponse } from '@/lib/csv'
 import { logAction, extractRequestMeta } from '@/lib/audit'
 import { getT } from '@/lib/idiomas/servidor'
+import { traducirSiEsDeFabrica } from '@/lib/idiomas/nucleo'
+import { DIAS_SEMANA } from '@/lib/labels'
 
 type JoinedRecord = { preferred_name?: string | null; full_name?: string | null; name?: string | null }
 
@@ -93,7 +95,7 @@ export async function GET(request: NextRequest) {
         { key: 'coordinator_notes', label: t('Notas coordinación') },
       ] : []),
     ]
-    return csvResponse(toCsv(rows, columns), `${ENTITY.patients}_${now}.csv`)
+    return csvResponse(toCsv(rows, columns), `${T.persona.plural}_${now}.csv`)
   }
 
   if (entity === 'therapists') {
@@ -105,7 +107,7 @@ export async function GET(request: NextRequest) {
     const rows = (data || []).map((item) => ({
       ...item,
       specialties: (item.specialties || []).join('; '),
-      schedule_days: (item.schedule_days || []).join('; '),
+      schedule_days: (item.schedule_days || []).map((d: string) => traducirSiEsDeFabrica(t, d, DIAS_SEMANA)).join('; '),
       is_public: item.is_public ? t('Sí') : t('No'),
     })) as Record<string, unknown>[]
 
@@ -122,7 +124,7 @@ export async function GET(request: NextRequest) {
       { key: 'bio_short', label: t('Presentación') },
       { key: 'created_at', label: t('Fecha de registro') },
     ]
-    return csvResponse(toCsv(rows, columns), `${ENTITY.therapists}_${now}.csv`)
+    return csvResponse(toCsv(rows, columns), `${T.profesional.plural}_${now}.csv`)
   }
 
   if (entity === 'payments') {
@@ -179,7 +181,7 @@ export async function GET(request: NextRequest) {
       { key: 'session_notes', label: t('{Nota}') },
       { key: 'session_notes_updated_at', label: t('Nota actualizada el') },
     ]
-    return csvResponse(toCsv(rows, columns), `${ENTITY.sessions}_${now}.csv`)
+    return csvResponse(toCsv(rows, columns), `${T.sesion.plural}_${now}.csv`)
   }
 
   if (entity === 'calendar') {

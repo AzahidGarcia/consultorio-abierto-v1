@@ -50,7 +50,7 @@ const EMPTY_FORM = {
 const ACTIVE_STATUSES = ['active', 'paused']
 
 export function MisPacientesClient({ patients, therapistId }: Props) {
-  const { t, formatMxn } = useT()
+  const { t, formatMxn, enFrase } = useT()
   const [createOpen, setCreateOpen] = React.useState(false)
   const [form, setForm] = React.useState(EMPTY_FORM)
   const [submitting, setSubmitting] = React.useState(false)
@@ -240,7 +240,7 @@ export function MisPacientesClient({ patients, therapistId }: Props) {
             </div>
             <div>
               <label className="text-xs font-medium text-brand-muted mb-1 block">{t(FORM_LABEL.consultationReason)}</label>
-              <Textarea value={form.reason_for_consultation} onChange={set('reason_for_consultation')} placeholder={t('Describe brevemente: {valor}', { valor: FORM_LABEL.consultationReason.toLowerCase() })} rows={2} />
+              <Textarea value={form.reason_for_consultation} onChange={set('reason_for_consultation')} placeholder={t('Describe brevemente: {motivo}', { motivo: enFrase(t(FORM_LABEL.consultationReason)) })} rows={2} />
             </div>
             <div>
               <label className="text-xs font-medium text-brand-muted mb-1 block">{t('Notas para coordinación')}</label>

@@ -9,7 +9,7 @@ import { SelectField } from '@/components/ui/select'
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalDescription, ModalBody, ModalFooter } from '@/components/ui/modal'
 import { toast } from '@/components/ui/toast'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import { marca, traducirOpciones } from '@/lib/idiomas/nucleo'
 
 interface Room { id: string; name: string; type: string }
 interface CalendarEvent { id: string; title: string; description: string | null; starts_at: string; ends_at: string | null; is_public: boolean }
@@ -187,7 +187,7 @@ export function EventosClient({ rooms, events: initialEvents }: { rooms: Room[];
                   label={t('Duración *')}
                   value={form.duration}
                   onValueChange={(v) => setForm((f) => ({ ...f, duration: v, slot: '' }))}
-                  options={DURATION_OPTIONS}
+                  options={traducirOpciones(t, DURATION_OPTIONS)}
                 />
               </div>
               {form.date && (

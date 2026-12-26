@@ -16,9 +16,9 @@ import {
   ApprovalStatusBadge, ApprovalTypeBadge,
 } from '@/components/shared/status-badge'
 import { toast } from '@/components/ui/toast'
-import { ENTITY, FORM_LABEL, FREQ_LABEL, PATIENT_STATUS_LABEL, SELECT } from '@/lib/labels'
+import { etiquetaFrecuencia, FORM_LABEL, FREQ_LABEL, PATIENT_STATUS_LABEL, SELECT } from '@/lib/labels'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import { marca, type Texto } from '@/lib/idiomas/nucleo'
 
 interface DrawerData {
   patient: {
@@ -104,7 +104,7 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
   const handleStatusChange = async (status: 'paused' | 'discharged' | 'archived') => {
     if (!patientId) return
     // Pregunta con la etiqueta del estado (cambia según el nicho)
-    if (!confirm(t('¿Confirmas cambiar el estado a "{valor}"?', { valor: t(PATIENT_STATUS_LABEL[status]) }))) return
+    if (!confirm(t('¿Confirmas cambiar el estado a "{estado}"?', { estado: t(PATIENT_STATUS_LABEL[status]) }))) return
     try {
       const res = await fetch(`/api/patients/${patientId}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
@@ -155,7 +155,7 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
 
   const TABS: [TabKey, string][] = [
     ['info', t('Info')], ['editar', t('Editar')], ['documents', t('Documentos')],
-    ['sessions', ENTITY.Sessions], ['payments', t('Pagos')], ['approvals', t('Aprobaciones')],
+    ['sessions', t('{Sesiones}')], ['payments', t('Pagos')], ['approvals', t('Aprobaciones')],
   ]
 
   return (
@@ -201,8 +201,8 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
                   <Row label={t('Contacto de emergencia')} value={`${data.patient.emergency_contact_name} · ${data.patient.emergency_contact_phone}`} />
                   <Row label={t('Motivo de consulta')} value={data.patient.reason_for_consultation || '—'} />
                   <Row label={t('{Profesional}')} value={data.patient.therapist?.preferred_name || data.patient.therapist?.full_name || '—'} />
-                  <Row label={t('Cuota de {sesion}')} value={data.patient.is_free_tier ? SELECT.freeRoom : formatMxn(data.patient.session_fee)} />
-                  <Row label={t('Frecuencia de {sesiones}')} value={(FREQ_LABEL as Record<string, string>)[data.patient.session_frequency ?? ''] || '—'} />
+                  <Row label={t('Cuota de {sesion}')} value={t(data.patient.is_free_tier ? SELECT.freeRoom : formatMxn(data.patient.session_fee))} />
+                  <Row label={t('Frecuencia de {sesiones}')} value={etiquetaFrecuencia(t, data.patient.session_frequency)} />
                   {data.patient.frequency_notes && (
                     <Row label={t('Nota de frecuencia')} value={data.patient.frequency_notes} />
                   )}
@@ -372,7 +372,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   )
 }
 
-const DOC_TYPE_LABELS: Record<string, string> = {
+const DOC_TYPE_LABELS: Record<string, Texto> = {
   comprobante_pago: marca('Comprobante de pago'),
   carta_aceptacion: marca('Carta de aceptación'),
   acuerdo_confidencialidad: marca('Acuerdo de confidencialidad'),
@@ -408,7 +408,7 @@ function DocumentsSection({ patientId }: { patientId: string }) {
               <FileText size={14} className="text-brand-muted shrink-0" />
               <div className="min-w-0">
                 <p className="text-sm truncate">{d.description || d.file_name}</p>
-                <p className="text-xs text-brand-muted">{DOC_TYPE_LABELS[d.document_type] || d.document_type} · {new Date(d.created_at).toLocaleDateString(locale, { timeZone: 'America/Mexico_City' })}</p>
+                <p className="text-xs text-brand-muted">{DOC_TYPE_LABELS[d.document_type] ? t(DOC_TYPE_LABELS[d.document_type]) : d.document_type} · {new Date(d.created_at).toLocaleDateString(locale, { timeZone: 'America/Mexico_City' })}</p>
               </div>
             </div>
           </div>

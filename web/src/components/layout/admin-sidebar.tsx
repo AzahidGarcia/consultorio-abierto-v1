@@ -32,48 +32,49 @@ import { createBrowserClient } from '@/lib/supabase/browser'
 import { toast } from '@/components/ui/toast'
 import { NAV_SECTION, NAV_LABEL, SUCCESS } from '@/lib/labels'
 import { useT } from '@/lib/idiomas/cliente'
+import type { Texto } from '@/lib/idiomas/nucleo'
 
 type NavItem = {
   href: string
-  label: string
+  label: Texto
   icon: React.ElementType
   roleAllowed: Array<'superadmin' | 'readonly'>
   badgeKey?: 'approvals' | 'payments' | 'intakes'
 }
 
-const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
+const NAV_GROUPS: Array<{ label: Texto; items: NavItem[] }> = [
   {
-    label: t(NAV_SECTION.clinical),
+    label: NAV_SECTION.clinical,
     items: [
-      { href: '/admin/dashboard', label: t(NAV_LABEL.dashboard), icon: LayoutDashboard, roleAllowed: ['superadmin'] },
-      { href: '/admin/calendario', label: t(NAV_LABEL.calendar), icon: Calendar, roleAllowed: ['superadmin'] },
-      { href: '/admin/pacientes', label: t(NAV_LABEL.patients), icon: Users, roleAllowed: ['superadmin'] },
-      { href: '/admin/terapeutas', label: t(NAV_LABEL.therapists), icon: UserCog, roleAllowed: ['superadmin'] },
+      { href: '/admin/dashboard', label: NAV_LABEL.dashboard, icon: LayoutDashboard, roleAllowed: ['superadmin'] },
+      { href: '/admin/calendario', label: NAV_LABEL.calendar, icon: Calendar, roleAllowed: ['superadmin'] },
+      { href: '/admin/pacientes', label: NAV_LABEL.patients, icon: Users, roleAllowed: ['superadmin'] },
+      { href: '/admin/terapeutas', label: NAV_LABEL.therapists, icon: UserCog, roleAllowed: ['superadmin'] },
     ],
   },
   {
-    label: t(NAV_SECTION.operation),
+    label: NAV_SECTION.operation,
     items: [
-      { href: '/admin/consultorios', label: t(NAV_LABEL.roomsEvents), icon: Building2, roleAllowed: ['superadmin', 'readonly'] },
-      { href: '/admin/pagos', label: t(NAV_LABEL.payments), icon: CreditCard, roleAllowed: ['superadmin'], badgeKey: 'payments' },
-      { href: '/admin/recordatorios', label: t(NAV_LABEL.reminders), icon: Bell, roleAllowed: ['superadmin'] },
-      { href: '/admin/aprobaciones', label: t(NAV_LABEL.approvals), icon: CheckSquare, roleAllowed: ['superadmin'], badgeKey: 'approvals' },
+      { href: '/admin/consultorios', label: NAV_LABEL.roomsEvents, icon: Building2, roleAllowed: ['superadmin', 'readonly'] },
+      { href: '/admin/pagos', label: NAV_LABEL.payments, icon: CreditCard, roleAllowed: ['superadmin'], badgeKey: 'payments' },
+      { href: '/admin/recordatorios', label: NAV_LABEL.reminders, icon: Bell, roleAllowed: ['superadmin'] },
+      { href: '/admin/aprobaciones', label: NAV_LABEL.approvals, icon: CheckSquare, roleAllowed: ['superadmin'], badgeKey: 'approvals' },
     ],
   },
   {
-    label: t(NAV_SECTION.system),
+    label: NAV_SECTION.system,
     items: [
-      { href: '/admin/usuarios', label: t(NAV_LABEL.users), icon: ShieldCheck, roleAllowed: ['superadmin'] },
-      { href: '/admin/reportes', label: t(NAV_LABEL.reports), icon: BarChart3, roleAllowed: ['superadmin', 'readonly'] },
-      { href: '/admin/simulador', label: t(NAV_LABEL.bot), icon: Bot, roleAllowed: ['superadmin'] },
+      { href: '/admin/usuarios', label: NAV_LABEL.users, icon: ShieldCheck, roleAllowed: ['superadmin'] },
+      { href: '/admin/reportes', label: NAV_LABEL.reports, icon: BarChart3, roleAllowed: ['superadmin', 'readonly'] },
+      { href: '/admin/simulador', label: NAV_LABEL.bot, icon: Bot, roleAllowed: ['superadmin'] },
     ],
   },
   {
-    label: t(NAV_SECTION.config),
+    label: NAV_SECTION.config,
     items: [
-      { href: '/admin/configuracion', label: t(NAV_LABEL.configSystem), icon: Settings, roleAllowed: ['superadmin'] as Array<'superadmin' | 'readonly'> },
-      { href: '/admin/apariencia', label: t(NAV_LABEL.appearance), icon: Palette, roleAllowed: ['superadmin'] },
-      { href: '/admin/ayuda', label: t(NAV_LABEL.help), icon: HelpCircle, roleAllowed: ['superadmin', 'readonly'] },
+      { href: '/admin/configuracion', label: NAV_LABEL.configSystem, icon: Settings, roleAllowed: ['superadmin'] as Array<'superadmin' | 'readonly'> },
+      { href: '/admin/apariencia', label: NAV_LABEL.appearance, icon: Palette, roleAllowed: ['superadmin'] },
+      { href: '/admin/ayuda', label: NAV_LABEL.help, icon: HelpCircle, roleAllowed: ['superadmin', 'readonly'] },
     ],
   },
 ]
@@ -243,8 +244,8 @@ export function AdminSidebar({
             const visibleItems = group.items.filter((it) => it.roleAllowed.includes(role))
             if (visibleItems.length === 0) return null
             return (
-              <div key={group.label}>
-                <span className="sidebar-section-label">{group.label}</span>
+              <div key={t(group.label)}>
+                <span className="sidebar-section-label">{t(group.label)}</span>
                 <ul className="flex flex-col gap-0.5 mb-1">
                   {visibleItems.map((item) => {
                     const Icon = item.icon
@@ -263,7 +264,7 @@ export function AdminSidebar({
                           )}
                         >
                           <span className="nav-icon shrink-0"><Icon size={17} /></span>
-                          <span className="flex-1">{item.label}</span>
+                          <span className="flex-1">{t(item.label)}</span>
                           {badge !== null && (
                             <Badge
                               variant={item.badgeKey === 'payments' ? 'warning' : item.badgeKey === 'intakes' ? 'info' : 'orange'}

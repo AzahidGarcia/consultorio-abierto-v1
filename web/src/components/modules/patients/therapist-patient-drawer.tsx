@@ -1,7 +1,6 @@
 'use client'
 
-import { NICHO } from '@/config/nichos'
-import { SELECT, mayuscula } from '@/lib/labels'
+import { SELECT } from '@/lib/labels'
 import * as React from 'react'
 import { Loader2, Save } from 'lucide-react'
 import {
@@ -169,14 +168,14 @@ export function TherapistPatientDrawer({ patient, onClose }: Props) {
               </section>
               <div className="border-t border-brand-border" />
               <section>
-                <p className="text-xs uppercase tracking-wide text-brand-muted mb-2 font-medium">{mayuscula(NICHO.terminos.proceso)}</p>
+                <p className="text-xs uppercase tracking-wide text-brand-muted mb-2 font-medium">{t('{Proceso}')}</p>
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-xs text-brand-muted">{t('Estado')}</span>
                   <PatientStatusBadge status={detail.status} />
                 </div>
                 <Row
                   label={t('Tarifa')}
-                  value={detail.is_free_tier ? SELECT.freeRoom : formatMxn(detail.session_fee)}
+                  value={detail.is_free_tier ? t(SELECT.freeRoom) : formatMxn(detail.session_fee)}
                 />
                 <Row
                   label={t('Onboarding')}

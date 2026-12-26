@@ -44,7 +44,7 @@ export default async function ContactoPage() {
           </ScrollReveal>
 
           {/* Sidebar info */}
-          <ScrollReveal delay={160} direction={t('right')}>
+          <ScrollReveal delay={160} direction="right">
             <div className="flex flex-col gap-4">
               <div className="glass-surface rounded-2xl p-6">
                 <h2 className="font-titulos text-lg font-semibold mb-4">{t('Otras formas de contacto')}</h2>
@@ -61,7 +61,7 @@ export default async function ContactoPage() {
                   {siteConfig.social.instagramUrl && (
                   <li className="flex items-start gap-3">
                     <div className="mt-0.5 w-8 h-8 rounded-lg bg-brand-teal/10 flex items-center justify-center shrink-0">
-                      <svg xmlns={t('http://www.w3.org/2000/svg')} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-brand-teal" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-brand-teal" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
                     </div>
                     <div>
                       <p className="font-medium text-brand-text">{t('Instagram')}</p>

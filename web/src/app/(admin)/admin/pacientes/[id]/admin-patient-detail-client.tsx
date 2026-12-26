@@ -1,6 +1,5 @@
 'use client'
 
-import { NICHO } from '@/config/nichos'
 import * as React from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -19,12 +18,12 @@ import {
 import { PatientStatusBadge, SessionStatusBadge } from '@/components/shared/status-badge'
 import { toast } from '@/components/ui/toast'
 import { LigaDePago } from '@/components/modules/pagos/liga-de-pago'
-import { ENTITY, FREQ_LABEL, PATIENT_STATUS_LABEL, SELECT } from '@/lib/labels'
+import { FREQ_LABEL, PATIENT_STATUS_LABEL, SELECT } from '@/lib/labels'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import { marca, type Texto, traducirOpciones } from '@/lib/idiomas/nucleo'
 import { Trans } from '@/lib/idiomas/trans'
 
-const DOC_TYPE_LABELS: Record<string, string> = {
+const DOC_TYPE_LABELS: Record<string, Texto> = {
   comprobante_pago: marca('Comprobante de pago'),
   carta_aceptacion: marca('Carta de aceptación'),
   acuerdo_confidencialidad: marca('Acuerdo de confidencialidad'),
@@ -69,15 +68,15 @@ async function compressImageFile(file: File): Promise<File> {
 }
 
 const STATUS_OPTIONS = [
-  { value: 'active', label: t(PATIENT_STATUS_LABEL.active) },
-  { value: 'paused', label: t(PATIENT_STATUS_LABEL.paused) },
-  { value: 'discharged', label: t(PATIENT_STATUS_LABEL.discharged) },
-  { value: 'archived', label: t(PATIENT_STATUS_LABEL.archived) },
+  { value: 'active', label: PATIENT_STATUS_LABEL.active },
+  { value: 'paused', label: PATIENT_STATUS_LABEL.paused },
+  { value: 'discharged', label: PATIENT_STATUS_LABEL.discharged },
+  { value: 'archived', label: PATIENT_STATUS_LABEL.archived },
 ]
 
 const FREQ_OPTIONS = [
-  { value: 'weekly', label: t(FREQ_LABEL.weekly) },
-  { value: 'biweekly', label: t(FREQ_LABEL.biweekly) },
+  { value: 'weekly', label: FREQ_LABEL.weekly },
+  { value: 'biweekly', label: FREQ_LABEL.biweekly },
 ]
 
 interface Patient {
@@ -125,7 +124,7 @@ interface ActiveSeries {
   started_at: string; interval_weeks: number; therapist_id: string
 }
 
-const DAY_NAMES = ['domingo', 'lunes', 'martes', marca('miércoles'), 'jueves', 'viernes', marca('sábado')]
+const DAY_NAMES = [marca('domingo'), marca('lunes'), marca('martes'), marca('miércoles'), marca('jueves'), marca('viernes'), marca('sábado')]
 
 interface Props {
   patient: Patient
@@ -258,7 +257,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
       try { fileToUpload = await compressImageFile(fileToUpload) } catch { /* usa original */ }
     }
     if (fileToUpload.size > MAX_FILE_BYTES) {
-      toast.error(t('El archivo pesa {valor} MB. Usa un archivo de menos de 4 MB.', { valor: (fileToUpload.size / 1024 / 1024).toFixed(1) }))
+      toast.error(t('El archivo pesa {mb} MB. Usa un archivo de menos de 4 MB.', { mb: (fileToUpload.size / 1024 / 1024).toFixed(1) }))
       setUploading(false)
       return
     }
@@ -354,10 +353,10 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
             <div className="text-sm text-brand-text">
               <span className="font-medium">{t('Serie semanal activa')}</span>
               <span className="text-brand-muted mx-1.5">·</span>
-              <span>{t('Cada {valor} a las {hora}', { valor: DAY_NAMES[currentSeries.day_of_week], hora: formatTimeOfDayMx(currentSeries.time_of_day) })}</span>
+              <span>{t('Cada {dia} a las {hora}', { dia: t(DAY_NAMES[currentSeries.day_of_week]), hora: formatTimeOfDayMx(currentSeries.time_of_day) })}</span>
               <span className="text-brand-muted mx-1.5">·</span>
               <span className="text-brand-muted text-xs">
-                desde {new Date(currentSeries.started_at + 'T12:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}
+                {t('desde {fecha}', { fecha: new Date(currentSeries.started_at + 'T12:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' }) })}
               </span>
             </div>
           </div>
@@ -417,7 +416,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
               </div>
               <Row
                 label={t('Cuota')}
-                value={patient.is_free_tier ? SELECT.freeRoom : formatMxn(patient.session_fee)}
+                value={patient.is_free_tier ? t(SELECT.freeRoom) : formatMxn(patient.session_fee)}
               />
               <Row label={t('Motivo')} value={patient.reason_for_consultation || '—'} />
               <Row label={t('{Profesional}')} value={therapistName} />
@@ -431,7 +430,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
               </div>
               <Row label={t('Fuente')} value={patient.intake_source || '—'} />
               {patient.session_frequency && (
-                <Row label={t('Frecuencia')} value={(FREQ_LABEL as Record<string, string>)[patient.session_frequency] ?? patient.session_frequency} />
+                <Row label={t('Frecuencia')} value={patient.session_frequency in FREQ_LABEL ? t(FREQ_LABEL[patient.session_frequency as keyof typeof FREQ_LABEL]) : patient.session_frequency} />
               )}
               {patient.referred_by && (
                 <Row label={t('Referido por')} value={patient.referred_by} />
@@ -474,7 +473,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
                         <FileText size={13} className="text-brand-teal shrink-0" />
                         <div className="min-w-0 flex-1">
                           <p className="text-xs font-medium text-brand-text truncate">{doc.file_name}</p>
-                          <p className="text-xs text-brand-muted">{DOC_TYPE_LABELS[doc.document_type] ?? doc.document_type}</p>
+                          <p className="text-xs text-brand-muted">{t(DOC_TYPE_LABELS[doc.document_type] ?? doc.document_type)}</p>
                         </div>
                         <button
                           onClick={() => handleDownloadDoc(doc)}
@@ -660,7 +659,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
                 label={t('Estado')}
                 value={formProcess.status}
                 onValueChange={(v) => setFormProcess((p) => ({ ...p, status: v }))}
-                options={STATUS_OPTIONS}
+                options={traducirOpciones(t, STATUS_OPTIONS)}
               />
               <Input
                 label={t('Cuota (MXN)')}
@@ -681,7 +680,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
               label={t('Frecuencia de {sesiones}')}
               value={formProcess.session_frequency}
               onValueChange={(v) => setFormProcess((p) => ({ ...p, session_frequency: v }))}
-              options={FREQ_OPTIONS.filter((o) => o.value !== '')}
+              options={traducirOpciones(t, FREQ_OPTIONS)}
             />
             <Input
               label={t('Notas de frecuencia')}
@@ -736,7 +735,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
               label={t('Tipo de documento')}
               value={uploadType}
               onValueChange={setUploadType}
-              options={DOC_TYPE_OPTIONS}
+              options={traducirOpciones(t, DOC_TYPE_OPTIONS)}
             />
             <div>
               <label className="text-sm font-medium text-brand-text block mb-1.5">{t('Archivo *')}</label>
@@ -752,7 +751,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
                 const tooBig = !isImg && uploadFile.size > MAX_FILE_BYTES
                 return (
                   <p className={`text-xs mt-1 ${tooBig ? 'text-brand-red' : willCompress ? 'text-brand-teal' : 'text-brand-muted'}`}>
-                    {t('{nombre} · {valor} KB', { nombre: uploadFile.name, valor: (uploadFile.size / 1024).toFixed(0) })}
+                    {t('{nombre} · {kb} KB', { nombre: uploadFile.name, kb: (uploadFile.size / 1024).toFixed(0) })}
                     {tooBig && t(' — demasiado grande')}
                     {willCompress && t(' — se comprimirá automáticamente')}
                   </p>
@@ -793,7 +792,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
                   <p className="text-brand-muted">{t('{fecha} · {duration_minutes} min', { fecha: formatDateTime(notesSession.scheduled_at), duration_minutes: notesSession.duration_minutes })}</p>
                   {notesSession.session_notes_author_id && (
                     <p className="text-xs text-brand-muted mt-1">
-                      <Trans texto={t('Escrita por: <1>{valor}</1>', { valor: authorsMap[notesSession.session_notes_author_id] || ENTITY.Therapist })} partes={[<span className="font-medium text-brand-text" />]} />
+                      <Trans texto={t('Escrita por: <1>{nombre}</1>', { nombre: authorsMap[notesSession.session_notes_author_id] || t('{Profesional}') })} partes={[<span className="font-medium text-brand-text" />]} />
                       {notesSession.session_notes_updated_at && (
                         <> · {formatDateTime(notesSession.session_notes_updated_at)}</>
                       )}

@@ -13,6 +13,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { useT } from '@/lib/idiomas/cliente'
+import type { Idiomas } from '@/lib/idiomas/catalogos'
 
 export interface PatientBase {
   id: string
@@ -49,7 +50,7 @@ function patientName(p: PatientBase | null): string {
   return p.preferred_name || p.full_name || '—'
 }
 
-function sessionDayBadge(scheduledAt: string): React.ReactNode {
+function sessionDayBadge(scheduledAt: string, t: Idiomas['t']): React.ReactNode {
   const sessionDate = new Date(scheduledAt)
   const today = new Date()
   const tomorrow = new Date(today)
@@ -192,7 +193,7 @@ export function RemindersClient({
                       {formatDateTime(session.scheduled_at)}
                     </TableCell>
                     <TableCell>
-                      {sessionDayBadge(session.scheduled_at)}
+                      {sessionDayBadge(session.scheduled_at, t)}
                     </TableCell>
                   </TableRow>
                 ))

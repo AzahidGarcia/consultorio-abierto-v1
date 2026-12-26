@@ -1,6 +1,6 @@
 'use client'
 
-import { ENTITY, FORM_LABEL, SELECT } from '@/lib/labels'
+import { FORM_LABEL, SELECT } from '@/lib/labels'
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
@@ -24,8 +24,9 @@ import {
 import { HelpTooltip, APPROVAL_STATUS_HELP, APPROVAL_TYPE_HELP } from '@/components/ui/tooltip'
 import { toast } from '@/components/ui/toast'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import { marca, type Texto } from '@/lib/idiomas/nucleo'
 import { Trans } from '@/lib/idiomas/trans'
+import type { Idiomas } from '@/lib/idiomas/catalogos'
 
 interface Approval {
   id: string
@@ -226,7 +227,7 @@ function ApprovalCard({
   onAction?: (d: 'approve' | 'reject' | 'cancel') => void
 }) {
   const { t, formatDateTime, relativeTime } = useT()
-  const expiresIn = countdown(approval.expires_at)
+  const expiresIn = countdown(approval.expires_at, t)
   // For new_patient requests, no patient row exists yet — extract name from payload
   const newPatientPayload = approval.type === 'new_patient'
     ? (approval.payload_requested as { preferred_name?: string; full_name?: string })
@@ -434,6 +435,7 @@ function DiffBlock({
   data: Record<string, unknown> | null
   highlight?: boolean
 }) {
+  const { t } = useT()
   return (
     <div
       className={
@@ -448,8 +450,8 @@ function DiffBlock({
         <ul className="space-y-1">
           {Object.entries(data).filter(([k]) => !HIDDEN_FIELDS.has(k)).map(([k, v]) => (
             <li key={k} className="grid grid-cols-[130px_1fr] gap-2">
-              <span className="text-brand-muted truncate">{fieldLabel(k)}</span>
-              <span className="text-brand-text break-words">{formatValue(v)}</span>
+              <span className="text-brand-muted truncate">{FIELD_LABEL[k] ? t(FIELD_LABEL[k]) : k}</span>
+              <span className="text-brand-text break-words">{formatValue(v, t)}</span>
             </li>
           ))}
         </ul>
@@ -460,7 +462,7 @@ function DiffBlock({
   )
 }
 
-const FIELD_LABEL: Record<string, string> = {
+const FIELD_LABEL: Record<string, Texto> = {
   full_name: marca('Nombre legal'),
   preferred_name: marca('Nombre preferido'),
   phone: marca('Teléfono'),
@@ -471,7 +473,7 @@ const FIELD_LABEL: Record<string, string> = {
   reason_for_consultation: FORM_LABEL.consultationReason,
   session_fee: marca('Cuota (MXN)'),
   coordinator_notes: marca('Notas coordinación'),
-  therapist_id: ENTITY.Therapist,
+  therapist_id: marca('{Profesional}'),
   new_therapist_id: marca('{Profesional} (nuevo registro)'),
   session_frequency: marca('Frecuencia'),
   frequency_notes: marca('Notas frecuencia'),
@@ -483,21 +485,17 @@ const FIELD_LABEL: Record<string, string> = {
 
 const HIDDEN_FIELDS = new Set(['therapist_id', 'new_therapist_id', 'patient_id'])
 
-function formatValue(v: unknown): string {
+function formatValue(v: unknown, t: Idiomas['t']): string {
   if (v === null || v === undefined) return '—'
-  if (typeof v === 'boolean') return v ? t('Sí') : 'No'
+  if (typeof v === 'boolean') return v ? t('Sí') : t('No')
   if (typeof v === 'object') return JSON.stringify(v)
   return String(v)
 }
 
-function fieldLabel(key: string): string {
-  return FIELD_LABEL[key] ?? key
-}
-
-function countdown(iso: string): string {
+function countdown(iso: string, t: Idiomas['t']): string {
   try {
     const diff = new Date(iso).getTime() - Date.now()
-    if (diff <= 0) return 'expirada'
+    if (diff <= 0) return t('expirada')
     const hours = Math.floor(diff / 3600000)
     const minutes = Math.floor((diff % 3600000) / 60000)
     if (hours >= 24) {
@@ -632,7 +630,7 @@ function ReviewModal({
   target: { approval: Approval; decision: 'approve' | 'reject' | 'cancel' } | null
   onClose: () => void
 }) {
-  const { t, formatTimeOfDayMx } = useT()
+  const { t, tn, formatTimeOfDayMx } = useT()
   const [notes, setNotes] = React.useState('')
   const [loading, setLoading] = React.useState(false)
   const [preview, setPreview] = React.useState<RecurrencePreview | null>(null)
@@ -769,7 +767,7 @@ function ReviewModal({
                   <div className="rounded-md border border-brand-red/40 bg-brand-red/5 p-3">
                     <p className="text-xs text-brand-red font-medium mb-2">{t('{Persona}: ya tiene serie activa')}</p>
                     <div className="text-xs space-y-1 text-brand-text">
-                      <p><span className="text-brand-muted">{t('Día y hora:')}</span> <strong>{DAY_NAMES[existingSeriesConflict.day_of_week]} {formatTimeOfDayMx(existingSeriesConflict.time_of_day)}</strong></p>
+                      <p><span className="text-brand-muted">{t('Día y hora:')}</span> <strong>{t(DAY_NAMES[existingSeriesConflict.day_of_week])} {formatTimeOfDayMx(existingSeriesConflict.time_of_day)}</strong></p>
                       <p><span className="text-brand-muted">{t('{Profesional}')}:</span> <strong>{existingSeriesConflict.therapist_name || '—'}</strong></p>
                       <p><span className="text-brand-muted">{t('Frecuencia:')}</span> <strong>{existingSeriesConflict.interval_weeks === 1 ? t('Semanal') : t('Quincenal')}</strong></p>
                       <p><span className="text-brand-muted">{t('{Sesiones} futuras a cancelar:')}</span> <strong className="text-brand-red">{existingSeriesConflict.future_sessions}</strong></p>
@@ -793,8 +791,8 @@ function ReviewModal({
               ) : preview ? (
                 <div className="flex flex-col gap-2 text-sm">
                   <p><Trans texto={t('<1>{n}</1> / {total_instances} {sesiones} se crearán.', { n: preview.would_create.length, total_instances: preview.total_instances })} partes={[<span className="font-semibold text-brand-teal" />]} /></p>
-                  {preview.would_skip_room.length > 0 && <p className="text-xs text-brand-muted">{preview.would_skip_room.length} omitida{preview.would_skip_room.length > 1 ? 's' : ''} por conflicto de {ENTITY.room}.</p>}
-                  {preview.would_skip_therapist.length > 0 && <p className="text-xs text-brand-orange">{preview.would_skip_therapist.length} omitida{preview.would_skip_therapist.length > 1 ? 's' : ''} por conflicto de {ENTITY.therapist}: requiere reagendado manual.</p>}
+                  {preview.would_skip_room.length > 0 && <p className="text-xs text-brand-muted">{tn(preview.would_skip_room.length, '{n} omitida por conflicto de {sala}.', '{n} omitidas por conflicto de {sala}.')}</p>}
+                  {preview.would_skip_therapist.length > 0 && <p className="text-xs text-brand-orange">{tn(preview.would_skip_therapist.length, '{n} omitida por conflicto de {profesional}: requiere reagendado manual.', '{n} omitidas por conflicto de {profesional}: requiere reagendado manual.')}</p>}
                   {preview.would_create.length === 0 && <p className="text-xs text-brand-red font-medium">{t('No se crearía ninguna {sesion}: revisa los conflictos antes de aprobar.')}</p>}
                 </div>
               ) : null}
@@ -825,7 +823,10 @@ function ReviewModal({
                   <div className="border-t border-brand-border pt-3 flex flex-col gap-2 text-sm">
                     {tcPreview.individual_sessions.count > 0 ? (
                       <p>
-                        <span className="font-semibold">{tcPreview.individual_sessions.count}</span> {tcPreview.individual_sessions.count !== 1 ? ENTITY.sessions : ENTITY.session} individual{tcPreview.individual_sessions.count !== 1 ? 'es' : ''} futura{tcPreview.individual_sessions.count !== 1 ? 's' : ''} → re-asignada{tcPreview.individual_sessions.count !== 1 ? 's' : ''} a {tcPreview.new_therapist.full_name}
+                        <Trans
+                          texto={tn(tcPreview.individual_sessions.count, '<1>{n}</1> {sesion} individual futura → re-asignada a {nombre}', '<1>{n}</1> {sesiones} individuales futuras → re-asignadas a {nombre}', { nombre: tcPreview.new_therapist.full_name })}
+                          partes={[<span className="font-semibold" />]}
+                        />
                         {tcPreview.individual_sessions.conflicts > 0 && (
                           <span className="ml-1 text-brand-orange">{t('⚠️ {conflicts} en conflicto de horario — quedarán marcadas para reagendar.', { conflicts: tcPreview.individual_sessions.conflicts })}</span>
                         )}
@@ -846,7 +847,7 @@ function ReviewModal({
                             />
                             <span>{t('Transferir serie')}</span>
                             {recurrenceAction === 'transfer' && tcPreview.series.transfer_conflicts > 0 && (
-                              <span className="text-xs text-brand-orange">⚠️ {tcPreview.series.transfer_conflicts} conflicto{tcPreview.series.transfer_conflicts !== 1 ? 's' : ''}</span>
+                              <span className="text-xs text-brand-orange">{tn(tcPreview.series.transfer_conflicts, '⚠️ {n} conflicto', '⚠️ {n} conflictos')}</span>
                             )}
                           </label>
                           <label className="flex items-center gap-2 cursor-pointer">
@@ -876,7 +877,7 @@ function ReviewModal({
                           <p><Trans texto={t('✓ <1>{payment_requests}</1> de pago: se conservan (corresponden a {sesiones} ya atendidas).', { payment_requests: tcPreview.pending.payment_requests })} partes={[<span className="font-semibold" />]} /></p>
                         )}
                         {tcPreview.pending.others > 0 && (
-                          <p className="text-brand-orange"><Trans texto={t('✕ <1>{others}</1> de otro tipo ({valor}) — se rechazarán automáticamente.', { others: tcPreview.pending.others, valor: tcPreview.pending.other_types.join(', ') })} partes={[<span className="font-semibold" />]} /></p>
+                          <p className="text-brand-orange"><Trans texto={t('✕ <1>{others}</1> de otro tipo ({tipos}) — se rechazarán automáticamente.', { others: tcPreview.pending.others, tipos: tcPreview.pending.other_types.join(', ') })} partes={[<span className="font-semibold" />]} /></p>
                         )}
                       </div>
                     )}

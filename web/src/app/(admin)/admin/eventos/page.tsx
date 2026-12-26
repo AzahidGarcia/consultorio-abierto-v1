@@ -28,7 +28,7 @@ export default async function EventosAdminPage() {
       <PageHeader
         title={t('Eventos')}
         description={t('Actividades y eventos generales de {nombre}.', { nombre: siteConfig.name })}
-        actions={profile.role === 'superadmin' ? <ExportButton entity={t('calendar')} label={t('Exportar eventos')} /> : undefined}
+        actions={profile.role === 'superadmin' ? <ExportButton entity="calendar" label={t('Exportar eventos')} /> : undefined}
       />
       <EventosClient
         events={eventsRes.data || []}

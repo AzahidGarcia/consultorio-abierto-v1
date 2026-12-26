@@ -138,7 +138,7 @@ export type NichoParaTraducir = {
     persona: Par; profesional: Par; sesion: Par; sala: Par; organizacion: Par; nota: Par; expediente: Par
     servicio: string; proceso: string; tituloProfesionales: string
   }
-  estados: { discharged: string }
+  estados: { discharged: string; accionAlta: string }
 }
 
 /** Variable → de qué término sale y en qué número. */
@@ -155,7 +155,7 @@ const PARES = {
 const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** Todas las variables que se llenan solas: {persona}, {Personas}, {servicio}... */
-export const PALABRAS_NICHO: readonly string[] = [...Object.keys(PARES), 'servicio', 'proceso']
+export const PALABRAS_NICHO: readonly string[] = [...Object.keys(PARES), 'servicio', 'proceso', 'accionAlta']
   .flatMap((nombre) => [nombre, mayuscula(nombre)])
   .concat('tituloProfesionales', 'estadoAlta')
 
@@ -181,6 +181,7 @@ function palabrasDelNicho(nicho: NichoParaTraducir | undefined, catalogo: Catalo
   }
   agregar('servicio', terminos.servicio, terminos.servicio)
   agregar('proceso', terminos.proceso, terminos.proceso)
+  agregar('accionAlta', estados.accionAlta, estados.accionAlta)
   // Etiquetas que se citan dentro de una frase: se traducen igual que en su pantalla
   palabras.tituloProfesionales = { texto: buscar(terminos.tituloProfesionales) || terminos.tituloProfesionales, genero: 'm' }
   palabras.estadoAlta = { texto: buscar(estados.discharged) || estados.discharged, genero: 'm' }

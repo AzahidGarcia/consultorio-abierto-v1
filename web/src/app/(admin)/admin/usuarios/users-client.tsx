@@ -26,9 +26,11 @@ import {
   ModalFooter,
 } from '@/components/ui/modal'
 import { toast } from '@/components/ui/toast'
-import { ROLE_LABEL, ACTION, ERROR } from '@/lib/labels'
+import { ROLE_LABEL } from '@/lib/labels'
 import { useT } from '@/lib/idiomas/cliente'
 import { Trans } from '@/lib/idiomas/trans'
+import type { Texto } from '@/lib/idiomas/nucleo'
+import { traducirOpciones } from '@/lib/idiomas/nucleo'
 
 type Role = 'superadmin' | 'admin' | 'readonly' | 'calendar'
 
@@ -44,13 +46,13 @@ interface UserRow {
 }
 
 const ROLE_OPTIONS = [
-  { value: 'superadmin', label: t(ROLE_LABEL.superadmin) },
-  { value: 'admin', label: t(ROLE_LABEL.admin_display) },
-  { value: 'readonly', label: t(ROLE_LABEL.readonly) },
-  { value: 'calendar', label: t(ROLE_LABEL.calendar) },
+  { value: 'superadmin', label: ROLE_LABEL.superadmin },
+  { value: 'admin', label: ROLE_LABEL.admin_display },
+  { value: 'readonly', label: ROLE_LABEL.readonly },
+  { value: 'calendar', label: ROLE_LABEL.calendar },
 ]
 
-const ROLE_LABELS: Record<Role, string> = {
+const ROLE_LABELS: Record<Role, Texto> = {
   superadmin: ROLE_LABEL.superadmin,
   admin: ROLE_LABEL.admin,
   readonly: ROLE_LABEL.readonly,
@@ -68,8 +70,7 @@ export function UsersClient({ initialUsers }: { initialUsers: UserRow[] }) {
 
   const handleToggleActive = async (u: UserRow) => {
     const next = !u.is_active
-    const label = next ? 'activar' : 'desactivar'
-    if (!confirm(t('¿{valor} la cuenta de {nombre}?', { valor: label.charAt(0).toUpperCase() + label.slice(1), nombre: u.full_name }))) return
+    if (!confirm(next ? t('¿Activar la cuenta de {nombre}?', { nombre: u.full_name }) : t('¿Desactivar la cuenta de {nombre}?', { nombre: u.full_name }))) return
     try {
       const res = await fetch(`/api/users/${u.user_id}`, {
         method: 'PATCH',
@@ -137,7 +138,7 @@ export function UsersClient({ initialUsers }: { initialUsers: UserRow[] }) {
                   {u.phone && <div className="text-xs opacity-70">{u.phone}</div>}
                 </TableCell>
                 <TableCell>
-                  <Badge variant="default">{ROLE_LABELS[u.role]}</Badge>
+                  <Badge variant="default">{t(ROLE_LABELS[u.role])}</Badge>
                 </TableCell>
                 <TableCell>
                   <button
@@ -296,7 +297,7 @@ function AddUserModal({
               label={t('Rol')}
               value={form.role}
               onValueChange={(v) => set('role', v)}
-              options={ROLE_OPTIONS}
+              options={traducirOpciones(t, ROLE_OPTIONS)}
             />
             <SelectField
               label={t('Estado')}
@@ -382,7 +383,7 @@ function EditUserModal({
               label={t('Rol')}
               value={form.role}
               onValueChange={(v) => set('role', v)}
-              options={ROLE_OPTIONS}
+              options={traducirOpciones(t, ROLE_OPTIONS)}
             />
             <SelectField
               label={t('Estado')}

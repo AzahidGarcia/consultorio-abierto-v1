@@ -1,6 +1,6 @@
 'use client'
 
-import { ENTITY, SELECT } from '@/lib/labels'
+import { SELECT } from '@/lib/labels'
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Download, ChevronLeft, ChevronRight, Upload, Loader2, Heart, AlertCircle, DollarSign } from 'lucide-react'
@@ -32,7 +32,7 @@ import { weekLabel } from '@/lib/utils'
 import { siteConfig } from '@/config/site'
 import { toCsv } from '@/lib/csv'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import { marca, type Texto } from '@/lib/idiomas/nucleo'
 
 interface Payment {
   id: string
@@ -52,7 +52,7 @@ interface Payment {
 
 type Period = 'week' | 'biweekly' | 'month' | 'quarter' | 'semester' | 'year'
 
-const PERIOD_OPTIONS: Array<{ value: Period; label: string }> = [
+const PERIOD_OPTIONS: Array<{ value: Period; label: Texto }> = [
   { value: 'week',     label: marca('Semanal') },
   { value: 'biweekly', label: marca('Quincenal') },
   { value: 'month',    label: marca('Mensual') },
@@ -62,7 +62,7 @@ const PERIOD_OPTIONS: Array<{ value: Period; label: string }> = [
 ]
 
 // Returns "lun. 2 jun. − sáb. 7 jun." for an ISO week label
-function weekToRange(label: string): string {
+function weekToRange(label: string, locale: string): string {
   const m = label.match(/^(\d{4})-W(\d{1,2})$/)
   if (!m) return ''
   const year = parseInt(m[1])
@@ -103,7 +103,7 @@ export function PaymentsClient({
   currentPeriod = 'week',
   currentTherapistId = '',
 }: Props) {
-  const { t, formatMxn, formatDateTime } = useT()
+  const { t, locale, formatMxn, formatDateTime } = useT()
   const [payments, setPayments] = React.useState(initialPayments)
   const router = useRouter()
   const [registerOpen, setRegisterOpen] = React.useState(false)
@@ -245,7 +245,7 @@ export function PaymentsClient({
     ...therapists.map((item) => ({ value: item.id, label: item.preferred_name || item.full_name })),
   ]
 
-  const weekRange = currentPeriod === 'week' ? weekToRange(currentWeek) : ''
+  const weekRange = currentPeriod === 'week' ? weekToRange(currentWeek, locale) : ''
 
   return (
     <div className="flex flex-col gap-4">
@@ -259,7 +259,7 @@ export function PaymentsClient({
             className="h-9 rounded-lg border border-brand-border bg-brand-bg px-3 text-sm text-brand-text focus:outline-none focus:ring-1 focus:ring-brand-teal"
           >
             {PERIOD_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
+              <option key={o.value} value={o.value}>{t(o.label)}</option>
             ))}
           </select>
         </div>
@@ -363,7 +363,7 @@ export function PaymentsClient({
               </p>
             </div>
             <div>
-              <p className="text-xs text-brand-muted">{t('{Therapists} (parte bruta)', { Therapists: t(ENTITY.Therapists) })}</p>
+              <p className="text-xs text-brand-muted">{t('{tituloProfesionales} (parte bruta)')}</p>
               <p className="font-titulos text-lg font-bold text-brand-teal">{formatMxn(therapistDue)}</p>
               <p className="text-xs text-brand-muted mt-0.5">
                 {t('Por transferencia: {monto}', { monto: formatMxn(transferTherapistShare) })}{cashOrgOwed > 0 && <>{t('· Adeudo efectivo: −{monto}', { monto: formatMxn(cashOrgOwed) })}</>}
@@ -583,7 +583,7 @@ function ReceiptUploadModal({
               className="block w-full text-sm text-brand-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:bg-brand-teal/10 file:text-brand-teal hover:file:bg-brand-teal/20 cursor-pointer"
             />
             {file && (
-              <p className="text-xs text-brand-muted mt-1">{t('{nombre} · {valor} KB', { nombre: file.name, valor: (file.size / 1024).toFixed(0) })}</p>
+              <p className="text-xs text-brand-muted mt-1">{t('{nombre} · {kb} KB', { nombre: file.name, kb: (file.size / 1024).toFixed(0) })}</p>
             )}
           </div>
         </ModalBody>
@@ -753,7 +753,7 @@ function RegisterPaymentModal({
               </div>
               {form.patient_id && (
                 <p className="text-xs text-brand-teal">
-                  {t('Seleccionadx: {nombre}', { nombre: patients.find((p) => p.id === form.patient_id)?.preferred_name || patients.find((p) => p.id === form.patient_id)?.full_name })}</p>
+                  {t('Seleccionadx: {nombre}', { nombre: patients.find((p) => p.id === form.patient_id)?.preferred_name || patients.find((p) => p.id === form.patient_id)?.full_name || '' })}</p>
               )}
             </div>
             <Input
@@ -798,7 +798,7 @@ function RegisterPaymentModal({
                   className="block w-full text-sm text-brand-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:bg-brand-teal/10 file:text-brand-teal hover:file:bg-brand-teal/20 cursor-pointer"
                 />
                 {receiptFile && (
-                  <p className="text-xs text-brand-muted mt-1">{t('{nombre} · {valor} KB', { nombre: receiptFile.name, valor: (receiptFile.size / 1024).toFixed(0) })}</p>
+                  <p className="text-xs text-brand-muted mt-1">{t('{nombre} · {kb} KB', { nombre: receiptFile.name, kb: (receiptFile.size / 1024).toFixed(0) })}</p>
                 )}
               </div>
             )}
@@ -1078,7 +1078,7 @@ function ChargeDueSessionModal({
                 className="block w-full text-sm text-brand-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:bg-brand-teal/10 file:text-brand-teal hover:file:bg-brand-teal/20 cursor-pointer"
               />
               {receiptFile && (
-                <p className="text-xs text-brand-muted mt-1">{t('{nombre} · {valor} KB', { nombre: receiptFile.name, valor: (receiptFile.size / 1024).toFixed(0) })}</p>
+                <p className="text-xs text-brand-muted mt-1">{t('{nombre} · {kb} KB', { nombre: receiptFile.name, kb: (receiptFile.size / 1024).toFixed(0) })}</p>
               )}
             </div>
           )}

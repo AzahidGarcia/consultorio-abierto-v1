@@ -11,7 +11,7 @@ interface Props {
   label?: string
 }
 
-export function ExportButton({ entity, label = t('Exportar CSV') }: Props) {
+export function ExportButton({ entity, label }: Props) {
   const { t } = useT()
   const [loading, setLoading] = React.useState(false)
 
@@ -48,7 +48,7 @@ export function ExportButton({ entity, label = t('Exportar CSV') }: Props) {
       disabled={loading}
       leftIcon={loading ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
     >
-      {loading ? t('Exportando…') : label}
+      {loading ? t('Exportando…') : label ?? t('Exportar CSV')}
     </Button>
   )
 }

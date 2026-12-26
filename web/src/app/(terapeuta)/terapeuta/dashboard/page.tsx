@@ -1,4 +1,4 @@
-import { APPROVAL_TYPE_LABEL, ENTITY, ERROR } from '@/lib/labels'
+import { APPROVAL_TYPE_LABEL, ERROR } from '@/lib/labels'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Calendar, Users, Inbox, CheckCircle2, Clock, AlertCircle, AlertTriangle, ClipboardCheck } from 'lucide-react'
@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = 'force-dynamic'
 
 export default async function TerapeutaDashboardPage() {
-  const { t, locale, formatMxn, formatDateTime } = await getT()
+  const { t, locale, formatMxn, formatDateTime, tn } = await getT()
   const profile = await requireRole(['admin'])
   const [supabase, config] = await Promise.all([createServerClient(), getSystemConfig()])
   const noteMin = config.note_min_chars
@@ -241,7 +241,7 @@ export default async function TerapeutaDashboardPage() {
     <div>
       <PageHeader
         title={t('Mi Dashboard')}
-        description={t('Bienvenidx, {valor}. Resumen de tu actividad.', { valor: profile.full_name.split(' ')[0] })}
+        description={t('Bienvenidx, {nombre}. Resumen de tu actividad.', { nombre: profile.full_name.split(' ')[0] })}
       />
 
       {/* Pending notes banner */}
@@ -250,7 +250,7 @@ export default async function TerapeutaDashboardPage() {
           className="flex items-center gap-3 mb-6 px-4 py-3 rounded-xl bg-brand-orange/10 border border-brand-orange/30 text-sm text-brand-orange hover:bg-brand-orange/15 transition-colors">
           <AlertTriangle size={16} />
           <span>
-            <Trans texto={t('<1>{n}</1> {valor} sin {nota} este ciclo: pago congelado hasta el sábado.', { n: pendingNotesSessions.length, valor: pendingNotesSessions.length !== 1 ? ENTITY.sessions : ENTITY.session })} partes={[<strong />]} />
+            <Trans texto={tn(pendingNotesSessions.length, '<1>{n}</1> {sesion} sin {nota} este ciclo: pago congelado hasta el sábado.', '<1>{n}</1> {sesiones} sin {nota} este ciclo: pago congelado hasta el sábado.')} partes={[<strong />]} />
           </span>
           <span className="ml-auto text-xs underline">{t('Completar →')}</span>
         </Link>
@@ -429,7 +429,7 @@ export default async function TerapeutaDashboardPage() {
                         </span>
                         <div className="min-w-0">
                           <p className="text-sm text-brand-text">{s.patient?.preferred_name || '—'}</p>
-                          {s.room && <p className="text-xs text-brand-muted">{t('{nombre} · {duration_minutes} min', { nombre: s.room.name, duration_minutes: s.duration_minutes })}</p>}
+                          {s.room && <p className="text-xs text-brand-muted">{t('{nombre} · {duration_minutes} min', { nombre: s.room.name ?? '', duration_minutes: s.duration_minutes })}</p>}
                         </div>
                       </div>
                       {statusBadge(s.status)}

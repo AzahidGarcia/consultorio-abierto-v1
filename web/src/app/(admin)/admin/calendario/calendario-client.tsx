@@ -1,6 +1,6 @@
 'use client'
 
-import { ENTITY, ERROR, SELECT, SUCCESS } from '@/lib/labels'
+import { ERROR, SELECT, SUCCESS } from '@/lib/labels'
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { CalendarPlus, CalendarDays, ChevronLeft, ChevronRight, Loader2, X, Repeat2 } from 'lucide-react'
@@ -15,8 +15,9 @@ import { toast } from '@/components/ui/toast'
 import { lunesDeHoyCDMX, sumarDiasAFecha } from '@/lib/domain/tiempo'
 import type { CalendarEvent } from '@/types/database'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import { marca, traducirOpciones } from '@/lib/idiomas/nucleo'
 import { Trans } from '@/lib/idiomas/trans'
+import type { Idiomas } from '@/lib/idiomas/catalogos'
 
 interface SessionRow {
   id: string
@@ -43,7 +44,6 @@ interface Props {
 interface PatientOption { id: string; preferred_name: string; full_name: string; therapist_id: string; status: string }
 interface TherapistOption { id: string; preferred_name: string | null; full_name: string }
 
-const DAY_LABELS = new Intl.DateTimeFormat(locale, { weekday: 'long', day: '2-digit', month: 'short' })
 const DEFAULT_START_HOUR = 8
 const DEFAULT_END_HOUR = 22
 
@@ -52,12 +52,12 @@ function shiftMonday(mondayStr: string, weeks: number): string {
 }
 
 /** Texto de la semana mostrada, p. ej. "Sem 12 ene – 17 ene 2026". */
-function weekLabel(mondayStr: string): string {
+function weekLabel(mondayStr: string, { t, locale }: Idiomas): string {
   const mon = new Date(mondayStr + 'T12:00:00')
   const sat = new Date(sumarDiasAFecha(mondayStr, 5) + 'T12:00:00')
   const monDay = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(mon)
   const satFmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(sat)
-  return t('Sem {monDay} – {satFmt}', { monDay, satFmt })
+  return t('Sem {inicio} – {fin}', { inicio: monDay, fin: satFmt })
 }
 
 const DURATION_OPTIONS = [
@@ -91,7 +91,8 @@ function localHour(iso: string): number {
 }
 
 export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmin, startHour = DEFAULT_START_HOUR, endHour = DEFAULT_END_HOUR }: Props) {
-  const { t, locale, formatTime, formatTimeOfDayMx } = useT()
+  const idiomas = useT()
+  const { t, tn, locale, formatTime, formatTimeOfDayMx, encabezadoDia } = idiomas
   const HOURS = Array.from({ length: endHour - startHour + 1 }, (_, i) => i + startHour)
   const router = useRouter()
   const [events, setEvents] = React.useState(initial)
@@ -369,7 +370,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
   }
 
   const handleCancelSingleSession = async (session: SessionRow) => {
-    if (!confirm(`¿Cancelar la ${ENTITY.session} de ${session.patient?.preferred_name ?? ''} del ${new Date(session.scheduled_at).toLocaleDateString(locale, { timeZone: 'America/Mexico_City' })}?`)) return
+    if (!confirm(t('¿Cancelar la {sesion} de {nombre} del {fecha}?', { nombre: session.patient?.preferred_name ?? '', fecha: new Date(session.scheduled_at).toLocaleDateString(locale, { timeZone: 'America/Mexico_City' }) }))) return
     try {
       const res = await fetch(`/api/sessions/${session.id}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
@@ -451,7 +452,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
             {t('Anterior')}
           </Button>
           <p className="text-sm font-medium text-brand-text text-center sm:min-w-[180px]">
-            {weekLabel(weekMonday)}
+            {weekLabel(weekMonday, idiomas)}
           </p>
           <Button variant="ghost" size="sm" onClick={() => setWeekMonday((w) => shiftMonday(w, 1))}>
             {t('Siguiente')}
@@ -485,10 +486,10 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
           {days.map((d) => (
             <div key={d} className="px-2 py-2 text-xs text-center border-r border-brand-border last:border-r-0">
               <span className="block capitalize font-medium text-brand-text">
-                {DAY_LABELS.format(new Date(d + 'T12:00:00')).split(' ')[0]}
+                {encabezadoDia(d).dia}
               </span>
               <span className="block text-brand-muted text-[10px]">
-                {DAY_LABELS.format(new Date(d + 'T12:00:00')).split(' ').slice(1).join(' ')}
+                {encabezadoDia(d).fecha}
               </span>
             </div>
           ))}
@@ -642,7 +643,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                 {recurrenceResult.skipped.length > 0 && (
                   <div>
                     <p className="text-xs text-brand-muted mb-1">
-                      {recurrenceResult.skipped.length} fecha{recurrenceResult.skipped.length > 1 ? 's' : ''} omitida{recurrenceResult.skipped.length > 1 ? 's' : ''} por conflicto de {ENTITY.room}:
+                      {tn(recurrenceResult.skipped.length, '{n} fecha omitida por conflicto de {sala}:', '{n} fechas omitidas por conflicto de {sala}:')}
                     </p>
                     <ul className="text-xs text-brand-muted space-y-0.5 max-h-24 overflow-y-auto">
                       {recurrenceResult.skipped.map((d) => (
@@ -654,7 +655,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                 {recurrenceResult.therapist_skipped.length > 0 && (
                   <div>
                     <p className="text-xs text-brand-orange mb-1">
-                      {recurrenceResult.therapist_skipped.length} fecha{recurrenceResult.therapist_skipped.length > 1 ? 's' : ''} omitida{recurrenceResult.therapist_skipped.length > 1 ? 's' : ''} por conflicto de {ENTITY.therapist}: revisa y reagenda manualmente:
+                      {tn(recurrenceResult.therapist_skipped.length, '{n} fecha omitida por conflicto de {profesional}: revisa y reagenda manualmente:', '{n} fechas omitidas por conflicto de {profesional}: revisa y reagenda manualmente:')}
                     </p>
                     <ul className="text-xs text-brand-orange space-y-0.5 max-h-24 overflow-y-auto">
                       {recurrenceResult.therapist_skipped.map((d) => (
@@ -672,7 +673,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                 <div className="rounded-lg border border-brand-red/40 bg-brand-red/5 p-4">
                   <p className="text-xs uppercase tracking-wide text-brand-red font-semibold mb-3">{t('Serie existente — se cancelará')}</p>
                   <div className="text-sm space-y-1.5">
-                    <p><span className="text-brand-muted">{t('Día y hora:')}</span> <strong>{DAY_NAMES[existingSeriesConflict.day_of_week]} {formatTimeOfDayMx(existingSeriesConflict.time_of_day)}</strong></p>
+                    <p><span className="text-brand-muted">{t('Día y hora:')}</span> <strong>{t(DAY_NAMES[existingSeriesConflict.day_of_week])} {formatTimeOfDayMx(existingSeriesConflict.time_of_day)}</strong></p>
                     <p><span className="text-brand-muted">{t('{Profesional}')}:</span> <strong>{existingSeriesConflict.therapist_name || '—'}</strong></p>
                     <p><span className="text-brand-muted">{t('Frecuencia:')}</span> <strong>{existingSeriesConflict.interval_weeks === 1 ? t('Semanal') : t('Quincenal')}</strong></p>
                     <p><span className="text-brand-muted">{t('{Sesiones} futuras a cancelar:')}</span> <strong className="text-brand-red">{existingSeriesConflict.future_sessions}</strong></p>
@@ -786,13 +787,13 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                     label={t('Frecuencia')}
                     value={recurrenceForm.interval_weeks}
                     onValueChange={(v) => setRecurrenceForm((f) => ({ ...f, interval_weeks: v }))}
-                    options={FREQUENCY_OPTIONS}
+                    options={traducirOpciones(t, FREQUENCY_OPTIONS)}
                   />
                   <SelectField
                     label={t('Duración')}
                     value={recurrenceForm.duration}
                     onValueChange={(v) => setRecurrenceForm((f) => ({ ...f, duration: v }))}
-                    options={DURATION_OPTIONS}
+                    options={traducirOpciones(t, DURATION_OPTIONS)}
                   />
                   <SelectField
                     label={t('{Sala} (opcional)')}
@@ -802,11 +803,14 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                   />
                   {recurrenceForm.first_session_date && recurrenceForm.first_session_time && (
                     <p className="text-xs text-brand-muted bg-brand-surface-2 rounded-md px-3 py-2">
-                      Se generarán <strong>52</strong> {ENTITY.sessions} semanales hasta aprox. <strong>
-                        {new Date(new Date(`${recurrenceForm.first_session_date}T12:00:00`).getTime()
-                          + 52 * 7 * 86400000
-                        ).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}
-                      </strong>. Las fechas con conflicto se omiten y se listan al final.
+                      <Trans
+                        texto={t('Se generarán <1>{n}</1> {sesiones} semanales hasta aprox. <2>{fecha}</2>. Las fechas con conflicto se omiten y se listan al final.', {
+                          n: 52,
+                          fecha: new Date(new Date(`${recurrenceForm.first_session_date}T12:00:00`).getTime() + 52 * 7 * 86400000)
+                            .toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }),
+                        })}
+                        partes={[<strong />, <strong />]}
+                      />
                     </p>
                   )}
                 </>
@@ -921,7 +925,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                   label={t('Duración')}
                   value={sessionForm.duration}
                   onValueChange={(v) => setSessionForm((f) => ({ ...f, duration: v }))}
-                  options={DURATION_OPTIONS}
+                  options={traducirOpciones(t, DURATION_OPTIONS)}
                 />
                 <SelectField
                   label={t('{Sala} (opcional)')}
@@ -981,7 +985,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                   label={t('Duración')}
                   value={form.duration}
                   onValueChange={(v) => setForm((p) => ({ ...p, duration: v, slot: '' }))}
-                  options={DURATION_OPTIONS}
+                  options={traducirOpciones(t, DURATION_OPTIONS)}
                 />
                 <Input type="date" label={t('Fecha *')} value={form.date}
                   onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))} />
@@ -993,7 +997,7 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
                 {availableSlots.length > 0 && (
                   <div>
                     <p className="text-xs text-brand-muted mb-2">
-                      Selecciona horario{isWeekend ? ' (Sáb–Dom: 10:00–15:00)' : ' (Lun–Vie: 10:00–20:00)'}:
+                      {isWeekend ? t('Selecciona horario (Sáb–Dom: 10:00–15:00):') : t('Selecciona horario (Lun–Vie: 10:00–20:00):')}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {availableSlots.map((slot) => (

@@ -5,6 +5,7 @@ import { PageHeader } from '@/components/layout/header'
 import { PaymentsClient } from './payments-client'
 import { weekLabel } from '@/lib/utils'
 import { getT } from '@/lib/idiomas/servidor'
+import type { Idiomas } from '@/lib/idiomas/catalogos'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT()
@@ -14,7 +15,7 @@ export const dynamic = 'force-dynamic'
 
 type Period = 'week' | 'biweekly' | 'month' | 'quarter' | 'semester' | 'year'
 
-function getPeriodRange(period: Period, now: Date): { from: Date; to: Date; label: string } {
+function getPeriodRange(period: Period, now: Date, { t, locale }: Idiomas): { from: Date; to: Date; label: string } {
   const y = now.getFullYear()
   const m = now.getMonth()
 
@@ -25,17 +26,17 @@ function getPeriodRange(period: Period, now: Date): { from: Date; to: Date; labe
       const to = day <= 15
         ? new Date(y, m, 16)
         : new Date(y, m + 1, 1)
-      return { from, to, label: `Quincena ${from.toLocaleDateString(locale, { month: 'short', day: 'numeric' })}` }
+      return { from, to, label: t('Quincena {fecha}', { fecha: from.toLocaleDateString(locale, { month: 'short', day: 'numeric' }) }) }
     }
     case 'month':
       return { from: new Date(y, m, 1), to: new Date(y, m + 1, 1), label: now.toLocaleDateString(locale, { month: 'long', year: 'numeric' }) }
     case 'quarter': {
       const q = Math.floor(m / 3)
-      return { from: new Date(y, q * 3, 1), to: new Date(y, q * 3 + 3, 1), label: `T${q + 1} ${y}` }
+      return { from: new Date(y, q * 3, 1), to: new Date(y, q * 3 + 3, 1), label: t('T{trimestre} {anio}', { trimestre: q + 1, anio: y }) }
     }
     case 'semester': {
       const half = m < 6 ? 0 : 1
-      return { from: new Date(y, half * 6, 1), to: new Date(y, half * 6 + 6, 1), label: `${half === 0 ? '1er' : '2do'} semestre ${y}` }
+      return { from: new Date(y, half * 6, 1), to: new Date(y, half * 6 + 6, 1), label: half === 0 ? t('1er semestre {anio}', { anio: y }) : t('2do semestre {anio}', { anio: y }) }
     }
     case 'year':
       return { from: new Date(y, 0, 1), to: new Date(y + 1, 0, 1), label: String(y) }
@@ -49,7 +50,8 @@ export default async function PagosPage({
 }: {
   searchParams: Promise<{ week?: string; period?: string; therapist_id?: string }>
 }) {
-  const { t } = await getT()
+  const idiomas = await getT()
+  const { t } = idiomas
   await requireRole(['superadmin'])
   const sp = await searchParams
   const period = (sp?.period as Period) || 'week'
@@ -69,9 +71,9 @@ export default async function PagosPage({
   if (period === 'week') {
     wk = sp?.week || weekLabel()
     paymentsQuery = paymentsQuery.eq('week_label', wk)
-    currentLabel = t('Semana {wk}', { wk })
+    currentLabel = t('Semana {semana}', { semana: wk })
   } else {
-    const { from, to, label } = getPeriodRange(period, now)
+    const { from, to, label } = getPeriodRange(period, now, idiomas)
     paymentsQuery = paymentsQuery
       .gte('created_at', from.toISOString())
       .lt('created_at', to.toISOString())

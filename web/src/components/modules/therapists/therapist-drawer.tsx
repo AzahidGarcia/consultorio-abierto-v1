@@ -1,6 +1,6 @@
 'use client'
 
-import { ENTITY, FORM_LABEL } from '@/lib/labels'
+import { FORM_LABEL, DIAS_SEMANA } from '@/lib/labels'
 import * as React from 'react'
 import { Loader2, Save, ExternalLink } from 'lucide-react'
 import {
@@ -16,7 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { PatientStatusBadge } from '@/components/shared/status-badge'
 import { toast } from '@/components/ui/toast'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import { traducirSiEsDeFabrica } from '@/lib/idiomas/nucleo'
 
 interface TherapistData {
   therapist: {
@@ -42,7 +42,6 @@ interface Props {
 
 type TabKey = 'info' | 'pacientes' | 'editar'
 
-const DAYS = [marca('Lunes'), marca('Martes'), marca('Miércoles'), marca('Jueves'), marca('Viernes'), marca('Sábado'), marca('Domingo')]
 
 export function TherapistDrawer({ therapistId, open, onOpenChange, onUpdated, role = 'superadmin' }: Props) {
   const { t, formatMxn } = useT()
@@ -119,8 +118,8 @@ export function TherapistDrawer({ therapistId, open, onOpenChange, onUpdated, ro
   }
 
   const TABS: [TabKey, string][] = role === 'superadmin'
-    ? [['info', t('Info')], ['pacientes', `${ENTITY.Patients} (${data?.patients?.length ?? '…'})`], ['editar', t('Editar')]]
-    : [['info', t('Info')], ['pacientes', `${ENTITY.Patients} (${data?.patients?.length ?? '…'})`]]
+    ? [['info', t('Info')], ['pacientes', `${t('{Personas}')} (${data?.patients?.length ?? '…'})`], ['editar', t('Editar')]]
+    : [['info', t('Info')], ['pacientes', `${t('{Personas}')} (${data?.patients?.length ?? '…'})`]]
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -179,7 +178,7 @@ export function TherapistDrawer({ therapistId, open, onOpenChange, onUpdated, ro
                   } />
                   <Row label={t('Días de atención')} value={
                     data.therapist.schedule_days?.length > 0
-                      ? data.therapist.schedule_days.join(', ')
+                      ? data.therapist.schedule_days.map((d) => traducirSiEsDeFabrica(t, d, DIAS_SEMANA)).join(', ')
                       : '—'
                   } />
                   <Row label={t('Presentación')} value={data.therapist.bio_short || '—'} />
@@ -226,12 +225,12 @@ export function TherapistDrawer({ therapistId, open, onOpenChange, onUpdated, ro
                   <div>
                     <p className="text-sm font-medium text-brand-text mb-2">{t('Días de atención')}</p>
                     <div className="flex flex-wrap gap-2">
-                      {DAYS.map((day) => {
+                      {DIAS_SEMANA.map((day) => {
                         const active = ((edit.schedule_days as string[]) || []).includes(day)
                         return (
                           <button key={day} type="button" onClick={() => toggleDay(day)}
                             className={`px-3 py-1.5 rounded-lg text-xs border transition-colors ${active ? 'bg-brand-teal/15 border-brand-teal text-brand-teal' : 'border-brand-border text-brand-muted hover:border-brand-teal/50'}`}>
-                            {day}
+                            {t(day)}
                           </button>
                         )
                       })}

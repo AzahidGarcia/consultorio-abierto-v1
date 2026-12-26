@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = 'force-dynamic'
 
 export default async function PacientesPage() {
-  const { t } = await getT()
+  const { t, enFrase } = await getT()
   await requireRole(['superadmin'])
   const supabase = await createServerClient()
 
@@ -36,8 +36,8 @@ export default async function PacientesPage() {
     <div>
       <PageHeader
         title={t('{Personas}')}
-        description={t('Listado de {personas} en todos sus estados: {valor}.', { valor: Object.values(PATIENT_STATUS_LABEL).join(', ').toLowerCase() })}
-        actions={<ExportButton entity={t('patients')} />}
+        description={t('Listado de {personas} en todos sus estados: {estados}.', { estados: Object.values(PATIENT_STATUS_LABEL).map((estado) => enFrase(t(estado))).join(', ') })}
+        actions={<ExportButton entity="patients" />}
       />
       <PatientsClient
         initialPatients={(patientsRes.data || []) as Patient[]}

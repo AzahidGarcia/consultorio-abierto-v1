@@ -17,6 +17,7 @@ import {
 import { lunesDeLaSemanaCDMX } from '@/lib/domain/tiempo'
 import { siteConfig } from '@/config/site'
 import { getT } from '@/lib/idiomas/servidor'
+import { marca, type Texto } from '@/lib/idiomas/nucleo'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT()
@@ -104,10 +105,10 @@ export default async function DashboardPage() {
   const intakeCount = intakeSubmissionsRes.count ?? 0
 
   // Nombres de cada tipo de solicitud: salen de labels.ts (cambian según el nicho)
-  const APPROVAL_LABEL: Record<string, string> = {
+  const APPROVAL_LABEL: Record<string, Texto> = {
     ...APPROVAL_TYPE_LABEL,
-    reschedule_once: t('Reagendar (una vez)'),
-    reschedule_permanent: t('Reagendar (permanente)'),
+    reschedule_once: marca('Reagendar (una vez)'),
+    reschedule_permanent: marca('Reagendar (permanente)'),
   }
 
   return (
@@ -221,7 +222,7 @@ export default async function DashboardPage() {
                   {pendingApprovalList.map((a) => (
                     <li key={a.id} className="px-5 py-3">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm text-brand-text">{APPROVAL_LABEL[a.type] ?? a.type}</p>
+                        <p className="text-sm text-brand-text">{APPROVAL_LABEL[a.type] ? t(APPROVAL_LABEL[a.type]) : a.type}</p>
                         <Badge variant="warning" className="text-xs shrink-0">{t('Pendiente')}</Badge>
                       </div>
                       <p className="text-xs text-brand-muted mt-0.5">

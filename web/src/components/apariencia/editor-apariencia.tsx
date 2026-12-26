@@ -15,11 +15,11 @@ import {
   type Apariencia, type FuenteId, type Esquinas, type SeccionId,
 } from '@/config/apariencia'
 import { siteConfig } from '@/config/site'
-import { NICHO, T } from '@/config/nichos'
+import { NICHO } from '@/config/nichos'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import { marca, type Texto } from '@/lib/idiomas/nucleo'
 
-const COLORES: { clave: keyof Apariencia['colores']; etiqueta: string; ayuda: string }[] = [
+const COLORES: { clave: keyof Apariencia['colores']; etiqueta: Texto; ayuda: Texto }[] = [
   { clave: 'acento', etiqueta: marca('Acento'), ayuda: marca('Botones, enlaces y detalles') },
   { clave: 'texto', etiqueta: marca('Texto'), ayuda: marca('Títulos y texto principal') },
   { clave: 'fondo', etiqueta: marca('Fondo'), ayuda: marca('Fondo de las páginas') },
@@ -28,7 +28,7 @@ const COLORES: { clave: keyof Apariencia['colores']; etiqueta: string; ayuda: st
   { clave: 'secundario', etiqueta: marca('Texto secundario'), ayuda: marca('Descripciones y notas') },
 ]
 
-const ESQUINAS: { valor: Esquinas; etiqueta: string; radio: number }[] = [
+const ESQUINAS: { valor: Esquinas; etiqueta: Texto; radio: number }[] = [
   { valor: 'rectas', etiqueta: marca('Rectas'), radio: 4 },
   { valor: 'suaves', etiqueta: marca('Suaves'), radio: 10 },
   { valor: 'redondas', etiqueta: marca('Redondas'), radio: 20 },
@@ -57,7 +57,7 @@ export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
     if (contraste(c.secundario, c.superficie) < 4.5)
       lista.push(t('El texto secundario se lee poco. Usa un tono con más contraste.'))
     return lista
-  }, [a.colores])
+  }, [a.colores, t])
 
   function cambiar(parcial: Partial<Apariencia>) {
     setMensaje(null)
@@ -147,12 +147,12 @@ export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
                 <input
                   type="color" value={HEX.test(a.colores[clave]) ? a.colores[clave] : '#000000'}
                   onChange={e => cambiarColor(clave, e.target.value.toUpperCase())}
-                  aria-label={t('Color: {etiqueta}', { etiqueta })}
+                  aria-label={t('Color: {etiqueta}', { etiqueta: t(etiqueta) })}
                   className="w-10 h-10 rounded-md border border-brand-border cursor-pointer bg-brand-surface p-0.5 shrink-0"
                 />
                 <div className="flex-1 min-w-0">
-                  <label htmlFor={`hex-${clave}`} className="block text-sm font-medium text-brand-text">{etiqueta}</label>
-                  <p className="text-xs text-brand-muted">{ayuda}</p>
+                  <label htmlFor={`hex-${clave}`} className="block text-sm font-medium text-brand-text">{t(etiqueta)}</label>
+                  <p className="text-xs text-brand-muted">{t(ayuda)}</p>
                 </div>
                 <input
                   id={`hex-${clave}`} value={a.colores[clave]} maxLength={7} spellCheck={false}
@@ -192,7 +192,7 @@ export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
                 <label key={valor} style={{ borderRadius: radio }}
                   className={`flex items-center gap-2 px-3 py-2 border text-sm cursor-pointer text-brand-text ${a.esquinas === valor ? 'border-brand-teal bg-brand-teal/5' : 'border-brand-border'}`}>
                   <input type="radio" name="esquinas" value={valor} checked={a.esquinas === valor} onChange={() => cambiar({ esquinas: valor })} className="accent-brand-teal" />
-                  {etiqueta}
+                  {t(etiqueta)}
                 </label>
               ))}
             </div>
@@ -207,12 +207,12 @@ export function EditorApariencia({ inicial }: { inicial: Apariencia }) {
                 <label className="flex-1 flex items-center gap-2 text-sm text-brand-text min-w-0">
                   <input type="checkbox" checked={s.visible} className="w-4 h-4 accent-brand-teal shrink-0"
                     onChange={e => cambiar({ inicio: a.inicio.map(x => x.id === s.id ? { ...x, visible: e.target.checked } : x) })}
-                    aria-label={t('Mostrar {valor}', { valor: SECCIONES_INICIO[s.id] })} />
-                  <span className={`truncate ${s.visible ? '' : 'text-brand-muted line-through'}`}>{SECCIONES_INICIO[s.id]}</span>
+                    aria-label={t('Mostrar {seccion}', { seccion: t(SECCIONES_INICIO[s.id]) })} />
+                  <span className={`truncate ${s.visible ? '' : 'text-brand-muted line-through'}`}>{t(SECCIONES_INICIO[s.id])}</span>
                 </label>
-                <button type="button" onClick={() => moverSeccion(i, -1)} disabled={i === 0} aria-label={t('Subir {valor}', { valor: SECCIONES_INICIO[s.id] })}
+                <button type="button" onClick={() => moverSeccion(i, -1)} disabled={i === 0} aria-label={t('Subir {seccion}', { seccion: t(SECCIONES_INICIO[s.id]) })}
                   className="p-1.5 rounded-md text-brand-muted hover:bg-brand-surface-2 disabled:opacity-30"><ArrowUp size={16} /></button>
-                <button type="button" onClick={() => moverSeccion(i, 1)} disabled={i === a.inicio.length - 1} aria-label={t('Bajar {valor}', { valor: SECCIONES_INICIO[s.id] })}
+                <button type="button" onClick={() => moverSeccion(i, 1)} disabled={i === a.inicio.length - 1} aria-label={t('Bajar {seccion}', { seccion: t(SECCIONES_INICIO[s.id]) })}
                   className="p-1.5 rounded-md text-brand-muted hover:bg-brand-surface-2 disabled:opacity-30"><ArrowDown size={16} /></button>
               </li>
             ))}
@@ -273,7 +273,7 @@ function SelectorFuente({ etiqueta, valor, onChange }: { etiqueta: string; valor
       <label htmlFor={id} className="block text-sm font-medium text-brand-text mb-1">{etiqueta}</label>
       <select id={id} value={valor} onChange={e => onChange(e.target.value as FuenteId)}
         className="w-full px-3 py-2 border border-brand-border rounded-md text-sm bg-brand-surface text-brand-text">
-        {FUENTE_IDS.map(f => <option key={f} value={f}>{FUENTES[f].nombre} · {FUENTES[f].estilo}</option>)}
+        {FUENTE_IDS.map(f => <option key={f} value={f}>{FUENTES[f].nombre} · {t(FUENTES[f].estilo)}</option>)}
       </select>
       <p className="mt-2 text-2xl text-brand-text truncate" style={{ fontFamily: `var(${FUENTES[valor].variable})` }} aria-hidden>
         {t('Aa Bb 123')}

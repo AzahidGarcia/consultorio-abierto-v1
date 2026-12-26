@@ -5,10 +5,11 @@ import * as RTooltip from '@radix-ui/react-tooltip'
 import { HelpCircle } from 'lucide-react'
 import { GLOSSARY } from '@/lib/labels'
 import { useT } from '@/lib/idiomas/cliente'
+import type { Texto } from '@/lib/idiomas/nucleo'
 
 interface GlossaryItem {
-  term: string
-  definition: string
+  term: Texto
+  definition: Texto
 }
 
 interface HelpTooltipProps {
@@ -44,9 +45,9 @@ export function HelpTooltip({ items, title, side = 'top' }: HelpTooltipProps) {
             )}
             <ul className="space-y-1.5">
               {items.map((item) => (
-                <li key={item.term} className="leading-relaxed">
-                  <span className="font-medium text-brand-text">{item.term}:</span>{' '}
-                  <span className="text-brand-muted">{item.definition}</span>
+                <li key={t(item.term)} className="leading-relaxed">
+                  <span className="font-medium text-brand-text">{t(item.term)}:</span>{' '}
+                  <span className="text-brand-muted">{t(item.definition)}</span>
                 </li>
               ))}
             </ul>

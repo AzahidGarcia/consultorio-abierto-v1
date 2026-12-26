@@ -1,7 +1,5 @@
 'use client'
 
-import { NICHO } from '@/config/nichos'
-import { ENTITY } from '@/lib/labels'
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { Check, X, Clock, AlertTriangle, FileText, ChevronDown, ChevronUp, CalendarDays } from 'lucide-react'
@@ -48,7 +46,7 @@ export function ConfirmarClient({
   tomorrowSessions?: Session[]
   noteMin?: number
 }) {
-  const { t, formatMxn, formatDateTime } = useT()
+  const { t, formatMxn, formatDateTime, tn } = useT()
   const NOTE_MIN = noteMin
   const NOSHOW_NOTE_MIN = 10
   const router = useRouter()
@@ -215,7 +213,7 @@ export function ConfirmarClient({
   const modalTitle = () => {
     if (!modal) return ''
     if (modal.mode === 'noshow') return t('Registrar no asistencia')
-    if (modal.mode === 'notes') return ENTITY.Notes
+    if (modal.mode === 'notes') return t('{Notas}')
     return step === 'payment' ? t('Registrar pago') : t('Confirmar asistencia')
   }
 
@@ -298,7 +296,7 @@ export function ConfirmarClient({
                       <SessionStatusBadge status={s.status} />
                       {s.late_cancel_charged && <Badge variant="warning">{t('Cobro tardío')}</Badge>}
                       <span className="text-xs text-brand-muted">
-                        {t('Notas: {valor}/{NOTE_MIN} chars', { valor: s.session_notes ? s.session_notes.trim().length : 0, NOTE_MIN })}
+                        {t('Notas: {n}/{minimo} chars', { n: s.session_notes ? s.session_notes.trim().length : 0, minimo: NOTE_MIN })}
                       </span>
                     </div>
                   </div>
@@ -374,7 +372,7 @@ export function ConfirmarClient({
         <section>
           <h2 className="text-sm font-semibold text-brand-muted uppercase tracking-wide mb-3 flex items-center gap-2">
             <CalendarDays size={14} />
-            {t('Mañana: {n} {valor}', { n: tomorrowSessions.length, valor: tomorrowSessions.length === 1 ? ENTITY.session : ENTITY.sessions })}</h2>
+            {tn(tomorrowSessions.length, 'Mañana: {n} {sesion}', 'Mañana: {n} {sesiones}')}</h2>
           <div className="flex flex-col gap-2 stagger-list">
             {tomorrowSessions.map((s) => {
               const fee = s.patient?.session_fee || 0
@@ -450,7 +448,8 @@ export function ConfirmarClient({
                             ? 'text-brand-green'
                             : 'text-brand-muted'
                         }`}>
-                          {t('{n} / {valor} caracteres mínimos{valor2}', { n: notes.trim().length, valor: modal.mode === 'noshow' ? NOSHOW_NOTE_MIN : NOTE_MIN, valor2: notes.trim().length >= (modal.mode === 'noshow' ? NOSHOW_NOTE_MIN : NOTE_MIN) ? ' ✓' : '' })}</p>
+                          {t('{n} / {minimo} caracteres mínimos', { n: notes.trim().length, minimo: modal.mode === 'noshow' ? NOSHOW_NOTE_MIN : NOTE_MIN })}
+                          {notes.trim().length >= (modal.mode === 'noshow' ? NOSHOW_NOTE_MIN : NOTE_MIN) ? ' ✓' : ''}</p>
                       )}
                     </div>
 

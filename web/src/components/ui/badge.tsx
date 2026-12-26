@@ -1,6 +1,5 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
-import { marca } from '@/lib/idiomas/nucleo'
 
 export type BadgeVariant =
   | 'default'
@@ -18,7 +17,7 @@ const variantClasses: Record<BadgeVariant, string> = {
     'bg-brand-surface-2 text-brand-text border border-brand-border',
   success: 'bg-brand-green/15 text-brand-green border border-brand-green/30',
   warning:
-    marca('bg-brand-yellow/15 text-brand-yellow border border-brand-yellow/30'),
+    'bg-brand-yellow/15 text-brand-yellow border border-brand-yellow/30',
   danger: 'bg-brand-red/15 text-brand-red border border-brand-red/30',
   info: 'bg-brand-blue/15 text-brand-blue border border-brand-blue/30',
   purple:

@@ -1,3 +1,5 @@
+'use client'
+
 import { Badge } from '@/components/ui/badge'
 import {
   PATIENT_STATUS_LABEL,
@@ -11,8 +13,10 @@ import type {
   ApprovalStatus,
   ApprovalType,
 } from '@/types/database'
+import { useT } from '@/lib/idiomas/cliente'
 
 export function SessionStatusBadge({ status }: { status: SessionStatus | string }) {
+  const { t } = useT()
   switch (status) {
     case 'scheduled':
       return <Badge variant="info">{t(SESSION_STATUS_LABEL.scheduled)}</Badge>
@@ -35,6 +39,7 @@ export function SessionStatusBadge({ status }: { status: SessionStatus | string 
 }
 
 export function PatientStatusBadge({ status }: { status: PatientStatus | string }) {
+  const { t } = useT()
   switch (status) {
     case 'active':
       return <Badge variant="success" dot>{t(PATIENT_STATUS_LABEL.active)}</Badge>
@@ -54,6 +59,7 @@ export function ApprovalStatusBadge({
 }: {
   status: ApprovalStatus | string
 }) {
+  const { t } = useT()
   switch (status) {
     case 'pending':
       return <Badge variant="warning" dot>{t(APPROVAL_STATUS_LABEL.pending)}</Badge>
@@ -84,12 +90,13 @@ const APPROVAL_TYPE_VARIANT: Record<
 }
 
 export function ApprovalTypeBadge({ type }: { type: ApprovalType | string }) {
+  const { t } = useT()
   const variant =
     (APPROVAL_TYPE_VARIANT as Record<string, 'orange' | 'danger' | 'warning' | 'info' | 'muted'>)[type] ||
     'info'
   return (
     <Badge variant={variant}>
-      {(APPROVAL_TYPE_LABEL as Record<string, string>)[type] || type}
+      {type in APPROVAL_TYPE_LABEL ? t(APPROVAL_TYPE_LABEL[type as keyof typeof APPROVAL_TYPE_LABEL]) : type}
     </Badge>
   )
 }

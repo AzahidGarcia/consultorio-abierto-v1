@@ -15,9 +15,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const dynamic = 'force-dynamic'
 
-const DATE_FMT = new Intl.DateTimeFormat(locale, { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
-const TIME_FMT = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' })
-
 const MONTH_COLORS = [
   'from-brand-teal/20 to-brand-teal/5 text-brand-teal border-brand-teal/30',
   'from-brand-teal/20 to-brand-teal/5 text-brand-teal border-brand-teal/30',
@@ -29,6 +26,8 @@ const MONTH_COLORS = [
 
 export default async function EventosPublicPage() {
   const { t, locale } = await getT()
+  const fechaLarga = new Intl.DateTimeFormat(locale, { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
+  const hora = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' })
   const supabase = await createServerClient()
   const now = new Date()
 
@@ -81,7 +80,7 @@ export default async function EventosPublicPage() {
               const date = new Date(ev.starts_at)
               const colorClass = MONTH_COLORS[i % MONTH_COLORS.length]
               return (
-                <ScrollReveal key={ev.id} delay={i * 55} direction={t('left')}>
+                <ScrollReveal key={ev.id} delay={i * 55} direction="left">
                   <article
                     className="group relative rounded-2xl border border-brand-border bg-brand-surface overflow-hidden card-lift hover:border-brand-teal/35"
                   >
@@ -111,8 +110,8 @@ export default async function EventosPublicPage() {
                           <span className="flex items-center gap-1">
                             <Clock size={12} />
                             <span className="capitalize">
-                              {DATE_FMT.format(date)} · {TIME_FMT.format(date)}
-                              {ev.ends_at && ` – ${TIME_FMT.format(new Date(ev.ends_at))}`}
+                              {fechaLarga.format(date)} · {hora.format(date)}
+                              {ev.ends_at && ` – ${hora.format(new Date(ev.ends_at))}`}
                             </span>
                           </span>
                         </div>

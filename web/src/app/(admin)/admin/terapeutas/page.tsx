@@ -1,4 +1,3 @@
-import { ENTITY } from '@/lib/labels'
 import type { Metadata } from 'next'
 import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
@@ -9,7 +8,7 @@ import { getT } from '@/lib/idiomas/servidor'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT()
-  return { title: t(ENTITY.Therapists) }
+  return { title: t('{tituloProfesionales}') }
 }
 export const dynamic = 'force-dynamic'
 
@@ -42,9 +41,9 @@ export default async function TerapeutasAdminPage() {
   return (
     <div>
       <PageHeader
-        title={t(ENTITY.Therapists)}
+        title={t('{tituloProfesionales}')}
         description={t('Directorio interno con datos de contacto, disponibilidad y {personas} a cargo.')}
-        actions={<ExportButton entity={t('therapists')} />}
+        actions={<ExportButton entity="therapists" />}
       />
       <TerapeutasClient therapists={enriched} role={profile.role === 'superadmin' ? 'superadmin' : 'readonly'} />
     </div>

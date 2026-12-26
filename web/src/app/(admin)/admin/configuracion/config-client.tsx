@@ -7,6 +7,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { useT } from '@/lib/idiomas/cliente'
+import type { Idiomas } from '@/lib/idiomas/catalogos'
+import { traducirSiEsDeFabrica } from '@/lib/idiomas/nucleo'
+import { TEXTOS_PARAMETROS } from '@/lib/labels'
 
 type ConfigRow = {
   key: string
@@ -22,19 +25,19 @@ interface FieldSpec {
   max: number
   step: number
   suffix: string
-  preview?: (val: number) => string
+  preview?: (val: number, t: Idiomas['t']) => string
 }
 
 const FIELDS: FieldSpec[] = [
   {
     key: 'transfer_therapist_pct',
     min: 0, max: 100, step: 1, suffix: '%',
-    preview: (v) => t('{Profesional} {v}% · {Organizacion} {valor}% (aplica a efectivo y transferencia)', { v, valor: 100 - v }),
+    preview: (v, t) => t('{Profesional} {pct}% · {Organizacion} {resto}% (aplica a efectivo y transferencia)', { pct: v, resto: 100 - v }),
   },
   {
     key: 'fee_threshold',
     min: 0, max: 10000, step: 50, suffix: 'MXN',
-    preview: (v) => t('Cuotas < ${v}: 100% para {profesional}. Cuotas ≥ ${v}: aplica el reparto.', { v }),
+    preview: (v, t) => t('Cuotas < ${monto}: 100% para {profesional}. Cuotas ≥ ${monto}: aplica el reparto.', { monto: v }),
   },
   { key: 'session_duration_minutes', min: 15, max: 180, step: 5, suffix: 'min' },
   { key: 'note_min_chars', min: 10, max: 2000, step: 10, suffix: 'chars' },
@@ -43,14 +46,14 @@ const FIELDS: FieldSpec[] = [
   {
     key: 'calendar_start_hour',
     min: 0, max: 12, step: 1, suffix: 'h',
-    preview: (v) => t('Calendario inicia a las {valor}:00', { valor: String(v).padStart(2, '0') }),
+    preview: (v, t) => t('Calendario inicia a las {hora}:00', { hora: String(v).padStart(2, '0') }),
   },
   {
     key: 'calendar_end_hour',
     min: 13, max: 27, step: 1, suffix: 'h',
-    preview: (v) => v > 24
-      ? t('Calendario termina a las {valor}:00 del día siguiente', { valor: String(v - 24).padStart(2, '0') })
-      : t('Calendario termina a las {valor}:00', { valor: String(v).padStart(2, '0') }),
+    preview: (v, t) => v > 24
+      ? t('Calendario termina a las {hora}:00 del día siguiente', { hora: String(v - 24).padStart(2, '0') })
+      : t('Calendario termina a las {hora}:00', { hora: String(v).padStart(2, '0') }),
   },
 ]
 
@@ -131,17 +134,17 @@ export function ConfigClient({ initialConfig }: { initialConfig: ConfigRow[] }) 
                 <span className="p-1.5 rounded-lg bg-brand-teal/10 text-brand-teal">
                   <Icon size={14} />
                 </span>
-                {row.label}
+                {traducirSiEsDeFabrica(t, row.label, TEXTOS_PARAMETROS)}
               </CardTitle>
               {row.description && (
-                <p className="text-xs text-brand-muted leading-snug mt-1">{row.description}</p>
+                <p className="text-xs text-brand-muted leading-snug mt-1">{traducirSiEsDeFabrica(t, row.description, TEXTOS_PARAMETROS)}</p>
               )}
             </CardHeader>
 
             <CardContent className="flex flex-col gap-3 flex-1 justify-end">
               {spec.preview && !Number.isNaN(num) && (
                 <p className="text-xs font-medium text-brand-teal">
-                  {spec.preview(num)}
+                  {spec.preview(num, t)}
                 </p>
               )}
 
@@ -191,7 +194,7 @@ export function ConfigClient({ initialConfig }: { initialConfig: ConfigRow[] }) 
               )}
 
               <p className="text-xs text-brand-muted">
-                {t('Rango: {min}–{max} {suffix}', { min: spec.min, max: spec.max, suffix: spec.suffix })}</p>
+                {t('Rango: {min}–{max} {unidad}', { min: spec.min, max: spec.max, unidad: spec.suffix })}</p>
             </CardContent>
           </Card>
         )

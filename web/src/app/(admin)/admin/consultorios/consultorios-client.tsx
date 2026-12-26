@@ -1,6 +1,6 @@
 'use client'
 
-import { ACTION, ENTITY, SELECT, SUCCESS } from '@/lib/labels'
+import { ACTION, SELECT, SUCCESS } from '@/lib/labels'
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { ChevronLeft, ChevronRight, CalendarPlus, Loader2, Plus } from 'lucide-react'
@@ -14,7 +14,7 @@ import {
 import { toast } from '@/components/ui/toast'
 import { horaCDMX } from '@/lib/domain/tiempo'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import { marca, traducirOpciones } from '@/lib/idiomas/nucleo'
 
 interface Room { id: string; name: string; type: string; unlimited_capacity: boolean }
 interface Session {
@@ -216,7 +216,7 @@ export function ConsultoriosClient({
 
   const roomTypeLabel = (type: string) =>
     // El valor guardado sigue siendo 'consultorio'; lo que se muestra sale del nicho
-    type === 'sala_juntas' ? t('Sala de juntas') : type === 'otros' ? t('Otro') : ENTITY.Room
+    type === 'sala_juntas' ? t('Sala de juntas') : type === 'otros' ? t('Otro') : t('{Sala}')
 
   const roomTypeBadge = (type: string) =>
     type === 'sala_juntas' ? 'purple' : type === 'otros' ? 'orange' : ('teal' as const)
@@ -345,7 +345,7 @@ export function ConsultoriosClient({
                         type="button"
                         onClick={() => openWithSlot(r.id, h)}
                         className="w-full h-7 flex items-center justify-center rounded-md text-brand-border hover:bg-brand-teal/10 hover:text-brand-teal transition-colors"
-                        title={t('Reservar {nombre} a las {valor}:00', { nombre: r.name, valor: String(h).padStart(2, '0') })}
+                        title={t('Reservar {nombre} a las {hora}:00', { nombre: r.name, hora: String(h).padStart(2, '0') })}
                       >
                         <Plus size={13} className="opacity-0 group-hover:opacity-100 transition-opacity" />
                       </button>
@@ -404,7 +404,7 @@ export function ConsultoriosClient({
               label={t('Duración')}
               value={form.duration}
               onValueChange={(v) => setForm((p) => ({ ...p, duration: v, slot: '' }))}
-              options={DURATION_OPTIONS}
+              options={traducirOpciones(t, DURATION_OPTIONS)}
             />
             <Input
               type="date"

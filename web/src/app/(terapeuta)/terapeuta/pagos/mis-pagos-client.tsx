@@ -15,6 +15,7 @@ import { BalancePolicyCard } from '@/components/shared/balance-policy-card'
 import { toast } from '@/components/ui/toast'
 import { createBrowserClient } from '@/lib/supabase/browser'
 import { useT } from '@/lib/idiomas/cliente'
+import type { Idiomas } from '@/lib/idiomas/catalogos'
 import { Trans } from '@/lib/idiomas/trans'
 
 interface PaymentRequest {
@@ -51,7 +52,7 @@ function StatusIcon({ status }: { status: string }) {
   return <Clock size={14} className="text-brand-yellow shrink-0" />
 }
 
-function statusLabel(s: string) {
+function statusLabel(s: string, t: Idiomas['t']) {
   if (s === 'approved') return t('Aprobado')
   if (s === 'rejected') return t('Rechazado')
   return t('Pendiente de aprobación')
@@ -213,7 +214,7 @@ export function MisPagosClient({ userId, therapistId, paymentRequests: initial, 
                   <CardContent className="p-5">
                     <div className="flex flex-wrap items-center gap-2 mb-2">
                       <StatusIcon status={item.status} />
-                      <Badge variant={statusVariant(item.status)}>{statusLabel(item.status)}</Badge>
+                      <Badge variant={statusVariant(item.status)}>{statusLabel(item.status, t)}</Badge>
                       {isAdvance && <Badge variant="teal">{t('Adelantado')}</Badge>}
                       <span className="text-xs text-brand-muted ml-auto"><span suppressHydrationWarning>{relativeTime(item.created_at)}</span></span>
                     </div>

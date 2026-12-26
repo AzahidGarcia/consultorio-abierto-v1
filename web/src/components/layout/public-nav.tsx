@@ -14,7 +14,7 @@ import { marca } from '@/lib/idiomas/nucleo'
 // La entrada "Donantes" solo aparece si los donativos están encendidos
 // (NEXT_PUBLIC_DONATIVOS_ACTIVOS o el preset del nicho).
 const LINKS = [
-  { href: '/terapeutas', label: t(T.tituloProfesionales) },
+  { href: '/terapeutas', label: marca(T.tituloProfesionales) },
   { href: '/eventos', label: marca('Eventos') },
   { href: '/como-agendar', label: marca('Cómo Agendar') },
   ...(siteConfig.donations.enabled ? [{ href: '/donantes', label: marca('Donantes') }] : []),
@@ -62,7 +62,7 @@ export function PublicNav() {
                     : 'text-brand-muted hover:text-brand-text hover:bg-brand-surface-2',
                 )}
               >
-                {l.label}
+                {t(l.label)}
               </Link>
             )
           })}
@@ -77,7 +77,7 @@ export function PublicNav() {
             className="p-2 rounded-lg text-brand-muted hover:text-brand-text hover:bg-brand-surface-2 transition-colors duration-200"
           >
             <svg
-              xmlns={t('http://www.w3.org/2000/svg')}
+              xmlns="http://www.w3.org/2000/svg"
               width="18"
               height="18"
               viewBox="0 0 24 24"
@@ -150,7 +150,7 @@ export function PublicNav() {
                   transform: open ? 'translateX(0)' : 'translateX(-8px)',
                 }}
               >
-                {l.label}
+                {t(l.label)}
               </Link>
             )
           })}

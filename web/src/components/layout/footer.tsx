@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import { Logo } from './logo'
 import { siteConfig } from '@/config/site'
-import { T } from '@/config/nichos'
 import { Trans } from '@/lib/idiomas/trans'
+import { getT } from '@/lib/idiomas/servidor'
 
-export function Footer() {
+export async function Footer() {
+  const { t } = await getT()
+  const legal = t(siteConfig.legalName)
   const year = new Date().getFullYear()
   return (
     <footer className="bg-brand-surface mt-16">
@@ -67,7 +69,7 @@ export function Footer() {
                 {t('Formulario de contacto')}
               </Link>
             </li>
-            <li>{siteConfig.location}</li>
+            <li>{t(siteConfig.location)}</li>
             {/* El enlace a Instagram solo se muestra si está configurado */}
             {siteConfig.social.instagramUrl && (
             <li>
@@ -77,7 +79,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 hover:text-brand-teal transition-colors"
               >
-                <svg xmlns={t('http://www.w3.org/2000/svg')} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
                 </svg>
                 {siteConfig.social.instagramHandle}
@@ -90,9 +92,12 @@ export function Footer() {
       <div className="border-t border-brand-border">
         <div className="mx-auto max-w-6xl px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-2 text-xs text-brand-muted">
           {/* Agrega punto solo si la razón social no termina en uno (p. ej. "A.C.") */}
-          <p>{t('© {year} {legalName}{valor} Todos los derechos reservados.', { year, legalName: siteConfig.legalName, valor: siteConfig.legalName.endsWith('.') ? '' : '.' })}</p>
+          <p>{t('© {anio} {organizacion} Todos los derechos reservados.', { anio: year, organizacion: legal.endsWith('.') ? legal : `${legal}.` })}</p>
           <p>
-            {t('Sus datos están protegidos. Lea nuestro')}{' '}<Trans texto={t('<1>aviso de privacidad</1> antes de compartir información sensible.')} partes={[<a href="/aviso-de-privacidad" className="underline hover:text-brand-text" />]} />
+            <Trans
+              texto={t('Sus datos están protegidos. Lea nuestro <1>aviso de privacidad</1> antes de compartir información sensible.')}
+              partes={[<a href="/aviso-de-privacidad" className="underline hover:text-brand-text" />]}
+            />
           </p>
         </div>
       </div>

@@ -1,6 +1,5 @@
 'use client'
 
-import { NICHO } from '@/config/nichos'
 import { APPROVAL_TYPE_LABEL, ERROR } from '@/lib/labels'
 import * as React from 'react'
 import { LogOut, Loader2, CalendarDays, Repeat2 } from 'lucide-react'
@@ -27,7 +26,7 @@ import { HelpTooltip, APPROVAL_STATUS_HELP, APPROVAL_TYPE_HELP } from '@/compone
 import { toast } from '@/components/ui/toast'
 import { createBrowserClient } from '@/lib/supabase/browser'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import { marca, type Texto, traducirOpciones } from '@/lib/idiomas/nucleo'
 import { Trans } from '@/lib/idiomas/trans'
 
 interface Approval {
@@ -78,7 +77,7 @@ interface Props {
   rooms: Room[]
 }
 
-const STATUS_LABEL: Record<string, string> = {
+const STATUS_LABEL: Record<string, Texto> = {
   pending: marca('Pendiente'),
   approved: marca('Aprobado'),
   rejected: marca('Rechazado'),
@@ -312,7 +311,7 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
             onClick={openModal}
             title={t('Solicitar: {patient_discharge}', { patient_discharge: t(APPROVAL_TYPE_LABEL.patient_discharge) })}
           >
-            {t('Solicitar {accionAlta}', { accionAlta: t(NICHO.estados.accionAlta) })}
+            {t('Solicitar {accionAlta}')}
           </Button>
         </div>
       </div>
@@ -394,7 +393,7 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
                   <CardContent className="p-5">
                     <div className="flex flex-wrap items-center gap-2 mb-2">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${colorClass}`}>
-                        {STATUS_LABEL[item.status] ?? item.status}
+                        {STATUS_LABEL[item.status] ? t(STATUS_LABEL[item.status]) : item.status}
                       </span>
                       <span className="text-xs text-brand-muted ml-auto">
                         <span suppressHydrationWarning>{relativeTime(item.created_at)}</span>
@@ -486,7 +485,7 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
                 label={t('Duración')}
                 value={sessionReqForm.duration}
                 onValueChange={(v) => setSessionReqForm((f) => ({ ...f, duration: v }))}
-                options={DURATION_OPTIONS}
+                options={traducirOpciones(t, DURATION_OPTIONS)}
               />
               <SelectField
                 label={t('{Sala} (opcional)')}
@@ -573,7 +572,7 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
                 label={t('Duración')}
                 value={recurrenceReqForm.duration}
                 onValueChange={(v) => setRecurrenceReqForm((f) => ({ ...f, duration: v }))}
-                options={DURATION_OPTIONS}
+                options={traducirOpciones(t, DURATION_OPTIONS)}
               />
               <SelectField
                 label={t('{Sala} (opcional)')}

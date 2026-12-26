@@ -8,7 +8,7 @@ import { T } from '@/config/nichos'
 import { Input } from '@/components/ui/input'
 import type { PublicTherapist } from '@/types/database'
 import { useT } from '@/lib/idiomas/cliente'
-import { marca } from '@/lib/idiomas/nucleo'
+import { marca, type Texto } from '@/lib/idiomas/nucleo'
 
 const SPECIALTY_COLORS: BadgeVariant[] = [
   'teal',
@@ -25,7 +25,7 @@ function colorForSpecialty(s: string): BadgeVariant {
   return SPECIALTY_COLORS[n % SPECIALTY_COLORS.length]
 }
 
-const DAY_LABELS: Record<string, string> = {
+const DAY_LABELS: Record<string, Texto> = {
   monday: marca('Lun'),
   tuesday: marca('Mar'),
   wednesday: marca('Mié'),
@@ -174,7 +174,7 @@ function PublicTherapistCard({ therapist }: { therapist: PublicTherapist }) {
                   key={d}
                   className="inline-flex h-6 min-w-[36px] items-center justify-center rounded-md bg-brand-surface-2 text-xs text-brand-text px-2"
                 >
-                  {DAY_LABELS[d] || d}
+                  {DAY_LABELS[d] ? t(DAY_LABELS[d]) : d}
                 </span>
               ))}
             </div>
