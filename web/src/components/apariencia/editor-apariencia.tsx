@@ -15,7 +15,7 @@ import {
   type Apariencia, type FuenteId, type Esquinas, type SeccionId,
 } from '@/config/apariencia'
 import { siteConfig } from '@/config/site'
-import { NICHO, fraseInicioCorta } from '@/config/nichos'
+import { NICHO, fraseInicioCorta, SITIO } from '@/config/nichos'
 import { useT } from '@/lib/idiomas/cliente'
 import { Trans } from '@/lib/idiomas/trans'
 import { marca, type Texto } from '@/lib/idiomas/nucleo'
@@ -291,11 +291,11 @@ function VistaPrevia({ a }: { a: Apariencia }) {
   const bloques: Record<SeccionId, ReactNode> = {
     hero: (
       <div className="px-5 py-8">
-        <p className="text-[10px] font-semibold tracking-[0.18em] uppercase text-brand-teal mb-2">{t(NICHO.sitio.etiqueta)}</p>
+        <p className="text-[10px] font-semibold tracking-[0.18em] uppercase text-brand-teal mb-2">{t(SITIO.etiqueta)}</p>
         <p className="font-titulos text-2xl font-semibold leading-tight text-brand-text mb-2" style={{ textTransform: 'var(--titulos-transform)' as CSSProperties['textTransform'] }}>
           <Trans texto={t(fraseInicioCorta(NICHO))} partes={[<span className="texto-destacado" />]} />
         </p>
-        <p className="text-xs text-brand-muted mb-4 line-clamp-2">{t(NICHO.sitio.heroTexto)}</p>
+        <p className="text-xs text-brand-muted mb-4 line-clamp-2">{t(SITIO.heroTexto)}</p>
         <div className="flex gap-2">
           <span className="inline-flex items-center gap-1 bg-brand-teal text-brand-bg text-xs font-semibold px-3 py-2 rounded-tema">
             <MessageCircle size={12} aria-hidden />{' '}{t('Agendar')}
@@ -307,8 +307,8 @@ function VistaPrevia({ a }: { a: Apariencia }) {
     mision: (
       <div className="px-5 py-5">
         <div className="bg-brand-surface border border-brand-border rounded-tema p-4">
-          <p className="font-titulos text-base font-semibold text-brand-text mb-1">{t(NICHO.sitio.misionTitulo)}</p>
-          <p className="text-xs text-brand-muted line-clamp-2">{t(NICHO.sitio.misionTexto)}</p>
+          <p className="font-titulos text-base font-semibold text-brand-text mb-1">{t(SITIO.misionTitulo)}</p>
+          <p className="text-xs text-brand-muted line-clamp-2">{t(SITIO.misionTexto)}</p>
         </div>
       </div>
     ),
@@ -316,10 +316,10 @@ function VistaPrevia({ a }: { a: Apariencia }) {
       <div className="px-5 py-5">
         <p className="font-titulos text-base font-semibold text-brand-text mb-3">{t('Áreas de atención')}</p>
         <div className="grid grid-cols-3 gap-2">
-          {NICHO.sitio.servicios.slice(0, 3).map(s => (
-            <div key={s.titulo} className="bg-brand-surface border border-brand-border rounded-tema p-2.5">
+          {SITIO.servicios.slice(0, 3).map((s, i) => (
+            <div key={i} className="bg-brand-surface border border-brand-border rounded-tema p-2.5">
               <span className="block w-5 h-5 rounded-tema bg-brand-teal/15 mb-2" />
-              <span className="font-titulos text-xs font-semibold text-brand-text line-clamp-1">{s.titulo}</span>
+              <span className="font-titulos text-xs font-semibold text-brand-text line-clamp-1">{t(s.titulo)}</span>
             </div>
           ))}
         </div>

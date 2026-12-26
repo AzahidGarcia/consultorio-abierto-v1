@@ -49,7 +49,7 @@ export function KPICard({
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-xs uppercase tracking-wide text-brand-muted">
+            <p className="break-words hyphens-auto text-xs uppercase tracking-wide text-brand-muted">
               {label}
             </p>
             <p className={cn('mt-2 font-titulos text-3xl font-bold kpi-value', variantClasses[variant])}>

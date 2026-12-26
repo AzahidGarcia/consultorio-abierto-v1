@@ -31,6 +31,8 @@
  *   profesional, sala y expediente, así no importa su género.
  */
 
+import type { Texto } from '../lib/idiomas/nucleo.ts'
+
 /** Una palabra con sus cuatro formas: singular/plural, minúscula/Mayúscula. */
 export type Termino = {
   singular: string
@@ -574,6 +576,12 @@ export const NICHO: Nicho = elegirNicho(process.env.NEXT_PUBLIC_NICHO)
  * las variables del traductor: t('Agregar {persona}').
  */
 export const T = NICHO.terminos
+
+/** Convierte cada texto en Texto: así TypeScript no deja pintarlo sin t(). */
+type SinTraducir<T> = T extends string ? Texto : { [K in keyof T]: SinTraducir<T[K]> }
+
+/** Textos del sitio público del preset activo, para pintarlos con t(SITIO.heroTexto). */
+export const SITIO = NICHO.sitio as unknown as SinTraducir<Nicho['sitio']>
 
 /**
  * Título de inicio como una sola frase, para que cada idioma ponga la parte

@@ -10450,6 +10450,11 @@
       "web/src/app/api/approvals/[id]/route.ts"
     ]
   },
+  "chars": {
+    "archivos": [
+      "web/src/app/(admin)/admin/configuracion/config-client.tsx"
+    ]
+  },
   "cierre||género": {
     "archivos": [
       "web/src/config/nichos.ts"
@@ -10832,6 +10837,11 @@
     ],
     "palabra": true
   },
+  "h": {
+    "archivos": [
+      "web/src/app/(admin)/admin/configuracion/config-client.tsx"
+    ]
+  },
   "hace segundos": {
     "archivos": [
       "web/src/lib/idiomas/formatos.ts"
@@ -10898,6 +10908,11 @@
     "archivos": [
       "web/src/app/(admin)/admin/pacientes/[id]/admin-patient-detail-client.tsx",
       "web/src/app/(terapeuta)/terapeuta/mis-pacientes/[id]/patient-detail-client.tsx"
+    ]
+  },
+  "min": {
+    "archivos": [
+      "web/src/app/(admin)/admin/configuracion/config-client.tsx"
     ]
   },
   "mié": {

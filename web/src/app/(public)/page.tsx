@@ -15,7 +15,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ScrollReveal } from '@/components/ui/scroll-reveal'
 import { siteConfig } from '@/config/site'
-import { NICHO, fraseInicio } from '@/config/nichos'
+import { NICHO, fraseInicio, SITIO } from '@/config/nichos'
 import { leerApariencia } from '@/lib/apariencia'
 import type { SeccionId } from '@/config/apariencia'
 import { getT } from '@/lib/idiomas/servidor'
@@ -36,7 +36,7 @@ const SERVICE_STYLES = [
 ]
 
 // Hasta 6 servicios; cada uno toma el ícono y color de su posición.
-const SERVICES = NICHO.sitio.servicios.slice(0, SERVICE_STYLES.length).map((servicio, i) => ({
+const SERVICES = SITIO.servicios.slice(0, SERVICE_STYLES.length).map((servicio, i) => ({
   ...SERVICE_STYLES[i],
   title: servicio.titulo,
   desc: servicio.desc,
@@ -87,7 +87,7 @@ export default async function LandingPage() {
         <div className="relative mx-auto grid max-w-6xl gap-10 px-4 pt-14 pb-16 md:grid-cols-[1.25fr_1fr] md:items-center md:pt-24 md:pb-24">
           <div>
             <Badge variant="teal" dot className="mb-6">
-              {t(NICHO.sitio.etiqueta)} · {siteConfig.location}
+              {t(SITIO.etiqueta)} · {siteConfig.location}
             </Badge>
 
             <h1 className="font-titulos text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.1] tracking-tight">
@@ -95,7 +95,7 @@ export default async function LandingPage() {
             </h1>
 
             <p className="mt-6 text-lg text-brand-muted max-w-xl leading-relaxed">
-              {t(NICHO.sitio.heroTexto)}
+              {t(SITIO.heroTexto)}
             </p>
 
             <div className="mt-10 flex flex-col sm:flex-row gap-3">
@@ -116,14 +116,14 @@ export default async function LandingPage() {
           <div className="rounded-tema border border-brand-border bg-brand-surface p-6 md:p-8 shadow-[0_20px_50px_color-mix(in_srgb,var(--brand-text)_8%,transparent)]">
             <p className="text-xs font-medium uppercase tracking-wider text-brand-muted">{t('Lo que puedes esperar')}</p>
             <ul className="mt-5 flex flex-col gap-5">
-              {NICHO.sitio.misionPuntos.map((punto, i) => {
+              {SITIO.misionPuntos.map((punto, i) => {
                 const Icono = [ShieldCheck, Heart, UsersIcon][i % 3]
                 return (
-                  <li key={punto} className="flex items-start gap-3">
+                  <li key={i} className="flex items-start gap-3">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-tema bg-brand-teal/10 text-brand-teal">
                       <Icono size={18} />
                     </span>
-                    <span className="pt-1.5 text-sm leading-relaxed text-brand-text">{punto}</span>
+                    <span className="pt-1.5 text-sm leading-relaxed text-brand-text">{t(punto)}</span>
                   </li>
                 )
               })}
@@ -139,18 +139,18 @@ export default async function LandingPage() {
         <ScrollReveal>
           <div>
             <h2 className="font-titulos text-3xl md:text-4xl font-bold leading-tight">
-              {t(NICHO.sitio.misionTitulo)}
+              {t(SITIO.misionTitulo)}
             </h2>
             <p className="mt-4 text-brand-muted leading-relaxed">
-              {t(NICHO.sitio.misionTexto)}
+              {t(SITIO.misionTexto)}
             </p>
             <ul className="mt-6 flex flex-col gap-3 text-sm">
-              {NICHO.sitio.misionPuntos.map((item) => (
-                <li key={item} className="flex items-start gap-3">
+              {SITIO.misionPuntos.map((item, i) => (
+                <li key={i} className="flex items-start gap-3">
                   <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-brand-teal/15 flex items-center justify-center">
                     <Sparkles size={12} className="text-brand-teal" />
                   </span>
-                  <span className="text-brand-text">{item}</span>
+                  <span className="text-brand-text">{t(item)}</span>
                 </li>
               ))}
             </ul>
@@ -215,7 +215,7 @@ export default async function LandingPage() {
           {SERVICES.map((s, i) => {
             const Icon = s.icon
             return (
-              <ScrollReveal key={s.title} delay={i * 70}>
+              <ScrollReveal key={i} delay={i * 70}>
                 <Card className="group card-lift h-full hover:border-brand-teal/40 hover:bg-brand-surface-2">
                   <CardContent className="p-6">
                     <div
@@ -223,9 +223,9 @@ export default async function LandingPage() {
                     >
                       <Icon className={s.color} size={22} />
                     </div>
-                    <h3 className="font-titulos text-lg font-semibold">{s.title}</h3>
+                    <h3 className="font-titulos text-lg font-semibold">{t(s.title)}</h3>
                     <p className="mt-1.5 text-sm text-brand-muted leading-relaxed">
-                      {s.desc}
+                      {t(s.desc)}
                     </p>
                   </CardContent>
                 </Card>

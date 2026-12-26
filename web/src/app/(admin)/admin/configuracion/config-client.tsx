@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { useT } from '@/lib/idiomas/cliente'
 import type { Idiomas } from '@/lib/idiomas/catalogos'
-import { traducirSiEsDeFabrica } from '@/lib/idiomas/nucleo'
+import { traducirSiEsDeFabrica, marcaTexto } from '@/lib/idiomas/nucleo'
 import { TEXTOS_PARAMETROS } from '@/lib/labels'
 
 type ConfigRow = {
@@ -39,18 +39,18 @@ const FIELDS: FieldSpec[] = [
     min: 0, max: 10000, step: 50, suffix: 'MXN',
     preview: (v, t) => t('Cuotas < ${monto}: 100% para {profesional}. Cuotas ≥ ${monto}: aplica el reparto.', { monto: v }),
   },
-  { key: 'session_duration_minutes', min: 15, max: 180, step: 5, suffix: 'min' },
-  { key: 'note_min_chars', min: 10, max: 2000, step: 10, suffix: 'chars' },
-  { key: 'approval_expiry_hours', min: 1, max: 720, step: 1, suffix: 'h' },
-  { key: 'cancellation_notice_hours', min: 1, max: 168, step: 1, suffix: 'h' },
+  { key: 'session_duration_minutes', min: 15, max: 180, step: 5, suffix: marcaTexto('min') },
+  { key: 'note_min_chars', min: 10, max: 2000, step: 10, suffix: marcaTexto('chars') },
+  { key: 'approval_expiry_hours', min: 1, max: 720, step: 1, suffix: marcaTexto('h') },
+  { key: 'cancellation_notice_hours', min: 1, max: 168, step: 1, suffix: marcaTexto('h') },
   {
     key: 'calendar_start_hour',
-    min: 0, max: 12, step: 1, suffix: 'h',
+    min: 0, max: 12, step: 1, suffix: marcaTexto('h'),
     preview: (v, t) => t('Calendario inicia a las {hora}:00', { hora: String(v).padStart(2, '0') }),
   },
   {
     key: 'calendar_end_hour',
-    min: 13, max: 27, step: 1, suffix: 'h',
+    min: 13, max: 27, step: 1, suffix: marcaTexto('h'),
     preview: (v, t) => v > 24
       ? t('Calendario termina a las {hora}:00 del día siguiente', { hora: String(v - 24).padStart(2, '0') })
       : t('Calendario termina a las {hora}:00', { hora: String(v).padStart(2, '0') }),
@@ -161,7 +161,7 @@ export function ConfigClient({ initialConfig }: { initialConfig: ConfigRow[] }) 
                     className={isInvalid && val !== '' ? 'border-brand-red/50 focus:border-brand-red' : ''}
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-brand-muted pointer-events-none">
-                    {spec.suffix}
+                    {t(spec.suffix)}
                   </span>
                 </div>
 
@@ -194,7 +194,7 @@ export function ConfigClient({ initialConfig }: { initialConfig: ConfigRow[] }) 
               )}
 
               <p className="text-xs text-brand-muted">
-                {t('Rango: {min}–{max} {unidad}', { min: spec.min, max: spec.max, unidad: spec.suffix })}</p>
+                {t('Rango: {min}–{max} {unidad}', { min: spec.min, max: spec.max, unidad: t(spec.suffix) })}</p>
             </CardContent>
           </Card>
         )
