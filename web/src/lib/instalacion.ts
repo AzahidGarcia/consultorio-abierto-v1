@@ -134,7 +134,7 @@ export async function revisarInstalacion(hayCoordinacion: boolean | null, t: Tra
     pasos.push({
       titulo: t('Pago en línea (opcional)'),
       estado: pagos.aviso ? 'aviso' : 'ok',
-      detalle: t(pagos.aviso ?? t('Desactivado: los pagos se registran a mano (efectivo y transferencia), como siempre.')),
+      detalle: pagos.aviso ? t(pagos.aviso) : t('Desactivado: los pagos se registran a mano (efectivo y transferencia), como siempre.'),
     })
   } else {
     const nombre = NOMBRE_VISIBLE_PROVEEDOR[pagos.proveedor]

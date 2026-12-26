@@ -19,7 +19,7 @@ import { PatientStatusBadge, SessionStatusBadge } from '@/components/shared/stat
 import { toast } from '@/components/ui/toast'
 import { APPROVAL_TYPE_LABEL, etiquetaFrecuencia, FREQ_LABEL, NAV_LABEL, SELECT } from '@/lib/labels'
 import { computeShares, porcentajeOrganizacion, type ConfigReparto } from '@/lib/domain/reglas-pago'
-import { useT } from '@/lib/idiomas/cliente'
+import { useT, useTInstalacion } from '@/lib/idiomas/cliente'
 import { marca, traducirOpciones } from '@/lib/idiomas/nucleo'
 import { Trans } from '@/lib/idiomas/trans'
 
@@ -143,6 +143,8 @@ interface Props {
 
 export function PatientDetailClient({ patient: initial, sessions, payments, documents, rooms, therapistId, activeSeries: initialSeries, allTherapists = [], requestorUserId, configReparto }: Props) {
   const { t, locale, formatMxn, formatDateTime, formatTimeOfDayMx, formatNumero } = useT()
+  // Para lo que se guarda y lee otra persona
+  const instalacion = useTInstalacion()
   const [patient, setPatient] = React.useState(initial)
   const [notes, setNotes] = React.useState(initial.therapist_notes || '')
   const [notesDirty, setNotesDirty] = React.useState(false)
@@ -313,7 +315,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
         body: JSON.stringify({
           type: 'therapist_change',
           patient_id: patient.id,
-          payload_before: { old_therapist_name: t('Terapeutx actual') },
+          payload_before: { old_therapist_name: instalacion.t('Terapeutx actual') },
           payload_requested: {
             patient_id: patient.id,
             new_therapist_id: reassignForm.new_therapist_id,
@@ -773,7 +775,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
           </CardHeader>
           <CardContent>
             <dl className="grid gap-2">
-              <Row label={t('Cuota')} value={t(patient.is_free_tier ? SELECT.freeRoom : formatMxn(patient.session_fee))} />
+              <Row label={t('Cuota')} value={patient.is_free_tier ? t(SELECT.freeRoom) : formatMxn(patient.session_fee)} />
               <Row label={t('Motivo')} value={patient.reason_for_consultation || '—'} />
               <Row label={t('Frecuencia')} value={patient.session_frequency ? etiquetaFrecuencia(t, patient.session_frequency) : '—'} />
               {patient.frequency_notes && <Row label={t('Notas freq.')} value={patient.frequency_notes} />}

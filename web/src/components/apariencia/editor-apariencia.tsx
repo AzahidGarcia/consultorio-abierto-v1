@@ -15,8 +15,9 @@ import {
   type Apariencia, type FuenteId, type Esquinas, type SeccionId,
 } from '@/config/apariencia'
 import { siteConfig } from '@/config/site'
-import { NICHO } from '@/config/nichos'
+import { NICHO, fraseInicioCorta } from '@/config/nichos'
 import { useT } from '@/lib/idiomas/cliente'
+import { Trans } from '@/lib/idiomas/trans'
 import { marca, type Texto } from '@/lib/idiomas/nucleo'
 
 const COLORES: { clave: keyof Apariencia['colores']; etiqueta: Texto; ayuda: Texto }[] = [
@@ -292,7 +293,7 @@ function VistaPrevia({ a }: { a: Apariencia }) {
       <div className="px-5 py-8">
         <p className="text-[10px] font-semibold tracking-[0.18em] uppercase text-brand-teal mb-2">{t(NICHO.sitio.etiqueta)}</p>
         <p className="font-titulos text-2xl font-semibold leading-tight text-brand-text mb-2" style={{ textTransform: 'var(--titulos-transform)' as CSSProperties['textTransform'] }}>
-          {t(NICHO.sitio.heroTitulo)} <span className="texto-destacado">{t(NICHO.sitio.heroResaltado)}</span>
+          <Trans texto={t(fraseInicioCorta(NICHO))} partes={[<span className="texto-destacado" />]} />
         </p>
         <p className="text-xs text-brand-muted mb-4 line-clamp-2">{t(NICHO.sitio.heroTexto)}</p>
         <div className="flex gap-2">

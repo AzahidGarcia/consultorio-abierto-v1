@@ -201,7 +201,7 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
                   <Row label={t('Contacto de emergencia')} value={`${data.patient.emergency_contact_name} · ${data.patient.emergency_contact_phone}`} />
                   <Row label={t('Motivo de consulta')} value={data.patient.reason_for_consultation || '—'} />
                   <Row label={t('{Profesional}')} value={data.patient.therapist?.preferred_name || data.patient.therapist?.full_name || '—'} />
-                  <Row label={t('Cuota de {sesion}')} value={t(data.patient.is_free_tier ? SELECT.freeRoom : formatMxn(data.patient.session_fee))} />
+                  <Row label={t('Cuota de {sesion}')} value={data.patient.is_free_tier ? t(SELECT.freeRoom) : formatMxn(data.patient.session_fee)} />
                   <Row label={t('Frecuencia de {sesiones}')} value={etiquetaFrecuencia(t, data.patient.session_frequency)} />
                   {data.patient.frequency_notes && (
                     <Row label={t('Nota de frecuencia')} value={data.patient.frequency_notes} />

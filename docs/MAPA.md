@@ -118,5 +118,5 @@ Una función que aparece en varias migraciones fue redefinida: la última es la 
 | `mfa_cumplido` | `047_verificacion_dos_pasos.sql` | — | `requiere_dos_pasos (cobros_en_linea)` | `get_user_role`<br>`is_active_superadmin`<br>`current_therapist_id` | — |
 | `proteger_ficha` | `050_ficha_solo_coordinacion.sql` | `proteger_ficha (tabla patients, 050_ficha_solo_coordinacion.sql)` | — | — | — |
 | `proteger_sesion` | `051_sesiones_y_pagos_solo_lo_propio.sql` | `proteger_sesion (tabla sessions, 051_sesiones_y_pagos_solo_lo_propio.sql)` | — | — | — |
-| `safe_change_role` | `004_functions.sql`<br>`045_oss_security_hardening.sql` | — | — | — | `web/src/app/api/users/[id]/role/route.ts:57`<br>`web/src/app/api/users/[id]/route.ts:68` |
+| `safe_change_role` | `004_functions.sql`<br>`045_oss_security_hardening.sql` | — | — | — | `web/src/app/api/users/[id]/role/route.ts:60`<br>`web/src/app/api/users/[id]/route.ts:71` |
 | `set_approval_expires_at` | `001_schema.sql` | `trg_set_approval_expires_at (tabla pending_approvals, 001_schema.sql)` | — | — | — |

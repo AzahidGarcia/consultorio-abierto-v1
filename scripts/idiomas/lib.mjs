@@ -124,7 +124,7 @@ export async function extraer() {
   }
 
   // Los presets del nicho son listas de textos: se leen del propio módulo.
-  const { PRESETS, fraseInicio } = await desdeSrc('config/nichos.ts')
+  const { PRESETS, fraseInicio, fraseInicioCorta } = await desdeSrc('config/nichos.ts')
   const NICHOS = 'web/src/config/nichos.ts'
   for (const preset of Object.values(PRESETS)) {
     for (const valor of Object.values(preset.terminos)) {
@@ -142,7 +142,7 @@ export async function extraer() {
     const { heroTitulo, heroResaltado, heroCierre, servicios, misionPuntos, ...sitio } = preset.sitio
     const sueltos = [
       preset.nombre, preset.descripcion, ...Object.values(etiquetas).filter((v) => typeof v === 'string'),
-      ...Object.values(estados), ...Object.values(sitio), ...misionPuntos, fraseInicio(preset),
+      ...Object.values(estados), ...Object.values(sitio), ...misionPuntos, fraseInicio(preset), fraseInicioCorta(preset),
       ...servicios.flatMap((s) => [s.titulo, s.desc]),
     ]
     for (const texto of sueltos) anota(texto, NICHOS)
@@ -159,11 +159,14 @@ export function formasPlurales(idioma) {
   return new Intl.PluralRules(idioma).resolvedOptions().pluralCategories.filter((f) => f !== 'many')
 }
 
+/** Idiomas cuyas palabras no tienen género gramatical: no se les pide. */
+const SIN_GENERO = new Set(['en', 'en-GB', 'zh-CN', 'ja'])
+
 /** Lo que falta traducir, listo para llenarse: textos vacíos y, en plurales, cada forma vacía. */
 export function faltantes(textos, idioma, catalogo) {
   const salida = {}
   for (const [clave, { plural }] of Object.entries(textos)) {
-    if (catalogo[clave]) continue
+    if (catalogo[clave] || (clave.endsWith('||género') && SIN_GENERO.has(idioma))) continue
     salida[clave] = plural ? Object.fromEntries(formasPlurales(idioma).map((f) => [f, ''])) : ''
   }
   return salida

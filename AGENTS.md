@@ -38,6 +38,7 @@ Todos pueden abrir `/seguridad` (verificación en dos pasos).
 | `web/src/lib/asistente/` | Asistente de IA: `nucleo.ts` (puro, probado) y `contexto.ts` (por rol) |
 | `web/src/lib/pagos-en-linea/` | Stripe y Mercado Pago (opcional) |
 | `web/src/config/` | `nichos.ts` (palabras por tipo de práctica), `site.ts` (marca), `apariencia.ts` (temas) |
+| `web/src/lib/idiomas/`, `web/src/idiomas/` | Traductor de las pantallas y un catálogo por idioma (la clave es el texto en español) |
 | `web/src/components/` | UI: `ui/` (base), `layout/`, `modules/` (por pantalla), `asistente/`, `apariencia/` |
 | `web/tests/` | Pruebas unitarias de reglas puras |
 | `supabase/migrations/` | Esquema, RLS y funciones SQL numeradas (la última definición manda) |
@@ -74,8 +75,10 @@ psql "$DB_URL" -f supabase/tests/rls_test.sql                 # permisos RLS
 - Español en textos, nombres nuevos y comentarios. Código sencillo y comentado (el porqué).
 - Migraciones: archivo nuevo con el siguiente número (`050_...sql`); nunca edites una vieja.
   Después corre `npm run sql:instalacion` y sube el archivo generado.
+- Todo texto visible pasa por `t()` / `tn()` (`useT()` en cliente, `await getT()` en servidor), con frases completas y
+  `{variables}`. Después: `node scripts/idiomas/extrae-textos.mjs`. Guía: `scripts/idiomas/README.md`.
 - UI: solo tokens de apariencia (`bg-brand-*`, `text-brand-*`, `rounded-tema`, `font-titulos`),
-  nunca colores fijos. Palabras del nicho con `T` de `config/nichos.ts`, nunca "paciente" a mano.
+  nunca colores fijos. Palabras del nicho como variable (`t('Agregar {persona}')`), nunca "paciente" a mano.
 - Llaves y secretos solo en variables de entorno del servidor (`web/.env.example` las lista).
   Nada secreto con prefijo `NEXT_PUBLIC_`.
 - Regla nueva o cambiada → prueba en `web/tests/` y `npm run mapa` en el mismo commit.

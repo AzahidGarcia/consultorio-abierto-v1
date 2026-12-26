@@ -15,7 +15,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ScrollReveal } from '@/components/ui/scroll-reveal'
 import { siteConfig } from '@/config/site'
-import { NICHO } from '@/config/nichos'
+import { NICHO, fraseInicio } from '@/config/nichos'
 import { leerApariencia } from '@/lib/apariencia'
 import type { SeccionId } from '@/config/apariencia'
 import { getT } from '@/lib/idiomas/servidor'
@@ -91,9 +91,7 @@ export default async function LandingPage() {
             </Badge>
 
             <h1 className="font-titulos text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.1] tracking-tight">
-              {t(NICHO.sitio.heroTitulo)}{' '}
-              <span className="texto-destacado">{t(NICHO.sitio.heroResaltado)}</span>{' '}
-              {t(NICHO.sitio.heroCierre)}
+              <Trans texto={t(fraseInicio(NICHO))} partes={[<span className="texto-destacado" />]} />
             </h1>
 
             <p className="mt-6 text-lg text-brand-muted max-w-xl leading-relaxed">

@@ -7,7 +7,7 @@ import { SelectorIdioma } from '@/components/shared/selector-idioma'
 
 export async function Footer() {
   const { t } = await getT()
-  const legal = t(siteConfig.legalName)
+  const legal = siteConfig.legalName
   const year = new Date().getFullYear()
   return (
     <footer className="bg-brand-surface mt-16">
@@ -70,7 +70,7 @@ export async function Footer() {
                 {t('Formulario de contacto')}
               </Link>
             </li>
-            <li>{t(siteConfig.location)}</li>
+            <li>{siteConfig.location}</li>
             {/* El enlace a Instagram solo se muestra si está configurado */}
             {siteConfig.social.instagramUrl && (
             <li>

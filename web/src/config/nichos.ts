@@ -583,3 +583,8 @@ export function fraseInicio(nicho: Nicho): string {
   const { heroTitulo, heroResaltado, heroCierre } = nicho.sitio
   return `${heroTitulo} <1>${heroResaltado}</1> ${heroCierre}`
 }
+
+/** La misma frase sin el cierre: la que cabe en la vista previa de Apariencia. */
+export function fraseInicioCorta(nicho: Nicho): string {
+  return `${nicho.sitio.heroTitulo} <1>${nicho.sitio.heroResaltado}</1>`
+}
