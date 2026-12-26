@@ -3,6 +3,7 @@ import { Logo } from './logo'
 import { siteConfig } from '@/config/site'
 import { Trans } from '@/lib/idiomas/trans'
 import { getT } from '@/lib/idiomas/servidor'
+import { SelectorIdioma } from '@/components/shared/selector-idioma'
 
 export async function Footer() {
   const { t } = await getT()
@@ -99,6 +100,7 @@ export async function Footer() {
               partes={[<a href="/aviso-de-privacidad" className="underline hover:text-brand-text" />]}
             />
           </p>
+          <SelectorIdioma />
         </div>
       </div>
     </footer>

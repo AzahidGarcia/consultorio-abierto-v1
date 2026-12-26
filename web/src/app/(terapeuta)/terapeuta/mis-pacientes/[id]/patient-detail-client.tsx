@@ -142,7 +142,7 @@ interface Props {
 }
 
 export function PatientDetailClient({ patient: initial, sessions, payments, documents, rooms, therapistId, activeSeries: initialSeries, allTherapists = [], requestorUserId, configReparto }: Props) {
-  const { t, locale, formatMxn, formatDateTime, formatTimeOfDayMx } = useT()
+  const { t, locale, formatMxn, formatDateTime, formatTimeOfDayMx, formatNumero } = useT()
   const [patient, setPatient] = React.useState(initial)
   const [notes, setNotes] = React.useState(initial.therapist_notes || '')
   const [notesDirty, setNotesDirty] = React.useState(false)
@@ -484,7 +484,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
     }
 
     if (fileToUpload.size > MAX_FILE_BYTES) {
-      toast.error(t('El archivo pesa {peso} MB. Usa un PDF o una imagen más pequeña.', { peso: (fileToUpload.size / 1024 / 1024).toFixed(1) }))
+      toast.error(t('El archivo pesa {peso} MB. Usa un PDF o una imagen más pequeña.', { peso: formatNumero(fileToUpload.size / 1024 / 1024, 1) }))
       setUploading(false)
       return
     }
@@ -1322,7 +1322,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
               />
               {uploadForm.file && (() => {
                 const f = uploadForm.file
-                const mb = (f.size / 1024 / 1024).toFixed(2)
+                const mb = formatNumero(f.size / 1024 / 1024, 2)
                 const isImg = f.type.startsWith('image/')
                 const willCompress = isImg && f.size > MAX_UPLOAD_TARGET
                 const tooBig = !isImg && f.size > MAX_FILE_BYTES

@@ -4,6 +4,7 @@ import { CheckCircle2, XCircle, AlertTriangle } from 'lucide-react'
 import { siteConfig } from '@/config/site'
 import { getProfile } from '@/lib/auth'
 import { existeCoordinacion, revisarInstalacion, supabaseConfigurado, type EstadoPaso } from '@/lib/instalacion'
+import { SelectorIdioma } from '@/components/shared/selector-idioma'
 import { PrimeraCuentaForm } from './primera-cuenta-form'
 import { getT } from '@/lib/idiomas/servidor'
 import type { Idiomas } from '@/lib/idiomas/catalogos'
@@ -82,6 +83,7 @@ async function Contenedor({ children }: { children: React.ReactNode }) {
       <div className="max-w-2xl mx-auto">
         <h1 className="font-titulos text-2xl font-bold text-brand-text mb-2">{t('Instalación de {nombre}', { nombre: siteConfig.name })}</h1>
         {children}
+        <SelectorIdioma className="mt-8" />
       </div>
     </main>
   )

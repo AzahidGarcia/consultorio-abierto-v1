@@ -20,6 +20,8 @@ export interface Formatos {
   /** Encabezado de una columna del calendario, en dos partes: { dia: 'jueves,', fecha: '24 dic' }. Recibe "YYYY-MM-DD". */
   encabezadoDia: (fecha: string) => { dia: string; fecha: string }
   formatMxn: (value: number) => string
+  /** Número con decimales fijos: 1.5 (español) o 1,5 (alemán). */
+  formatNumero: (valor: number, decimales?: number) => string
   formatDate: (iso: string | null | undefined, opts?: Intl.DateTimeFormatOptions) => string
   formatTime: (iso: string | null | undefined) => string
   formatDateTime: (iso: string | null | undefined) => string
@@ -59,6 +61,9 @@ export function crearFormatos({ locale, t }: Pick<Traductor, 'locale' | 't'>): F
         fecha: partes.filter((_, j) => j !== i && !(coma && j === i + 1)).map((p) => p.value).join('').trim(),
       }
     },
+
+    formatNumero: (valor, decimales = 0) =>
+      new Intl.NumberFormat(locale, { minimumFractionDigits: decimales, maximumFractionDigits: decimales }).format(valor),
 
     formatMxn: (value) =>
       new Intl.NumberFormat(locale, {

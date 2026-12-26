@@ -137,7 +137,7 @@ interface Props {
 }
 
 export function AdminPatientDetailClient({ patient: initial, sessions, payments, documents: initialDocs, therapists, authorsMap, activeSeries: initialSeries }: Props) {
-  const { t, locale, formatMxn, formatDateTime, formatTimeOfDayMx } = useT()
+  const { t, locale, formatMxn, formatDateTime, formatTimeOfDayMx, formatNumero } = useT()
   const router = useRouter()
   const [patient, setPatient] = React.useState(initial)
   const [docs, setDocs] = React.useState(initialDocs)
@@ -257,7 +257,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
       try { fileToUpload = await compressImageFile(fileToUpload) } catch { /* usa original */ }
     }
     if (fileToUpload.size > MAX_FILE_BYTES) {
-      toast.error(t('El archivo pesa {mb} MB. Usa un archivo de menos de 4 MB.', { mb: (fileToUpload.size / 1024 / 1024).toFixed(1) }))
+      toast.error(t('El archivo pesa {mb} MB. Usa un archivo de menos de 4 MB.', { mb: formatNumero(fileToUpload.size / 1024 / 1024, 1) }))
       setUploading(false)
       return
     }

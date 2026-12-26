@@ -28,6 +28,7 @@ import { cn } from '@/lib/utils'
 import { createBrowserClient } from '@/lib/supabase/browser'
 import { NAV_SECTION, NAV_LABEL, ROLE_LABEL } from '@/lib/labels'
 import { useT } from '@/lib/idiomas/cliente'
+import { SelectorIdioma } from '@/components/shared/selector-idioma'
 import type { Texto } from '@/lib/idiomas/nucleo'
 
 interface NavItem {
@@ -192,6 +193,7 @@ export function TerapeutaSidebar({ fullName, therapistId, pendingRequests = 0 }:
           className="p-3"
           style={{ borderTop: '1px solid var(--brand-border)' }}
         >
+          <SelectorIdioma className="flex px-2 pb-1" />
           <div className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-brand-surface-2 transition-colors duration-150">
             <Avatar name={fullName} size="sm" />
             <div className="flex-1 min-w-0">

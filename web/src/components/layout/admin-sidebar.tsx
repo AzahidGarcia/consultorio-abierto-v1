@@ -32,6 +32,7 @@ import { createBrowserClient } from '@/lib/supabase/browser'
 import { toast } from '@/components/ui/toast'
 import { NAV_SECTION, NAV_LABEL, SUCCESS } from '@/lib/labels'
 import { useT } from '@/lib/idiomas/cliente'
+import { SelectorIdioma } from '@/components/shared/selector-idioma'
 import type { Texto } from '@/lib/idiomas/nucleo'
 
 type NavItem = {
@@ -288,6 +289,7 @@ export function AdminSidebar({
           className="p-3"
           style={{ borderTop: '1px solid var(--brand-border)' }}
         >
+          <SelectorIdioma className="flex px-2 pb-1" />
           <div className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-brand-surface-2 transition-colors duration-150">
             <Avatar name={fullName} size="sm" />
             <div className="flex-1 min-w-0">

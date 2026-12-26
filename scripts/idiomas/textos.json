@@ -4794,6 +4794,11 @@
       "web/src/lib/labels.ts"
     ]
   },
+  "Idioma": {
+    "archivos": [
+      "web/src/components/shared/selector-idioma.tsx"
+    ]
+  },
   "Idiomas": {
     "archivos": [
       "web/src/config/nichos.ts"

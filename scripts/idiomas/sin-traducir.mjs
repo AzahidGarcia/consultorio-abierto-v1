@@ -20,6 +20,8 @@ const NO_SE_TRADUCEN = new Set([
 const EXCEPCIONES_POR_ARCHIVO = {
   // Cada idioma con su nombre en su propio idioma, y el contexto "género" del catálogo
   'lib/idiomas/nucleo.ts': [/./],
+  // Modo de prueba (solo en desarrollo)
+  'components/shared/selector-idioma.tsx': [/^pseudo$/],
   // Datos de ejemplo que cada organización cambia por los suyos (variables NEXT_PUBLIC_*)
   'config/site.ts': [/^(Consultorio Abierto|Tu Organización|Tu ciudad|Domicilio de tu organización|Nombre del banco|sí)$/],
   // Instrucciones para el modelo de IA: no las ve nadie (se le pide responder en el idioma de la pantalla)
