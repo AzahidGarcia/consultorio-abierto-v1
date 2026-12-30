@@ -16,7 +16,7 @@
  * (migración 047), la base no le deja tocar su perfil: queda solo la cookie y
  * no es un error.
  */
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { createAnonServerClient } from '@/lib/supabase/server'
 import {
   COOKIE_IDIOMA, COOKIE_IDIOMA_SYNC, DURACION_IDIOMA_SYNC, esIdioma, esIdiomaGuardable,
@@ -29,11 +29,17 @@ export async function guardarIdioma(idioma: string): Promise<void> {
   if (!esIdioma(idioma)) return
 
   const galletas = await cookies()
+  // Secure solo si la petición llegó por https: detrás de un proxy lo dice
+  // x-forwarded-proto y, si no, el Origin que manda toda server action. Así las
+  // pruebas e2e (build de producción sobre http://127.0.0.1) guardan la cookie.
+  const encabezados = await headers()
+  const proto = encabezados.get('x-forwarded-proto')?.split(',')[0].trim()
+  const segura = proto ? proto === 'https' : (encabezados.get('origin') ?? '').startsWith('https:')
   galletas.set(COOKIE_IDIOMA, idioma, {
     path: '/',
     maxAge: UN_ANIO,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: segura,
   })
 
   // "pseudo" es solo para probar en desarrollo: no se guarda en la cuenta
@@ -60,7 +66,7 @@ export async function guardarIdioma(idioma: string): Promise<void> {
       maxAge: DURACION_IDIOMA_SYNC,
       httpOnly: true,
       sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
+      secure: segura,
     })
   } catch {
     // Supabase sin configurar (por ejemplo en /instalar) o sin red: basta la cookie

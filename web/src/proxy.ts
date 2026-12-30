@@ -61,7 +61,10 @@ export async function proxy(request: NextRequest) {
     // la base no muestra el perfil, migración 047) o con error: no se marca
     // como sincronizado, para volver a intentar en la siguiente petición.
     if (!error && cuenta) {
-      const seguro = process.env.NODE_ENV === 'production'
+      // Secure solo si la petición llegó por https (las pruebas e2e corren el
+      // build de producción sobre http://127.0.0.1 y ahí una cookie Secure no se guarda)
+      const seguro = request.nextUrl.protocol === 'https:' ||
+        request.headers.get('x-forwarded-proto')?.split(',')[0].trim() === 'https'
       if (esIdiomaGuardable(cuenta.idioma)) {
         // En la petición (para que esta misma página ya salga en su idioma)...
         request.cookies.set(COOKIE_IDIOMA, cuenta.idioma)
