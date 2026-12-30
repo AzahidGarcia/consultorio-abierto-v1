@@ -17,6 +17,8 @@
 // Si cambias esto, revisa docs/MAPA.md para ver a quién afecta.
 // ============================================================
 
+import { marcaTexto } from '../idiomas/nucleo.ts'
+
 export const PROVEEDORES_PAGO = ['stripe', 'mercadopago'] as const
 export type NombreProveedorPago = (typeof PROVEEDORES_PAGO)[number]
 
@@ -66,7 +68,7 @@ export function revisarConfigPagos(env: VariablesPago): EstadoPagos {
   if (elegido !== 'stripe' && elegido !== 'mercadopago') {
     return {
       ...base, proveedor: 'desactivado', listo: false,
-      aviso: 'PAGOS_EN_LINEA solo acepta: desactivado, stripe o mercadopago.',
+      aviso: marcaTexto('PAGOS_EN_LINEA solo acepta: desactivado, stripe o mercadopago.'),
     }
   }
 

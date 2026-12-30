@@ -5,8 +5,10 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from '@/components/ui/toast'
+import { useT } from '@/lib/idiomas/cliente'
 
 export function CuentaClient() {
+  const { t } = useT()
   const [form, setForm] = React.useState({
     current_password: '',
     new_password: '',
@@ -20,11 +22,11 @@ export function CuentaClient() {
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (form.new_password !== form.confirm_password) {
-      toast.error('Las contraseñas nuevas no coinciden.')
+      toast.error(t('Las contraseñas nuevas no coinciden.'))
       return
     }
     if (form.new_password.length < 8) {
-      toast.error('La nueva contraseña debe tener al menos 8 caracteres.')
+      toast.error(t('La nueva contraseña debe tener al menos 8 caracteres.'))
       return
     }
     setLoading(true)
@@ -39,10 +41,10 @@ export function CuentaClient() {
       })
       const data = await res.json()
       if (!res.ok) {
-        toast.error(data.error ?? 'No se pudo cambiar la contraseña.')
+        toast.error(data.error ?? t('No se pudo cambiar la contraseña.'))
         return
       }
-      toast.success('Contraseña actualizada correctamente.')
+      toast.success(t('Contraseña actualizada correctamente.'))
       setForm({ current_password: '', new_password: '', confirm_password: '' })
     } finally {
       setLoading(false)
@@ -53,12 +55,12 @@ export function CuentaClient() {
     <div className="max-w-md">
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">Cambiar contraseña</CardTitle>
+          <CardTitle className="text-sm">{t('Cambiar contraseña')}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={submit} className="flex flex-col gap-4">
             <Input
-              label="Contraseña actual"
+              label={t('Contraseña actual')}
               type="password"
               required
               autoComplete="current-password"
@@ -66,7 +68,7 @@ export function CuentaClient() {
               onChange={set('current_password')}
             />
             <Input
-              label="Nueva contraseña"
+              label={t('Nueva contraseña')}
               type="password"
               required
               autoComplete="new-password"
@@ -74,7 +76,7 @@ export function CuentaClient() {
               onChange={set('new_password')}
             />
             <Input
-              label="Confirmar nueva contraseña"
+              label={t('Confirmar nueva contraseña')}
               type="password"
               required
               autoComplete="new-password"
@@ -82,7 +84,7 @@ export function CuentaClient() {
               onChange={set('confirm_password')}
             />
             <Button type="submit" loading={loading} fullWidth>
-              Actualizar contraseña
+              {t('Actualizar contraseña')}
             </Button>
           </form>
         </CardContent>

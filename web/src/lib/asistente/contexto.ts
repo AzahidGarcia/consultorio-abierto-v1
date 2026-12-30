@@ -14,9 +14,13 @@ import { NICHO, T } from '@/config/nichos'
 import { siteConfig } from '@/config/site'
 import { HELP_REGISTRY, getHelpArticle } from '@/lib/help-content'
 import type { UserRole } from '@/types/database'
+import { crearTraductor, IDIOMA_BASE, IDIOMAS, type Traductor } from '@/lib/idiomas/nucleo'
 import { rutaPermitida, rutaSegura, type ContextoAsistente } from './nucleo'
 
-/** Cómo se llama cada rol en las instrucciones del modelo. */
+/** Traductor por defecto (pruebas): español con las palabras del nicho. */
+const EN_ESPANOL = crearTraductor(IDIOMA_BASE, {}, NICHO)
+
+/** Cómo se llama cada rol en las instrucciones del modelo (las instrucciones van en español). */
 const ROL_EN_PALABRAS: Record<UserRole, string> = {
   superadmin: 'coordinación (administra todo el panel)',
   readonly: 'solo lectura (solo ve los reportes, no puede editar)',
@@ -38,7 +42,8 @@ function rolDeAyuda(rol: UserRole): 'superadmin' | 'readonly' | 'admin' | null {
  * no recibe /admin/*, solo lectura solo recibe reportes y calendario solo
  * /calendario. Si la ruta que manda el navegador no es de su rol, se ignora.
  */
-export function contextoAsistente(rol: UserRole, ruta: string | null): ContextoAsistente {
+export function contextoAsistente(rol: UserRole, ruta: string | null, traductor: Traductor = EN_ESPANOL): ContextoAsistente {
+  const { t, idioma } = traductor
   const rolAyuda = rolDeAyuda(rol)
   const rutaRevisada = rutaSegura(ruta)
   const rutaLimpia = rutaRevisada && rutaPermitida(rol, rutaRevisada) ? rutaRevisada : null
@@ -51,60 +56,63 @@ export function contextoAsistente(rol: UserRole, ruta: string | null): ContextoA
   const secciones = rolAyuda
     ? Object.entries(HELP_REGISTRY).flatMap(([prefijo, porRol]) => {
         const a = porRol[rolAyuda]
-        return a && rutaPermitida(rol, prefijo) ? [{ ruta: prefijo, titulo: a.title, resumen: a.summary }] : []
+        return a && rutaPermitida(rol, prefijo) ? [{ ruta: prefijo, titulo: t(a.title), resumen: t(a.summary) }] : []
       })
-    : [{ ruta: '/calendario', titulo: 'Calendario', resumen: `Vista semanal de ${T.sesion.plural} y eventos. Con "Solicitar evento" se pide un evento que coordinación aprueba.` }]
+    : [{ ruta: '/calendario', titulo: t('Calendario'), resumen: t('Vista semanal de {sesiones} y eventos. Con "Solicitar evento" se pide un evento que coordinación aprueba.') }]
 
   return {
     nombre: siteConfig.name,
+    // Con "pseudo" (pruebas) o español no hace falta decirle otro idioma
+    idioma: idioma === 'pseudo' || idioma === IDIOMA_BASE ? undefined : IDIOMAS[idioma],
     nicho: {
       nombre: NICHO.nombre,
+      // Las palabras van en el idioma de la pantalla: son las que la persona ve
       palabras: {
-        'quien recibe la atención': `${T.persona.singular} / ${T.persona.plural}`,
-        'quien da la atención': `${T.profesional.singular} / ${T.profesional.plural}`,
-        'la cita': `${T.sesion.singular} / ${T.sesion.plural}`,
-        'el lugar': `${T.sala.singular} / ${T.sala.plural}`,
-        'quien administra': T.organizacion.singular,
-        'lo que se escribe después de cada cita': T.nota.singular,
-        'el registro de cada persona': T.expediente.singular,
+        'quien recibe la atención': t('{persona} / {personas}'),
+        'quien da la atención': t('{profesional} / {profesionales}'),
+        'la cita': t('{sesion} / {sesiones}'),
+        'el lugar': t('{sala} / {salas}'),
+        'quien administra': t('{organizacion}'),
+        'lo que se escribe después de cada cita': t('{nota}'),
+        'el registro de cada persona': t('{expediente}'),
         'estados de la persona atendida': [
           NICHO.estados.active, NICHO.estados.paused, NICHO.estados.discharged, NICHO.estados.archived,
-        ].join(', '),
+        ].map((estado) => t(estado)).join(', '),
       },
     },
     ruta: rutaLimpia,
     rol: ROL_EN_PALABRAS[rol],
-    pantalla: articulo ? { titulo: articulo.title, resumen: articulo.summary, consejos: articulo.tips } : null,
+    pantalla: articulo ? { titulo: t(articulo.title), resumen: t(articulo.summary), consejos: articulo.tips.map((consejo) => t(consejo)) } : null,
     secciones,
   }
 }
 
 /** Tres preguntas de ejemplo para el chat vacío, según el rol. */
-export function sugerenciasAsistente(rol: UserRole): string[] {
+export function sugerenciasAsistente(rol: UserRole, t: Traductor['t']): string[] {
   switch (rol) {
     case 'superadmin':
       return [
-        '¿Cómo registro un pago?',
-        `¿Qué significa "${NICHO.estados.paused}"?`,
-        `¿Cómo agendo una serie semanal de ${T.sesion.plural}?`,
+        t('¿Cómo registro un pago?'),
+        t('¿Qué significa "{estado}"?', { estado: t(NICHO.estados.paused) }),
+        t('¿Cómo agendo una serie semanal de {sesiones}?'),
       ]
     case 'admin':
       return [
-        `¿Cómo confirmo las ${T.sesion.plural} de hoy?`,
-        `¿Qué pasa si no escribo la ${T.nota.singular}?`,
-        `Ayúdame a redactar un recordatorio de ${T.sesion.singular}.`,
+        t('¿Cómo confirmo las {sesiones} de hoy?'),
+        t('¿Qué pasa si no escribo la {nota}?'),
+        t('Ayúdame a redactar un recordatorio de {sesion}.'),
       ]
     case 'readonly':
       return [
-        '¿Cómo exporto un reporte?',
-        '¿Qué muestra el corte semanal?',
-        '¿Qué puedo hacer con mi rol?',
+        t('¿Cómo exporto un reporte?'),
+        t('¿Qué muestra el corte semanal?'),
+        t('¿Qué puedo hacer con mi rol?'),
       ]
     case 'calendar':
       return [
-        '¿Cómo solicito un evento?',
-        '¿Quién aprueba mis solicitudes de evento?',
-        'Ayúdame a redactar un aviso de cierre por vacaciones.',
+        t('¿Cómo solicito un evento?'),
+        t('¿Quién aprueba mis solicitudes de evento?'),
+        t('Ayúdame a redactar un aviso de cierre por vacaciones.'),
       ]
   }
 }

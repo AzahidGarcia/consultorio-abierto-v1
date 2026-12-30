@@ -2,10 +2,14 @@ import type { Metadata } from 'next'
 import { requireRole } from '@/lib/auth'
 import { PageHeader } from '@/components/layout/header'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { ENTITY, GLOSSARY } from '@/lib/labels'
+import { GLOSSARY } from '@/lib/labels'
 import { HELP_REGISTRY } from '@/lib/help-content'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Ayuda — Mi portal' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Ayuda — Mi portal') }
+}
 export const dynamic = 'force-dynamic'
 
 const TERAPEUTA_ROUTES = [
@@ -21,6 +25,7 @@ const TERAPEUTA_ROUTES = [
 ]
 
 export default async function TerapeutaAyudaPage() {
+  const { t } = await getT()
   await requireRole(['admin'])
 
   const articles = TERAPEUTA_ROUTES.flatMap((route) => {
@@ -32,34 +37,34 @@ export default async function TerapeutaAyudaPage() {
   const RELEVANT_SECTIONS = ['sessionStatus', 'approvalStatus', 'approvalType', 'operations']
   const glossarySections = Object.entries(GLOSSARY).filter(([k]) => RELEVANT_SECTIONS.includes(k))
   const sectionLabel: Record<string, string> = {
-    sessionStatus: `Estado de ${ENTITY.session}`,
-    approvalStatus: 'Estado de aprobación',
-    approvalType: 'Tipos de solicitud',
-    operations: 'Conceptos operativos',
+    sessionStatus: t('Estado de {sesion}'),
+    approvalStatus: t('Estado de aprobación'),
+    approvalType: t('Tipos de solicitud'),
+    operations: t('Conceptos operativos'),
   }
 
   return (
     <div>
       <PageHeader
-        title="Centro de ayuda"
-        description="Guías rápidas de cada sección y glosario de términos."
+        title={t('Centro de ayuda')}
+        description={t('Guías rápidas de cada sección y glosario de términos.')}
       />
 
       <div className="flex flex-col gap-8">
         {/* Route guide */}
         <section>
           <h2 className="text-sm font-semibold uppercase tracking-wide text-brand-muted mb-4">
-            Guías por sección
+            {t('Guías por sección')}
           </h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {articles.map(({ route, title, summary, tips }) => (
               <Card key={route}>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm">{title}</CardTitle>
+                  <CardTitle className="text-sm">{t(title)}</CardTitle>
                   <p className="text-[11px] font-mono text-brand-muted">{route}</p>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-2">
-                  <p className="text-sm text-brand-muted leading-relaxed">{summary}</p>
+                  <p className="text-sm text-brand-muted leading-relaxed">{t(summary)}</p>
                   {tips.length > 0 && (
                     <ul className="flex flex-col gap-1 mt-1">
                       {tips.map((tip, i) => (
@@ -67,7 +72,7 @@ export default async function TerapeutaAyudaPage() {
                           <span className="shrink-0 mt-0.5 w-4 h-4 rounded-full bg-brand-teal/15 text-brand-teal flex items-center justify-center text-[9px] font-bold">
                             {i + 1}
                           </span>
-                          {tip}
+                          {t(tip)}
                         </li>
                       ))}
                     </ul>
@@ -81,7 +86,7 @@ export default async function TerapeutaAyudaPage() {
         {/* Glossary */}
         <section>
           <h2 className="text-sm font-semibold uppercase tracking-wide text-brand-muted mb-4">
-            Glosario
+            {t('Glosario')}
           </h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {glossarySections.map(([key, entries]) => (
@@ -92,9 +97,9 @@ export default async function TerapeutaAyudaPage() {
                 <CardContent className="p-0">
                   <dl className="divide-y divide-brand-border">
                     {entries.map(({ term, definition }) => (
-                      <div key={term} className="px-5 py-2.5">
-                        <dt className="text-xs font-semibold text-brand-text">{term}</dt>
-                        <dd className="text-xs text-brand-muted mt-0.5 leading-snug">{definition}</dd>
+                      <div key={t(term)} className="px-5 py-2.5">
+                        <dt className="text-xs font-semibold text-brand-text">{t(term)}</dt>
+                        <dd className="text-xs text-brand-muted mt-0.5 leading-snug">{t(definition)}</dd>
                       </div>
                     ))}
                   </dl>

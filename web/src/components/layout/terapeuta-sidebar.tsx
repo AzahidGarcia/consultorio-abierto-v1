@@ -27,15 +27,18 @@ import { Logo } from './logo'
 import { cn } from '@/lib/utils'
 import { createBrowserClient } from '@/lib/supabase/browser'
 import { NAV_SECTION, NAV_LABEL, ROLE_LABEL } from '@/lib/labels'
+import { useT } from '@/lib/idiomas/cliente'
+import { SelectorIdioma } from '@/components/shared/selector-idioma'
+import type { Texto } from '@/lib/idiomas/nucleo'
 
 interface NavItem {
   href: string
-  label: string
+  label: Texto
   icon: React.ElementType
   badgeKey?: 'requests' | 'payments'
 }
 
-const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
+const NAV_GROUPS: Array<{ label: Texto; items: NavItem[] }> = [
   {
     label: NAV_SECTION.clinical,
     items: [
@@ -66,6 +69,7 @@ interface Props {
 }
 
 export function TerapeutaSidebar({ fullName, therapistId, pendingRequests = 0 }: Props) {
+  const { t } = useT()
   const pathname = usePathname()
   const router = useRouter()
   const [open, setOpen] = React.useState(false)
@@ -106,7 +110,7 @@ export function TerapeutaSidebar({ fullName, therapistId, pendingRequests = 0 }:
       >
         <Logo size="sm" />
         <button
-          aria-label="Abrir menú"
+          aria-label={t('Abrir menú')}
           onClick={() => setOpen(true)}
           className="p-2 rounded-lg hover:bg-brand-surface-2 text-brand-text"
         >
@@ -140,7 +144,7 @@ export function TerapeutaSidebar({ fullName, therapistId, pendingRequests = 0 }:
         >
           <Logo size="sm" />
           <button
-            aria-label="Cerrar menú"
+            aria-label={t('Cerrar menú')}
             onClick={() => setOpen(false)}
             className="md:hidden p-1.5 rounded-lg hover:bg-brand-surface-2 text-brand-muted"
           >
@@ -151,8 +155,8 @@ export function TerapeutaSidebar({ fullName, therapistId, pendingRequests = 0 }:
         {/* Nav */}
         <nav className="flex-1 overflow-y-auto py-1 px-2">
           {NAV_GROUPS.map((group) => (
-            <div key={group.label}>
-              <span className="sidebar-section-label">{group.label}</span>
+            <div key={t(group.label)}>
+              <span className="sidebar-section-label">{t(group.label)}</span>
               <ul className="flex flex-col gap-0.5 mb-1">
                 {group.items.map((item) => {
                   const Icon = item.icon
@@ -171,7 +175,7 @@ export function TerapeutaSidebar({ fullName, therapistId, pendingRequests = 0 }:
                         )}
                       >
                         <span className="nav-icon shrink-0"><Icon size={17} /></span>
-                        <span className="flex-1">{item.label}</span>
+                        <span className="flex-1">{t(item.label)}</span>
                         {badge !== null && (
                           <Badge variant="orange" className="ml-auto">{badge}</Badge>
                         )}
@@ -189,16 +193,17 @@ export function TerapeutaSidebar({ fullName, therapistId, pendingRequests = 0 }:
           className="p-3"
           style={{ borderTop: '1px solid var(--brand-border)' }}
         >
+          <SelectorIdioma className="flex px-2 pb-1" />
           <div className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-brand-surface-2 transition-colors duration-150">
             <Avatar name={fullName} size="sm" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-brand-text truncate">{fullName}</p>
-              <Badge variant="teal" className="mt-0.5">{ROLE_LABEL.admin}</Badge>
+              <Badge variant="teal" className="mt-0.5">{t(ROLE_LABEL.admin)}</Badge>
             </div>
             <Link
               href="/terapeuta/cuenta"
               onClick={() => setOpen(false)}
-              aria-label="Mi cuenta"
+              aria-label={t('Mi cuenta')}
               className="p-2 rounded-lg text-brand-muted hover:bg-brand-surface hover:text-brand-teal transition-colors"
             >
               <KeyRound size={16} />
@@ -206,14 +211,14 @@ export function TerapeutaSidebar({ fullName, therapistId, pendingRequests = 0 }:
             <Link
               href="/seguridad"
               onClick={() => setOpen(false)}
-              aria-label="Verificación en dos pasos"
+              aria-label={t('Verificación en dos pasos')}
               className="p-2 rounded-lg text-brand-muted hover:bg-brand-surface hover:text-brand-teal transition-colors"
             >
               <LockKeyhole size={16} />
             </Link>
             <button
               onClick={handleLogout}
-              aria-label="Cerrar sesión"
+              aria-label={t('Cerrar sesión')}
               className="p-2 rounded-lg text-brand-muted hover:bg-brand-surface hover:text-brand-red transition-colors"
             >
               <LogOut size={16} />

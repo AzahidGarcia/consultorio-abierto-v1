@@ -1,12 +1,15 @@
-import { ENTITY } from '@/lib/labels'
 import type { Metadata } from 'next'
 import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
 import { PageHeader } from '@/components/layout/header'
 import type { PaymentReminder, SessionReminder } from './reminders-client'
 import { RemindersClient } from './reminders-client'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Recordatorios' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Recordatorios') }
+}
 export const dynamic = 'force-dynamic'
 
 function getWeekBounds(now: Date): { startOfWeek: Date; endOfWeek: Date } {
@@ -25,6 +28,7 @@ function getWeekBounds(now: Date): { startOfWeek: Date; endOfWeek: Date } {
 }
 
 export default async function RecordatoriosPage() {
+  const { t } = await getT()
   await requireRole(['superadmin'])
 
   const supabase = await createServerClient()
@@ -56,8 +60,8 @@ export default async function RecordatoriosPage() {
   return (
     <div>
       <PageHeader
-        title="Recordatorios"
-        description={`Los recordatorios se envían automáticamente por el bot. Lunes 9:00 AM → pagos · Cada hora → ${ENTITY.sessions} en 48h`}
+        title={t('Recordatorios')}
+        description={t('Los recordatorios se envían automáticamente por el bot. Lunes 9:00 AM → pagos · Cada hora → {sesiones} en 48h')}
       />
       <RemindersClient
         paymentReminders={(paymentRes.data || []) as unknown as PaymentReminder[]}

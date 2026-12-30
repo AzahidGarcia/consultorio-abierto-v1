@@ -1,10 +1,12 @@
-import { ENTITY, ERROR } from '@/lib/labels'
+import { ERROR } from '@/lib/labels'
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 const patchSchema = z.object({
   action: z.enum(['approve', 'reject']),
@@ -18,29 +20,30 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { t } = await getT()
   const { id } = await params
   const profile = await getProfile()
   if (!profile || !profile.is_active || profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   let body: unknown
   try { body = await request.json() } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = patchSchema.safeParse(body)
   if (!parsed.success) {
     console.error('[PATCH /api/intake/:id] validation failed:', parsed.error.issues)
     const first = parsed.error.issues[0]
     const field = first?.path.join('.') || 'campo'
-    return NextResponse.json({ error: `Datos inválidos: ${field}.` }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos: {campo}.', { campo: field }) }, { status: 400 })
   }
 
   const supabase = await createServerClient()
   const { data: submission } = await supabase
     .from('intake_submissions').select('*').eq('id', id).single()
-  if (!submission) return NextResponse.json({ error: 'No encontrado.' }, { status: 404 })
+  if (!submission) return NextResponse.json({ error: t('No encontrado.') }, { status: 404 })
   if (submission.status !== 'pending') {
-    return NextResponse.json({ error: 'Esta solicitud ya fue procesada.' }, { status: 409 })
+    return NextResponse.json({ error: t('Esta solicitud ya fue procesada.') }, { status: 409 })
   }
 
   if (parsed.data.action === 'reject') {
@@ -50,14 +53,14 @@ export async function PATCH(
       reviewed_at: new Date().toISOString(),
       reviewer_notes: parsed.data.reviewer_notes || null,
     }).eq('id', id)
-    if (error) return NextResponse.json({ error: GENERIC }, { status: 500 })
+    if (error) return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
     return NextResponse.json({ status: 'rejected' })
   }
 
   // approve → create patient record
   if (!parsed.data.therapist_id || parsed.data.session_fee === undefined) {
     return NextResponse.json(
-      { error: `Se requiere ${ENTITY.therapist} y cuota para aprobar.` },
+      { error: t('Se requiere {profesional} y cuota para aprobar.') },
       { status: 400 },
     )
   }
@@ -66,7 +69,7 @@ export async function PATCH(
     .from('therapists').select('id, status').eq('id', parsed.data.therapist_id).single()
   if (!assignedTherapist || assignedTherapist.status !== 'active') {
     return NextResponse.json(
-      { error: `El registro de ${ENTITY.therapist} seleccionado no está activo.` },
+      { error: t('El registro de {profesional} seleccionado no está activo.') },
       { status: 400 },
     )
   }
@@ -91,7 +94,7 @@ export async function PATCH(
     .single()
 
   if (patientError || !patient) {
-    return NextResponse.json({ error: ERROR.patientCreateFail }, { status: 500 })
+    return NextResponse.json({ error: t(ERROR.patientCreateFail) }, { status: 500 })
   }
 
   await supabase.from('intake_submissions').update({

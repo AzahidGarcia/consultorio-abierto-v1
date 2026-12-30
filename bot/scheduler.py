@@ -49,12 +49,23 @@ async def send_payment_reminders():
         logger.error(f"Payment reminders failed: {e}")
 
 
+def ventana_recordatorio(ahora: datetime) -> tuple[datetime, datetime]:
+    """Ventana de citas que reciben recordatorio en esta corrida: [47 h, 48 h).
+
+    El trabajo corre cada hora en punto. La ventana mide UNA hora y parte de la
+    hora en punto (no del segundo exacto en que corrió), así las ventanas de dos
+    corridas seguidas se tocan sin encimarse: cada cita cae en una sola y recibe
+    un solo recordatorio, aunque la corrida se retrase unos minutos.
+    Antes la ventana medía dos horas (47 a 49 h) y la cita salía dos veces.
+    """
+    hora_en_punto = ahora.replace(minute=0, second=0, microsecond=0)
+    return hora_en_punto + timedelta(hours=47), hora_en_punto + timedelta(hours=48)
+
+
 async def send_session_reminders():
-    """Check sessions in ~48h and send reminders."""
+    """Cada hora: recordatorio a las citas que empiezan en unas 48 h (una sola vez)."""
     supabase = get_supabase()
-    now = datetime.now(timezone.utc)
-    target_start = now + timedelta(hours=47)
-    target_end = now + timedelta(hours=49)
+    target_start, target_end = ventana_recordatorio(datetime.now(timezone.utc))
 
     try:
         sessions = (
@@ -114,7 +125,13 @@ async def expire_pending_approvals():
 
 def start_scheduler():
     scheduler.add_job(send_payment_reminders, CronTrigger(day_of_week="mon", hour=9, minute=0))
-    scheduler.add_job(send_session_reminders, "interval", hours=1)
+    # Cada hora en punto (no "cada 60 min desde que arrancó"), para que la ventana
+    # de ventana_recordatorio() no deje huecos. misfire_grace_time: si la corrida
+    # se atrasa (servidor ocupado), igual corre dentro de esa hora y no se pierden
+    # los recordatorios de esa ventana.
+    scheduler.add_job(
+        send_session_reminders, CronTrigger(minute=0), misfire_grace_time=55 * 60
+    )
     scheduler.add_job(cleanup_idle_sessions, "interval", hours=1)
     scheduler.add_job(expire_pending_approvals, CronTrigger(hour=0, minute=0))
     scheduler.start()

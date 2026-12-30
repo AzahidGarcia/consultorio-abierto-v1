@@ -6,16 +6,21 @@ import { ScrollReveal } from '@/components/ui/scroll-reveal'
 import { TerapeutasGrid } from './terapeutas-grid'
 import { siteConfig } from '@/config/site'
 import { T } from '@/config/nichos'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = {
-  title: T.tituloProfesionales,
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return {
+  title: t(T.tituloProfesionales),
   description:
-    `Conoce al equipo de ${T.profesional.plural} de ${siteConfig.name}, sus especialidades y disponibilidad.`,
+    t('Conoce al equipo de {profesionales} de {nombre}, sus especialidades y disponibilidad.', { nombre: siteConfig.name }),
+}
 }
 
 export const dynamic = 'force-dynamic'
 
 export default async function TerapeutasPage() {
+  const { t } = await getT()
   const supabase = await createServerClient()
   // Vista con solo columnas públicas (ya filtra is_public y status='active').
   // Nunca usar select('*') sobre therapists aquí: los datos llegan al navegador.
@@ -41,12 +46,12 @@ export default async function TerapeutasPage() {
       <div className="relative mx-auto max-w-6xl px-4 py-14 md:py-20">
         <ScrollReveal>
           <div className="mb-10">
-            <Badge variant="teal" className="mb-3">Nuestro equipo</Badge>
+            <Badge variant="teal" className="mb-3">{t('Nuestro equipo')}</Badge>
             <h1 className="font-titulos text-3xl md:text-5xl font-bold leading-tight">
-              {T.tituloProfesionales}
+              {t(T.tituloProfesionales)}
             </h1>
             <p className="mt-3 text-brand-muted text-lg max-w-2xl leading-relaxed">
-              {`Conoce al equipo. Si tienes preferencia por alguien, escríbenos al agendar tu ${T.sesion.singular}.`}
+              {t('Conoce al equipo. Si tienes preferencia por alguien, escríbenos al agendar tu {sesion}.')}
             </p>
           </div>
         </ScrollReveal>

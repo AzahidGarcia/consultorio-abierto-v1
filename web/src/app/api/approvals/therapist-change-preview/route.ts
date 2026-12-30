@@ -1,14 +1,16 @@
-import { ENTITY } from '@/lib/labels'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createServerClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
+const DAY_NAMES = [marca('Dom'), marca('Lun'), marca('Mar'), marca('Mié'), marca('Jue'), marca('Vie'), marca('Sáb')]
 
 export async function GET(request: NextRequest) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active || profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   const { searchParams } = request.nextUrl
@@ -16,7 +18,7 @@ export async function GET(request: NextRequest) {
   const newTherapistId = searchParams.get('new_therapist_id')
 
   if (!patientId || !newTherapistId) {
-    return NextResponse.json({ error: 'Faltan parámetros.' }, { status: 400 })
+    return NextResponse.json({ error: t('Faltan parámetros.') }, { status: 400 })
   }
 
   const supabase = await createServerClient()
@@ -27,8 +29,8 @@ export async function GET(request: NextRequest) {
     supabase.from('therapists').select('id, full_name, preferred_name').eq('id', newTherapistId).single(),
   ])
 
-  if (!patientRes.data) return NextResponse.json({ error: `${ENTITY.Patient}: registro no encontrado.` }, { status: 404 })
-  if (!newTherapistRes.data) return NextResponse.json({ error: `${ENTITY.Therapist}: registro no encontrado.` }, { status: 404 })
+  if (!patientRes.data) return NextResponse.json({ error: t('{Persona}: registro no encontrado.') }, { status: 404 })
+  if (!newTherapistRes.data) return NextResponse.json({ error: t('{Profesional}: registro no encontrado.') }, { status: 404 })
 
   const oldTherapistId = patientRes.data.therapist_id
 
@@ -121,7 +123,7 @@ export async function GET(request: NextRequest) {
 
     seriesInfo = {
       id: series.id,
-      day_label: `${DAY_NAMES[series.day_of_week]} ${String(series.time_of_day).slice(0, 5)}`,
+      day_label: `${t(DAY_NAMES[series.day_of_week])} ${String(series.time_of_day).slice(0, 5)}`,
       future_count: futureSeries?.length ?? 0,
       transfer_conflicts: seriesConflicts,
     }

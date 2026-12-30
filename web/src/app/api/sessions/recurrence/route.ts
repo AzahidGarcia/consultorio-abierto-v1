@@ -1,4 +1,4 @@
-import { ENTITY, ERROR } from '@/lib/labels'
+import { ERROR, DIA_CORTO } from '@/lib/labels'
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
@@ -7,8 +7,10 @@ import { getSystemConfig } from '@/lib/system-config'
 import { logAction, extractRequestMeta } from '@/lib/audit'
 import { preloadConflicts } from '@/lib/conflict-checker'
 import { diaDeLaSemanaCDMX } from '@/lib/domain/tiempo'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 const createSchema = z.object({
   patient_id:       z.string().uuid(),
@@ -21,20 +23,21 @@ const createSchema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   if (profile.role !== 'superadmin' && profile.role !== 'admin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   let body: unknown
   try { body = await request.json() } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = createSchema.safeParse(body)
-  if (!parsed.success) return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
 
   const [supabase, config] = await Promise.all([createServerClient(), getSystemConfig()])
   const duration = parsed.data.duration_minutes ?? config.session_duration_minutes
@@ -43,7 +46,7 @@ export async function POST(request: NextRequest) {
   let { patient_id, therapist_id, first_session_at, interval_weeks, room_id, replace } = parsed.data
   if (profile.role === 'admin') {
     if (!profile.therapist_id) {
-      return NextResponse.json({ error: ERROR.profileNotLinked }, { status: 403 })
+      return NextResponse.json({ error: t(ERROR.profileNotLinked) }, { status: 403 })
     }
     therapist_id = profile.therapist_id
     // Validate patient belongs to this therapist
@@ -53,7 +56,7 @@ export async function POST(request: NextRequest) {
       .eq('id', patient_id)
       .single()
     if (!pat || pat.therapist_id !== profile.therapist_id) {
-      return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+      return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
     }
   }
 
@@ -74,10 +77,9 @@ export async function POST(request: NextRequest) {
         .eq('recurrence_group_id', existing.id)
         .eq('status', 'scheduled')
         .gt('scheduled_at', new Date().toISOString())
-      const DAY = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
       return NextResponse.json(
         {
-          error: `Este registro de ${ENTITY.patient} ya tiene una serie activa (${DAY[existing.day_of_week as number] ?? ''} ${String(existing.time_of_day).slice(0, 5)}). Cancélala o selecciona "Reemplazar".`,
+          error: t('Este registro de {persona} ya tiene una serie activa ({dia} {hora}). Cancélala o selecciona "Reemplazar".', { dia: t(DIA_CORTO[existing.day_of_week as number] ?? ''), hora: String(existing.time_of_day).slice(0, 5) }),
           conflict: 'active_series',
           existing_series: {
             id: existing.id,
@@ -143,7 +145,7 @@ export async function POST(request: NextRequest) {
 
   if (seriesError || !series) {
     console.error('[POST /api/sessions/recurrence] series upsert failed:', JSON.stringify(seriesError))
-    return NextResponse.json({ error: `No se pudo crear la serie. Si ${ENTITY.patient} ya tiene una serie activa, primero da de baja la serie anterior.` }, { status: 500 })
+    return NextResponse.json({ error: t('No se pudo crear la serie. Si {persona} ya tiene una serie activa, primero da de baja la serie anterior.') }, { status: 500 })
   }
 
   // Generate and insert instances ────────────────────────────────

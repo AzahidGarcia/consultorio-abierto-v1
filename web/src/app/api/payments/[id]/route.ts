@@ -3,8 +3,10 @@ import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
 import { logAction, extractRequestMeta } from '@/lib/audit'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 const patchSchema = z.object({
   receipt_verified: z.boolean().optional(),
@@ -17,23 +19,24 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { t } = await getT()
   const { id } = await params
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   if (profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
   let body: unknown
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = patchSchema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
 
   const supabase = await createServerClient()
@@ -43,7 +46,7 @@ export async function PATCH(
     .eq('id', id)
     .single()
   if (!before) {
-    return NextResponse.json({ error: 'No encontrado.' }, { status: 404 })
+    return NextResponse.json({ error: t('No encontrado.') }, { status: 404 })
   }
 
   const update: Record<string, unknown> = { ...parsed.data }
@@ -58,7 +61,7 @@ export async function PATCH(
     .select()
     .single()
   if (error || !after) {
-    return NextResponse.json({ error: GENERIC }, { status: 500 })
+    return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   }
 
   const { ip, userAgent } = extractRequestMeta(request)

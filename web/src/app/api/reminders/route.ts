@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
 import { getUser } from '@/lib/auth'
+import { getT } from '@/lib/idiomas/servidor'
 
 const createSchema = z.object({
   title: z.string().min(1).max(200),
@@ -10,8 +11,9 @@ const createSchema = z.object({
 })
 
 export async function GET() {
+  const { t } = await getT()
   const user = await getUser()
-  if (!user) return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+  if (!user) return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
 
   const supabase = await createServerClient()
   const { data, error } = await supabase
@@ -23,17 +25,18 @@ export async function GET() {
     .order('created_at', { ascending: false })
     .limit(100)
 
-  if (error) return NextResponse.json({ error: 'Error al obtener recordatorios.' }, { status: 500 })
+  if (error) return NextResponse.json({ error: t('Error al obtener recordatorios.') }, { status: 500 })
   return NextResponse.json(data || [])
 }
 
 export async function POST(request: NextRequest) {
+  const { t } = await getT()
   const user = await getUser()
-  if (!user) return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+  if (!user) return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
 
   const body = await request.json().catch(() => null)
   const parsed = createSchema.safeParse(body)
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: t(parsed.error.issues[0]?.message ?? 'Datos inválidos.') }, { status: 400 })
 
   const supabase = await createServerClient()
   const { data, error } = await supabase
@@ -42,6 +45,6 @@ export async function POST(request: NextRequest) {
     .select()
     .single()
 
-  if (error) return NextResponse.json({ error: 'Error al crear recordatorio.' }, { status: 500 })
+  if (error) return NextResponse.json({ error: t('Error al crear recordatorio.') }, { status: 500 })
   return NextResponse.json(data, { status: 201 })
 }

@@ -1,4 +1,3 @@
-import { ENTITY } from '@/lib/labels'
 import type { Metadata } from 'next'
 import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
@@ -7,8 +6,12 @@ import { ConsultoriosClient } from './consultorios-client'
 import { EventosClient } from '../eventos/eventos-client'
 import { getSystemConfig } from '@/lib/system-config'
 import { businessDayBounds, fechaCDMX } from '@/lib/domain/tiempo'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: ENTITY.Rooms }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('{Salas}') }
+}
 export const dynamic = 'force-dynamic'
 
 export default async function ConsultoriosAdminPage({
@@ -16,6 +19,7 @@ export default async function ConsultoriosAdminPage({
 }: {
   searchParams: Promise<Record<string, string>>
 }) {
+  const { t } = await getT()
   const profile = await requireRole(['superadmin', 'readonly'])
   const supabase = await createServerClient()
 
@@ -51,8 +55,8 @@ export default async function ConsultoriosAdminPage({
     <div className="flex flex-col gap-8">
       <div>
         <PageHeader
-          title={ENTITY.Rooms}
-          description={`Disponibilidad de ${ENTITY.rooms} por día.`}
+          title={t('{Salas}')}
+          description={t('Disponibilidad de {salas} por día.')}
         />
         <ConsultoriosClient
           viewDate={dateKey}
@@ -66,7 +70,7 @@ export default async function ConsultoriosAdminPage({
         />
       </div>
       <div>
-        <h2 className="text-base font-titulos font-semibold text-brand-text mb-4">Eventos</h2>
+        <h2 className="text-base font-titulos font-semibold text-brand-text mb-4">{t('Eventos')}</h2>
         <EventosClient
           events={eventsRes.data || []}
           rooms={(roomsRes.data || []) as Array<{ id: string; name: string; type: string }>}

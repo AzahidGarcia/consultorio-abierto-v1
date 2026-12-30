@@ -1,3 +1,5 @@
+import { SelectorIdioma } from '@/components/shared/selector-idioma'
+
 export default function AuthLayout({
   children,
 }: {
@@ -57,6 +59,7 @@ export default function AuthLayout({
 
       <div className="relative z-10 w-full max-w-md auth-card-enter">
         {children}
+        <SelectorIdioma className="mt-4 flex justify-center" />
       </div>
     </div>
   )

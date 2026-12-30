@@ -15,18 +15,20 @@ import { Link2, Copy, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
-import { formatMxn, formatDateTime } from '@/lib/utils'
+import { useT } from '@/lib/idiomas/cliente'
+import { marca, type Texto } from '@/lib/idiomas/nucleo'
 
 type Cobro = { id: string; amount: number; estado: string; url: string | null; created_at: string }
 
-const ESTADO: Record<string, string> = {
-  pendiente: 'Esperando pago',
-  pagado: 'Pagado',
-  fallido: 'No se pudo cobrar',
-  cancelado: 'Cancelado',
+const ESTADO: Record<string, Texto> = {
+  pendiente: marca('Esperando pago'),
+  pagado: marca('Pagado'),
+  fallido: marca('No se pudo cobrar'),
+  cancelado: marca('Cancelado'),
 }
 
 export function LigaDePago({ patientId, cuota }: { patientId: string; cuota: number }) {
+  const { t, formatMxn, formatDateTime } = useT()
   const [activo, setActivo] = React.useState(false)
   const [proveedor, setProveedor] = React.useState<string | null>(null)
   const [monto, setMonto] = React.useState(cuota > 0 ? String(cuota) : '')
@@ -58,7 +60,7 @@ export function LigaDePago({ patientId, cuota }: { patientId: string; cuota: num
   async function crear() {
     const valor = Number(monto)
     if (!Number.isFinite(valor) || valor < 1) {
-      toast.error('Escribe un monto válido.')
+      toast.error(t('Escribe un monto válido.'))
       return
     }
     setCreando(true)
@@ -69,11 +71,11 @@ export function LigaDePago({ patientId, cuota }: { patientId: string; cuota: num
         body: JSON.stringify({ patient_id: patientId, amount: valor }),
       })
       const json = await res.json()
-      if (!res.ok) { toast.error(json?.error || 'No se pudo crear la liga.'); return }
+      if (!res.ok) { toast.error(json?.error || t('No se pudo crear la liga.')); return }
       await copiar(json.url)
       await cargarCobros()
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setCreando(false)
     }
@@ -82,34 +84,34 @@ export function LigaDePago({ patientId, cuota }: { patientId: string; cuota: num
   async function copiar(url: string) {
     try {
       await navigator.clipboard.writeText(url)
-      toast.success('Liga copiada. Pégala en WhatsApp o en un correo.')
+      toast.success(t('Liga copiada. Pégala en WhatsApp o en un correo.'))
     } catch {
-      toast('Liga lista: cópiala de la lista de abajo.')
+      toast(t('Liga lista: cópiala de la lista de abajo.'))
     }
   }
 
   return (
     <div className="px-4 pb-4 flex flex-col gap-3 border-b border-brand-border">
       <p className="text-xs text-brand-muted">
-        Pago en línea con {proveedor}. El pago se registra solo cuando {proveedor} confirma que se pagó.
+        {t('Pago en línea con {proveedor}. El pago se registra solo cuando {proveedor} confirma que se pagó.', { proveedor: proveedor ?? '' })}
       </p>
       <div className="flex items-end gap-2">
         <div className="w-32">
-          <Input label="Monto (MXN)" type="number" min={1} value={monto} onChange={(e) => setMonto(e.target.value)} />
+          <Input label={t('Monto (MXN)')} type="number" min={1} value={monto} onChange={(e) => setMonto(e.target.value)} />
         </div>
         <Button size="sm" onClick={crear} disabled={creando}
           leftIcon={creando ? <Loader2 size={13} className="animate-spin" /> : <Link2 size={13} />}>
-          Crear liga de pago
+          {t('Crear liga de pago')}
         </Button>
       </div>
       {cobros.length > 0 && (
         <ul className="flex flex-col gap-1 text-xs">
           {cobros.slice(0, 5).map((c) => (
             <li key={c.id} className="flex items-center justify-between gap-2">
-              <span>{formatDateTime(c.created_at)} · {formatMxn(c.amount)} · {ESTADO[c.estado] ?? c.estado}</span>
+              <span>{formatDateTime(c.created_at)} · {formatMxn(c.amount)} · {ESTADO[c.estado] ? t(ESTADO[c.estado]) : c.estado}</span>
               {c.estado === 'pendiente' && c.url && (
                 <Button size="sm" variant="ghost" leftIcon={<Copy size={12} />} onClick={() => copiar(c.url!)}>
-                  Copiar liga
+                  {t('Copiar liga')}
                 </Button>
               )}
             </li>

@@ -5,10 +5,13 @@ import Link from 'next/link'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { crearPrimeraCuenta } from './actions'
+import { useT } from '@/lib/idiomas/cliente'
+import { Trans } from '@/lib/idiomas/trans'
 
 // Formulario de la primera cuenta de coordinación (solo aparece cuando
 // todavía no existe ninguna). La clave de instalación es CLAVE_INSTALACION.
 export function PrimeraCuentaForm() {
+  const { t } = useT()
   const [form, setForm] = React.useState({ clave: '', nombre: '', usuario: '', correo: '', contrasena: '' })
   const [error, setError] = React.useState<string | null>(null)
   const [enviando, setEnviando] = React.useState(false)
@@ -26,7 +29,7 @@ export function PrimeraCuentaForm() {
       if (r.ok) setListo(true)
       else setError(r.error)
     } catch {
-      setError('Error de conexión. Intenta de nuevo.')
+      setError(t('Error de conexión. Intenta de nuevo.'))
     } finally {
       setEnviando(false)
     }
@@ -35,8 +38,8 @@ export function PrimeraCuentaForm() {
   if (listo) {
     return (
       <div className="rounded-xl border border-brand-teal/30 bg-brand-teal/10 p-4 text-sm text-brand-text">
-        Cuenta creada. Entra con tu <strong>usuario</strong> y tu contraseña.
-        <div><Link href="/login" className="inline-block mt-3 underline text-brand-teal">Ir a iniciar sesión</Link></div>
+        <Trans texto={t('Cuenta creada. Entra con tu <1>usuario</1> y tu contraseña.')} partes={[<strong />]} />
+        <div><Link href="/login" className="inline-block mt-3 underline text-brand-teal">{t('Ir a iniciar sesión')}</Link></div>
       </div>
     )
   }
@@ -44,12 +47,12 @@ export function PrimeraCuentaForm() {
   return (
     <form onSubmit={enviar} className="flex flex-col gap-3">
       {error && <p role="alert" className="text-sm text-brand-red bg-brand-red/10 rounded-lg px-3 py-2">{error}</p>}
-      <Input label="Clave de instalación (CLAVE_INSTALACION)" type="password" autoComplete="off" required value={form.clave} onChange={cambiar('clave')} />
-      <Input label="Tu nombre" autoComplete="name" required value={form.nombre} onChange={cambiar('nombre')} />
-      <Input label="Usuario para entrar (ej. coordinacion)" autoComplete="username" required value={form.usuario} onChange={cambiar('usuario')} />
-      <Input label="Correo" type="email" autoComplete="email" required value={form.correo} onChange={cambiar('correo')} />
-      <Input label="Contraseña (mínimo 12 caracteres)" type="password" autoComplete="new-password" required minLength={12} value={form.contrasena} onChange={cambiar('contrasena')} />
-      <Button type="submit" disabled={enviando}>{enviando ? 'Creando…' : 'Crear cuenta de coordinación'}</Button>
+      <Input label={t('Clave de instalación (CLAVE_INSTALACION)')} type="password" autoComplete="off" required value={form.clave} onChange={cambiar('clave')} />
+      <Input label={t('Tu nombre')} autoComplete="name" required value={form.nombre} onChange={cambiar('nombre')} />
+      <Input label={t('Usuario para entrar (ej. coordinacion)')} autoComplete="username" required value={form.usuario} onChange={cambiar('usuario')} />
+      <Input label={t('Correo')} type="email" autoComplete="email" required value={form.correo} onChange={cambiar('correo')} />
+      <Input label={t('Contraseña (mínimo 12 caracteres)')} type="password" autoComplete="new-password" required minLength={12} value={form.contrasena} onChange={cambiar('contrasena')} />
+      <Button type="submit" disabled={enviando}>{enviando ? t('Creando…') : t('Crear cuenta de coordinación')}</Button>
     </form>
   )
 }

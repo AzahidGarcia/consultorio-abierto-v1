@@ -4,11 +4,16 @@ import { requireRole } from '@/lib/auth'
 import { PageHeader } from '@/components/layout/header'
 import { EventosClient } from '@/app/(calendario)/calendario/eventos-client'
 import { siteConfig } from '@/config/site'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Eventos' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Eventos') }
+}
 export const dynamic = 'force-dynamic'
 
 export default async function EventosTerapeutaPage() {
+  const { t } = await getT()
   await requireRole(['admin'])
   const supabase = await createServerClient()
 
@@ -28,8 +33,8 @@ export default async function EventosTerapeutaPage() {
   return (
     <div>
       <PageHeader
-        title="Eventos"
-        description={`Actividades y eventos de ${siteConfig.name}. Usa 'Solicitar evento' para pedir un nuevo evento a coordinación.`}
+        title={t('Eventos')}
+        description={t('Actividades y eventos de {nombre}. Usa \'Solicitar evento\' para pedir un nuevo evento a coordinación.', { nombre: siteConfig.name })}
       />
       <EventosClient
         events={(eventsRes.data ?? []) as never[]}

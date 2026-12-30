@@ -5,8 +5,10 @@ import { getProfile } from '@/lib/auth'
 import { logAction, extractRequestMeta } from '@/lib/audit'
 import { getSystemConfig } from '@/lib/system-config'
 import { registrarPago } from '@/lib/domain/pagos'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 const patchSchema = z.object({
   status: z.enum(['attended', 'no_show', 'confirmed', 'cancelled_free', 'cancelled_billed']).optional(),
@@ -19,20 +21,21 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { t } = await getT()
   const { id } = await params
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   let body: unknown
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = patchSchema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
 
   const supabase = await createServerClient()
@@ -43,10 +46,10 @@ export async function PATCH(
     .single()
 
   if (!before) {
-    return NextResponse.json({ error: 'No encontrado.' }, { status: 404 })
+    return NextResponse.json({ error: t('No encontrado.') }, { status: 404 })
   }
   if (profile.role === 'admin' && before.therapist_id !== profile.therapist_id) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   const update: Record<string, unknown> = {}
@@ -96,7 +99,7 @@ export async function PATCH(
     .select()
     .single()
   if (error || !after) {
-    return NextResponse.json({ error: GENERIC }, { status: 500 })
+    return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   }
 
   // Record cash payment when therapist marks attended with cash amount.

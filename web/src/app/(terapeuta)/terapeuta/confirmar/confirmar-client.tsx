@@ -1,7 +1,5 @@
 'use client'
 
-import { NICHO } from '@/config/nichos'
-import { ENTITY } from '@/lib/labels'
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { Check, X, Clock, AlertTriangle, FileText, ChevronDown, ChevronUp, CalendarDays } from 'lucide-react'
@@ -12,7 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalBody, ModalFooter } from '@/components/ui/modal'
 import { SessionStatusBadge } from '@/components/shared/status-badge'
 import { toast } from '@/components/ui/toast'
-import { formatDateTime, formatMxn } from '@/lib/utils'
+import { useT, useTInstalacion } from '@/lib/idiomas/cliente'
 
 interface Session {
   id: string
@@ -48,6 +46,8 @@ export function ConfirmarClient({
   tomorrowSessions?: Session[]
   noteMin?: number
 }) {
+  const { t, formatMxn, formatDateTime, tn } = useT()
+  const instalacion = useTInstalacion()
   const NOTE_MIN = noteMin
   const NOSHOW_NOTE_MIN = 10
   const router = useRouter()
@@ -87,7 +87,7 @@ export function ConfirmarClient({
   }
 
   const registerLater = () => {
-    toast.success(`${ENTITY.Session} confirmada. Puedes registrar el pago desde Mis Pagos.`)
+    toast.success(t('{Sesion} confirmada. Puedes registrar el pago desde Mis Pagos.'))
     closeModal()
   }
 
@@ -95,8 +95,8 @@ export function ConfirmarClient({
     if (!modal) return
     const minChars = modal.mode === 'noshow' ? NOSHOW_NOTE_MIN : NOTE_MIN
     if (modal.mode !== 'notes' && notes.trim().length < minChars) {
-      const label = modal.mode === 'noshow' ? 'La nota de motivo' : `La ${ENTITY.note}`
-      toast.error(`${label} debe tener al menos ${minChars} caracteres (actualmente ${notes.trim().length}).`)
+      const label = modal.mode === 'noshow' ? t('La nota de motivo') : t('La {nota}')
+      toast.error(t('{etiqueta} debe tener al menos {minChars} caracteres (actualmente {n}).', { etiqueta: label, minChars, n: notes.trim().length }))
       return
     }
 
@@ -119,7 +119,7 @@ export function ConfirmarClient({
       })
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        toast.error(j?.error || 'No se pudo actualizar.')
+        toast.error(j?.error || t('No se pudo actualizar.'))
         return
       }
 
@@ -131,15 +131,15 @@ export function ConfirmarClient({
       } else {
         toast.success(
           modal.mode === 'attend'
-            ? 'Asistencia confirmada.'
+            ? t('Asistencia confirmada.')
             : modal.mode === 'noshow'
-              ? 'No asistencia registrada.'
-              : 'Notas guardadas.',
+              ? t('No asistencia registrada.')
+              : t('Notas guardadas.'),
         )
         closeModal()
       }
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setLoading(null)
     }
@@ -149,17 +149,19 @@ export function ConfirmarClient({
     if (!modal) return
     const amount = Number(payAmount)
     if (!payAmount || amount <= 0) {
-      toast.error('Ingresa el monto del pago.')
+      toast.error(t('Ingresa el monto del pago.'))
       return
     }
     if (!modal.session.patient?.id) {
-      toast.error(`No se pudo identificar a ${ENTITY.patient}.`)
+      toast.error(t('No se pudo identificar a {persona}.'))
       return
     }
 
     const sessionFee = modal.session.patient?.session_fee ?? 0
     const feeMismatch = sessionFee > 0 && Math.abs(amount - sessionFee) > 0.01
-    const autoNote = `Pago ${payMethod === 'cash' ? 'efectivo' : 'transferencia'} — ${formatDateTime(modal.session.scheduled_at)}`
+    // Se guarda en la base y la lee coordinación: va en el idioma de la instalación
+    const fecha = instalacion.formatDateTime(modal.session.scheduled_at)
+    const autoNote = payMethod === 'cash' ? instalacion.t('Pago efectivo — {fecha}', { fecha }) : instalacion.t('Pago transferencia — {fecha}', { fecha })
 
     setSubmittingPay(true)
     try {
@@ -180,19 +182,19 @@ export function ConfirmarClient({
       })
 
       if (res.status === 409) {
-        toast.error(`Ya existe una solicitud de pago pendiente para esta ${ENTITY.session}.`)
+        toast.error(t('Ya existe una solicitud de pago pendiente para esta {sesion}.'))
         return
       }
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        toast.error(j?.error || 'No se pudo registrar el pago.')
+        toast.error(j?.error || t('No se pudo registrar el pago.'))
         return
       }
 
-      toast.success('Pago enviado a coordinación para aprobación.')
+      toast.success(t('Pago enviado a coordinación para aprobación.'))
       closeModal()
     } catch {
-      toast.error('Error de red.')
+      toast.error(t('Error de red.'))
     } finally {
       setSubmittingPay(false)
     }
@@ -205,7 +207,7 @@ export function ConfirmarClient({
     (s) => !['attended', 'no_show', 'cancelled', 'cancelled_free', 'cancelled_billed'].includes(s.status),
   )
   const pendingNotes = pendingSessions.filter(
-    (s) => !sessions.find((t) => t.id === s.id),
+    (s) => !sessions.find((item) => item.id === s.id),
   )
 
   const notesOk = (s: Session) =>
@@ -213,9 +215,9 @@ export function ConfirmarClient({
 
   const modalTitle = () => {
     if (!modal) return ''
-    if (modal.mode === 'noshow') return 'Registrar no asistencia'
-    if (modal.mode === 'notes') return ENTITY.Notes
-    return step === 'payment' ? 'Registrar pago' : 'Confirmar asistencia'
+    if (modal.mode === 'noshow') return t('Registrar no asistencia')
+    if (modal.mode === 'notes') return t('{Notas}')
+    return step === 'payment' ? t('Registrar pago') : t('Confirmar asistencia')
   }
 
   const sessionFee = modal?.session.patient?.session_fee ?? 0
@@ -228,7 +230,7 @@ export function ConfirmarClient({
       {todayPending.length > 0 && (
         <section>
           <h2 className="text-sm font-semibold text-brand-muted uppercase tracking-wide mb-3">
-            Hoy — por confirmar
+            {t('Hoy — por confirmar')}
           </h2>
           <div className="flex flex-col gap-3 stagger-list">
             {todayPending.map((s) => {
@@ -240,14 +242,14 @@ export function ConfirmarClient({
                     <div>
                       <p className="font-medium text-brand-text">{formatDateTime(s.scheduled_at)}</p>
                       <p className="text-sm text-brand-muted">
-                        {s.patient?.preferred_name || '—'} · {s.duration_minutes} min
+                        {t('{nombre} · {duration_minutes} min', { nombre: s.patient?.preferred_name || '—', duration_minutes: s.duration_minutes })}
                       </p>
                       <div className="mt-1 flex items-center gap-2">
                         <SessionStatusBadge status={s.status} />
                         {isFree ? (
-                          <Badge variant="purple">Gratuito</Badge>
+                          <Badge variant="purple">{t('Gratuito')}</Badge>
                         ) : (
-                          <Badge variant="teal">Cuota {formatMxn(fee)}</Badge>
+                          <Badge variant="teal">{t('Cuota {monto}', { monto: formatMxn(fee) })}</Badge>
                         )}
                       </div>
                     </div>
@@ -257,14 +259,14 @@ export function ConfirmarClient({
                         leftIcon={<Check size={15} />}
                         onClick={() => openModal(s, 'attend')}
                       >
-                        Asistió
+                        {t('Asistió')}
                       </Button>
                       <Button
                         variant="danger"
                         leftIcon={<X size={15} />}
                         onClick={() => openModal(s, 'noshow')}
                       >
-                        No asistió
+                        {t('No asistió')}
                       </Button>
                     </div>
                   </CardContent>
@@ -279,10 +281,10 @@ export function ConfirmarClient({
       {pendingNotes.length > 0 && (
         <section>
           <h2 className="text-sm font-semibold text-brand-orange uppercase tracking-wide mb-1 flex items-center gap-2">
-            <AlertTriangle size={14} /> {ENTITY.Notes} pendientes: pago congelado
+            <AlertTriangle size={14} />{' '}{t('{Notas} pendientes: pago congelado')}
           </h2>
           <p className="text-xs text-brand-muted mb-3">
-            Estas {ENTITY.sessions} tienen asistencia marcada pero les falta {ENTITY.note} ({NOTE_MIN}+ caracteres). El pago queda congelado hasta el corte del sábado.
+            {t('Estas {sesiones} tienen asistencia marcada pero les falta {nota} ({NOTE_MIN}+ caracteres). El pago queda congelado hasta el corte del sábado.', { NOTE_MIN })}
           </p>
           <div className="flex flex-col gap-3 stagger-list">
             {pendingNotes.map((s) => (
@@ -291,13 +293,13 @@ export function ConfirmarClient({
                   <div>
                     <p className="font-medium text-brand-text">{formatDateTime(s.scheduled_at)}</p>
                     <p className="text-sm text-brand-muted">
-                      {s.patient?.preferred_name || '—'} · {s.duration_minutes} min
+                      {t('{nombre} · {duration_minutes} min', { nombre: s.patient?.preferred_name || '—', duration_minutes: s.duration_minutes })}
                     </p>
                     <div className="mt-1 flex items-center gap-2">
                       <SessionStatusBadge status={s.status} />
-                      {s.late_cancel_charged && <Badge variant="warning">Cobro tardío</Badge>}
+                      {s.late_cancel_charged && <Badge variant="warning">{t('Cobro tardío')}</Badge>}
                       <span className="text-xs text-brand-muted">
-                        Notas: {s.session_notes ? s.session_notes.trim().length : 0}/{NOTE_MIN} chars
+                        {t('Notas: {n}/{minimo} chars', { n: s.session_notes ? s.session_notes.trim().length : 0, minimo: NOTE_MIN })}
                       </span>
                     </div>
                   </div>
@@ -306,7 +308,7 @@ export function ConfirmarClient({
                     leftIcon={<FileText size={14} />}
                     onClick={() => openModal(s, 'notes')}
                   >
-                    Completar notas
+                    {t('Completar notas')}
                   </Button>
                 </CardContent>
               </Card>
@@ -323,7 +325,7 @@ export function ConfirmarClient({
             className="flex items-center gap-2 text-sm text-brand-muted hover:text-brand-text transition-colors mb-3"
           >
             {showPast ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-            Hoy ya registradas ({todayFinalized.length})
+            {t('Hoy ya registradas ({n})', { n: todayFinalized.length })}
           </button>
           {showPast && (
             <div className="flex flex-col gap-3 stagger-list">
@@ -333,22 +335,22 @@ export function ConfirmarClient({
                     <div>
                       <p className="font-medium text-brand-text">{formatDateTime(s.scheduled_at)}</p>
                       <p className="text-sm text-brand-muted">
-                        {s.patient?.preferred_name || '—'} · {s.duration_minutes} min
+                        {t('{nombre} · {duration_minutes} min', { nombre: s.patient?.preferred_name || '—', duration_minutes: s.duration_minutes })}
                       </p>
                       <div className="mt-1 flex items-center gap-2">
                         <SessionStatusBadge status={s.status} />
                         {notesOk(s) ? (
-                          <Badge variant="success">Notas ✓</Badge>
+                          <Badge variant="success">{t('Notas ✓')}</Badge>
                         ) : !['cancelled', 'cancelled_free', 'cancelled_billed'].includes(s.status) ? (
-                          <Badge variant="warning">Sin notas</Badge>
+                          <Badge variant="warning">{t('Sin notas')}</Badge>
                         ) : null}
-                        {s.late_cancel_charged && <Badge variant="warning">Cobro tardío</Badge>}
+                        {s.late_cancel_charged && <Badge variant="warning">{t('Cobro tardío')}</Badge>}
                       </div>
                     </div>
                     {!['cancelled', 'cancelled_free', 'cancelled_billed'].includes(s.status) && (
                       <Button size="sm" variant="ghost" leftIcon={<FileText size={13} />}
                         onClick={() => openModal(s, 'notes')}>
-                        {notesOk(s) ? 'Editar notas' : 'Agregar notas'}
+                        {notesOk(s) ? t('Editar notas') : t('Agregar notas')}
                       </Button>
                     )}
                   </CardContent>
@@ -363,7 +365,7 @@ export function ConfirmarClient({
         <Card>
           <CardContent className="py-12 text-center text-brand-muted flex flex-col items-center gap-2">
             <Clock size={32} className="text-brand-muted/50" />
-            <p>No tienes {ENTITY.sessions} pendientes hoy ni notas por completar.</p>
+            <p>{t('No tienes {sesiones} pendientes hoy ni notas por completar.')}</p>
           </CardContent>
         </Card>
       )}
@@ -373,8 +375,7 @@ export function ConfirmarClient({
         <section>
           <h2 className="text-sm font-semibold text-brand-muted uppercase tracking-wide mb-3 flex items-center gap-2">
             <CalendarDays size={14} />
-            Mañana: {tomorrowSessions.length} {tomorrowSessions.length === 1 ? ENTITY.session : ENTITY.sessions}
-          </h2>
+            {tn(tomorrowSessions.length, 'Mañana: {n} {sesion}', 'Mañana: {n} {sesiones}')}</h2>
           <div className="flex flex-col gap-2 stagger-list">
             {tomorrowSessions.map((s) => {
               const fee = s.patient?.session_fee || 0
@@ -385,16 +386,16 @@ export function ConfirmarClient({
                     <div>
                       <p className="font-medium text-brand-text text-sm">{formatDateTime(s.scheduled_at)}</p>
                       <p className="text-xs text-brand-muted">
-                        {s.patient?.preferred_name || '—'} · {s.duration_minutes} min
+                        {t('{nombre} · {duration_minutes} min', { nombre: s.patient?.preferred_name || '—', duration_minutes: s.duration_minutes })}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
                       {isFree ? (
-                        <Badge variant="purple">Gratuito</Badge>
+                        <Badge variant="purple">{t('Gratuito')}</Badge>
                       ) : (
-                        <Badge variant="teal">Cuota {formatMxn(fee)}</Badge>
+                        <Badge variant="teal">{t('Cuota {monto}', { monto: formatMxn(fee) })}</Badge>
                       )}
-                      <Badge variant="info">Mañana</Badge>
+                      <Badge variant="info">{t('Mañana')}</Badge>
                     </div>
                   </CardContent>
                 </Card>
@@ -415,10 +416,10 @@ export function ConfirmarClient({
               <>
                 <div className="p-3 rounded-xl bg-brand-surface-2 text-sm">
                   <p className="font-medium text-brand-text">{modal.session.patient?.preferred_name || '—'}</p>
-                  <p className="text-brand-muted">{formatDateTime(modal.session.scheduled_at)} · {modal.session.duration_minutes} min</p>
+                  <p className="text-brand-muted">{t('{fecha} · {duration_minutes} min', { fecha: formatDateTime(modal.session.scheduled_at), duration_minutes: modal.session.duration_minutes })}</p>
                   {step === 'payment' && (
                     <p className="text-xs text-brand-green mt-1 flex items-center gap-1">
-                      <Check size={11} /> Asistencia confirmada
+                      <Check size={11} />{' '}{t('Asistencia confirmada')}
                     </p>
                   )}
                 </div>
@@ -430,18 +431,18 @@ export function ConfirmarClient({
                       <Textarea
                         label={
                           modal.mode === 'notes'
-                            ? ENTITY.Notes
+                            ? t('{Notas}')
                             : modal.mode === 'noshow'
-                              ? `Nota de motivo * (mín. ${NOSHOW_NOTE_MIN} caracteres)`
-                              : `${ENTITY.Notes} * (mín. ${NOTE_MIN} caracteres)`
+                              ? t('Nota de motivo * (mín. {NOSHOW_NOTE_MIN} caracteres)', { NOSHOW_NOTE_MIN })
+                              : t('{Notas} * (mín. {NOTE_MIN} caracteres)', { NOTE_MIN })
                         }
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         rows={modal.mode === 'noshow' ? 3 : 5}
                         placeholder={
                           modal.mode === 'noshow'
-                            ? 'Motivo de la inasistencia…'
-                            : `Temas abordados en la ${ENTITY.session}, avance del ${NICHO.terminos.proceso}, observaciones relevantes…`
+                            ? t('Motivo de la inasistencia…')
+                            : t('Temas abordados en la {sesion}, avance del {proceso}, observaciones relevantes…')
                         }
                       />
                       {modal.mode !== 'notes' && (
@@ -450,16 +451,15 @@ export function ConfirmarClient({
                             ? 'text-brand-green'
                             : 'text-brand-muted'
                         }`}>
-                          {notes.trim().length} / {modal.mode === 'noshow' ? NOSHOW_NOTE_MIN : NOTE_MIN} caracteres mínimos
-                          {notes.trim().length >= (modal.mode === 'noshow' ? NOSHOW_NOTE_MIN : NOTE_MIN) ? ' ✓' : ''}
-                        </p>
+                          {t('{n} / {minimo} caracteres mínimos', { n: notes.trim().length, minimo: modal.mode === 'noshow' ? NOSHOW_NOTE_MIN : NOTE_MIN })}
+                          {notes.trim().length >= (modal.mode === 'noshow' ? NOSHOW_NOTE_MIN : NOTE_MIN) ? ' ✓' : ''}</p>
                       )}
                     </div>
 
                     {modal.mode === 'noshow' && (
                       <div className="p-3 rounded-xl border border-brand-border">
                         <p className="text-xs text-brand-muted mb-2">
-                          {`Regla: ${ENTITY.patient} debe cancelar con mínimo 2 días de anticipación.`}
+                          {t('Regla: {persona} debe cancelar con mínimo 2 días de anticipación.')}
                         </p>
                         <label className="flex items-center gap-3 cursor-pointer">
                           <input
@@ -469,7 +469,7 @@ export function ConfirmarClient({
                             className="w-4 h-4 rounded border-brand-border accent-brand-teal"
                           />
                           <span className="text-sm text-brand-text">
-                            Cobrar el 100% de la consulta por cancelación tardía
+                            {t('Cobrar el 100% de la {sesion} por cancelación tardía')}
                             {modal.session.patient?.session_fee
                               ? ` (${formatMxn(modal.session.patient.session_fee)})`
                               : ''}
@@ -477,7 +477,7 @@ export function ConfirmarClient({
                         </label>
                         {lateCancelCharged && (
                           <p className="text-xs text-brand-muted mt-2">
-                            Se marcará la {ENTITY.session} para cobro. Coordinación registrará el pago cuando lo reciba.
+                            {t('Se marcará la {sesion} para cobro. Coordinación registrará el pago cuando lo reciba.')}
                           </p>
                         )}
                       </div>
@@ -485,7 +485,7 @@ export function ConfirmarClient({
 
                     {modal.mode === 'attend' && !modal.session.patient?.is_free_tier && (
                       <p className="text-xs text-brand-muted">
-                        El siguiente paso registra el pago. Si ya fue registrado antes, puedes cerrar directamente.
+                        {t('El siguiente paso registra el pago. Si ya fue registrado antes, puedes cerrar directamente.')}
                       </p>
                     )}
                   </>
@@ -496,8 +496,7 @@ export function ConfirmarClient({
                   <>
                     {sessionFee > 0 && (
                       <p className="text-sm text-brand-muted">
-                        Cuota configurada:{' '}
-                        <span className="font-medium text-brand-text">{formatMxn(sessionFee)}</span>
+                        {t('Cuota configurada:')}{' '}<span className="font-medium text-brand-text">{formatMxn(sessionFee)}</span>
                       </p>
                     )}
 
@@ -513,14 +512,14 @@ export function ConfirmarClient({
                               : 'border-brand-border text-brand-muted hover:border-brand-teal/50'
                           }`}
                         >
-                          {m === 'cash' ? 'Efectivo' : 'Transferencia'}
+                          {m === 'cash' ? t('Efectivo') : t('Transferencia')}
                         </button>
                       ))}
                     </div>
 
                     <Input
                       type="number"
-                      label="Monto (MXN)"
+                      label={t('Monto (MXN)')}
                       min="0.01"
                       step="0.01"
                       value={payAmount}
@@ -532,17 +531,17 @@ export function ConfirmarClient({
                       <div className="p-3 rounded-xl bg-brand-orange/10 border border-brand-orange/30 flex gap-2 text-sm">
                         <AlertTriangle size={14} className="text-brand-orange shrink-0 mt-0.5" />
                         <p className="text-brand-orange">
-                          Difiere de la cuota configurada ({formatMxn(sessionFee)}). Coordinación lo verá al aprobar.
+                          {t('Difiere de la cuota configurada ({monto}). Coordinación lo verá al aprobar.', { monto: formatMxn(sessionFee) })}
                         </p>
                       </div>
                     )}
 
                     <Textarea
-                      label="Nota para coordinación (opcional)"
+                      label={t('Nota para coordinación (opcional)')}
                       value={payNotes}
                       onChange={(e) => setPayNotes(e.target.value)}
                       rows={2}
-                      placeholder="Ej. pagó con tarjeta, pendiente comprobante…"
+                      placeholder={t('Ej. pagó con tarjeta, pendiente comprobante…')}
                     />
                   </>
                 )}
@@ -553,7 +552,7 @@ export function ConfirmarClient({
             {step === 'session' ? (
               <>
                 <Button variant="ghost" onClick={closeModal} disabled={!!loading}>
-                  Cancelar
+                  {t('Cancelar')}
                 </Button>
                 <Button
                   onClick={submitSession}
@@ -566,23 +565,23 @@ export function ConfirmarClient({
                   variant={modal?.mode === 'noshow' ? 'danger' : 'default'}
                 >
                   {modal?.mode === 'attend'
-                    ? (modal.session.patient?.is_free_tier ? 'Confirmar asistencia' : 'Continuar')
+                    ? (modal.session.patient?.is_free_tier ? t('Confirmar asistencia') : t('Continuar'))
                     : modal?.mode === 'noshow'
-                      ? 'Registrar no asistencia'
-                      : 'Guardar notas'}
+                      ? t('Registrar no asistencia')
+                      : t('Guardar notas')}
                 </Button>
               </>
             ) : (
               <>
                 <Button variant="outline" onClick={registerLater} disabled={submittingPay}>
-                  Registrar después
+                  {t('Registrar después')}
                 </Button>
                 <Button
                   onClick={submitPayment}
                   loading={submittingPay}
                   disabled={submittingPay}
                 >
-                  Registrar pago
+                  {t('Registrar pago')}
                 </Button>
               </>
             )}

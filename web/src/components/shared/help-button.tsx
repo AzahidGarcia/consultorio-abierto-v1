@@ -4,12 +4,14 @@ import * as React from 'react'
 import { usePathname } from 'next/navigation'
 import { HelpCircle, X } from 'lucide-react'
 import { getHelpArticle } from '@/lib/help-content'
+import { useT } from '@/lib/idiomas/cliente'
 
 interface Props {
   role: 'superadmin' | 'readonly' | 'admin'
 }
 
 export function HelpButton({ role }: Props) {
+  const { t } = useT()
   const pathname = usePathname()
   const [open, setOpen] = React.useState(false)
 
@@ -20,7 +22,7 @@ export function HelpButton({ role }: Props) {
     <>
       <button
         type="button"
-        aria-label="Ayuda"
+        aria-label={t('Ayuda')}
         onClick={() => setOpen(true)}
         className="fixed bottom-24 right-4 z-40 flex items-center justify-center w-10 h-10 rounded-full bg-brand-surface border border-brand-border shadow-lg text-brand-muted hover:text-brand-teal hover:border-brand-teal/40 transition-colors md:bottom-8 md:right-8"
       >
@@ -31,7 +33,7 @@ export function HelpButton({ role }: Props) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={article.title}
+          aria-label={t(article.title)}
           className="fixed inset-0 z-50 flex items-end justify-end p-4 md:p-8"
           onClick={() => setOpen(false)}
         >
@@ -42,11 +44,11 @@ export function HelpButton({ role }: Props) {
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2 text-brand-teal">
                 <HelpCircle size={16} />
-                <h3 className="font-semibold text-sm">{article.title}</h3>
+                <h3 className="font-semibold text-sm">{t(article.title)}</h3>
               </div>
               <button
                 type="button"
-                aria-label="Cerrar ayuda"
+                aria-label={t('Cerrar ayuda')}
                 onClick={() => setOpen(false)}
                 className="text-brand-muted hover:text-brand-text transition-colors shrink-0"
               >
@@ -55,7 +57,7 @@ export function HelpButton({ role }: Props) {
             </div>
 
             <p className="text-sm text-brand-muted leading-relaxed">
-              {article.summary}
+              {t(article.summary)}
             </p>
 
             {article.tips.length > 0 && (
@@ -65,7 +67,7 @@ export function HelpButton({ role }: Props) {
                     <span className="shrink-0 mt-0.5 w-4 h-4 rounded-full bg-brand-teal/15 text-brand-teal flex items-center justify-center text-[9px] font-bold">
                       {i + 1}
                     </span>
-                    {tip}
+                    {t(tip)}
                   </li>
                 ))}
               </ul>

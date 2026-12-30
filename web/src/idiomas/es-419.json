@@ -1,0 +1,33 @@
+{
+  "Academia de tutorías: regularización, preparación de exámenes e idiomas, presencial o en línea.": "Academia de tutorías: nivelación, preparación de exámenes e idiomas, presencial o en línea.",
+  "Acompañamos procesos terapéuticos con profesionales con cédula, en consulta presencial o en línea, con horarios flexibles.": "Acompañamos procesos terapéuticos con profesionales con cédula profesional, en consulta presencial o en línea, con horarios flexibles.",
+  "Alta y gestión de {salas}. Cada registro tiene nombre, tipo y configuración de capacidad.": "Registro y gestión de {salas}. Cada registro tiene nombre, tipo y configuración de capacidad.",
+  "Alta {fecha} · {Profesional}: {therapistName}||registro": "Registro {fecha} · {Profesional}: {therapistName}",
+  "Alta {fecha} · {n} {persona} en atención||registro": {
+    "one": "Registro {fecha} · {n} {persona} en atención",
+    "other": "Registro {fecha} · {n} {personas} en atención"
+  },
+  "Alta {fecha}||registro": "Registro {fecha}",
+  "Alta||registro": "Registro",
+  "Copiar liga": "Copiar enlace",
+  "Crear liga de pago": "Crear enlace de pago",
+  "Cédula": "Cédula profesional",
+  "Documentos de alta||registro": "Documentos de ingreso",
+  "Fecha de alta||registro": "Fecha de registro",
+  "Fuente de alta||registro": "Fuente de registro",
+  "Incluso con capacidad ilimitada, nadie del equipo puede tener dos {sesiones} encimadas.": "Incluso con capacidad ilimitada, nadie del equipo puede tener dos {sesiones} superpuestas.",
+  "Indica a qué {sesion} corresponde (fecha) para que coordinación pueda ligarlo.": "Indica a qué {sesion} corresponde (fecha) para que coordinación pueda vincularlo.",
+  "La solicitud pasa a coordinación para aprobación. El registro se crea hasta que coordinación apruebe.": "La solicitud pasa a coordinación para aprobación. El registro se crea solo cuando coordinación apruebe.",
+  "Liga copiada. Pégala en WhatsApp o en un correo.": "Enlace copiado. Pégalo en WhatsApp o en un correo.",
+  "Liga lista: cópiala de la lista de abajo.": "Enlace listo: cópialo de la lista de abajo.",
+  "No se hizo ningún cargo. Puedes volver a abrir la liga que te enviaron para intentarlo otra vez, o escribir a {contactEmail} si necesitas ayuda.": "No se hizo ningún cargo. Puedes volver a abrir el enlace que te enviaron para intentarlo otra vez, o escribir a {contactEmail} si necesitas ayuda.",
+  "No se pudo crear la liga.": "No se pudo crear el enlace.",
+  "Ofrecemos procesos terapéuticos con cuotas que se ajustan a cada situación, con profesionales con cédula y un trato respetuoso desde el primer mensaje.": "Ofrecemos procesos terapéuticos con cuotas que se ajustan a cada situación, con profesionales con cédula profesional y un trato respetuoso desde el primer mensaje.",
+  "Pago posible sin ligar": "Pago posible sin vincular",
+  "Regularización": "Nivelación",
+  "Sala de juntas": "Sala de reuniones",
+  "Sin {sesion} asociada: el pago se atribuye a {persona} pero no queda ligado a ninguna {sesion}. Esto puede generar discrepancias en el corte semanal de coordinación.": "Sin {sesion} asociada: el pago se atribuye a {persona} pero no queda vinculado a ninguna {sesion}. Esto puede generar discrepancias en el corte semanal de coordinación.",
+  "Sin {sesion}: el pago queda sin ligar y puede crear discrepancias en el corte de coordinación.": "Sin {sesion}: el pago queda sin vincular y puede crear discrepancias en el corte de coordinación.",
+  "alta {fecha}||registro": "registro {fecha}",
+  "tutorías y regularización||nicho": "tutorías y nivelación"
+}

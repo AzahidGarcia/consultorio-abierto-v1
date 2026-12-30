@@ -4,10 +4,12 @@ import * as React from 'react'
 import * as RTooltip from '@radix-ui/react-tooltip'
 import { HelpCircle } from 'lucide-react'
 import { GLOSSARY } from '@/lib/labels'
+import { useT } from '@/lib/idiomas/cliente'
+import type { Texto } from '@/lib/idiomas/nucleo'
 
 interface GlossaryItem {
-  term: string
-  definition: string
+  term: Texto
+  definition: Texto
 }
 
 interface HelpTooltipProps {
@@ -17,13 +19,14 @@ interface HelpTooltipProps {
 }
 
 export function HelpTooltip({ items, title, side = 'top' }: HelpTooltipProps) {
+  const { t } = useT()
   return (
     <RTooltip.Provider delayDuration={300}>
       <RTooltip.Root>
         <RTooltip.Trigger asChild>
           <button
             type="button"
-            aria-label="Ayuda"
+            aria-label={t('Ayuda')}
             className="inline-flex items-center justify-center rounded-full text-brand-muted hover:text-brand-teal transition-colors focus:outline-none focus:ring-1 focus:ring-brand-teal"
           >
             <HelpCircle size={14} />
@@ -42,9 +45,9 @@ export function HelpTooltip({ items, title, side = 'top' }: HelpTooltipProps) {
             )}
             <ul className="space-y-1.5">
               {items.map((item) => (
-                <li key={item.term} className="leading-relaxed">
-                  <span className="font-medium text-brand-text">{item.term}:</span>{' '}
-                  <span className="text-brand-muted">{item.definition}</span>
+                <li key={t(item.term)} className="leading-relaxed">
+                  <span className="font-medium text-brand-text">{t(item.term)}:</span>{' '}
+                  <span className="text-brand-muted">{t(item.definition)}</span>
                 </li>
               ))}
             </ul>

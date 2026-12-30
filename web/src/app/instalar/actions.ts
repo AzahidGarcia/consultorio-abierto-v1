@@ -7,6 +7,8 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { existeCoordinacion } from '@/lib/instalacion'
 import { rateLimit } from '@/lib/rate-limit'
 import { logAction } from '@/lib/audit'
+import { getT } from '@/lib/idiomas/servidor'
+import { marcaTexto } from '@/lib/idiomas/nucleo'
 
 // ============================================================
 // Crear la PRIMERA cuenta de coordinación (superadmin) desde /instalar.
@@ -22,12 +24,12 @@ import { logAction } from '@/lib/audit'
 const LARGO_MINIMO = 12
 
 const esquema = z.object({
-  clave:      z.string().min(1, 'Escribe la clave de instalación.').max(200),
-  nombre:     z.string().trim().min(2, 'Escribe tu nombre.').max(120),
+  clave:      z.string().min(1, marcaTexto('Escribe la clave de instalación.')).max(200),
+  nombre:     z.string().trim().min(2, marcaTexto('Escribe tu nombre.')).max(120),
   usuario:    z.string().trim().toLowerCase().min(2).max(60)
-                .regex(/^[a-z0-9_.-]+$/, 'Usuario: solo letras minúsculas, números, guiones y puntos.'),
-  correo:     z.string().trim().toLowerCase().email('Correo inválido.').max(160),
-  contrasena: z.string().min(LARGO_MINIMO, `La contraseña debe tener al menos ${LARGO_MINIMO} caracteres.`).max(200),
+                .regex(/^[a-z0-9_.-]+$/, marcaTexto('Usuario: solo letras minúsculas, números, guiones y puntos.')),
+  correo:     z.string().trim().toLowerCase().email(marcaTexto('Correo inválido.')).max(160),
+  contrasena: z.string().min(LARGO_MINIMO, marcaTexto('La contraseña debe tener al menos {n} caracteres.')).max(200),
 })
 
 // Compara en tiempo constante. Se comparan los hash (siempre de 32 bytes)
@@ -43,25 +45,26 @@ export type ResultadoPrimeraCuenta = { ok: true } | { ok: false; error: string }
 export async function crearPrimeraCuenta(input: {
   clave: string; nombre: string; usuario: string; correo: string; contrasena: string
 }): Promise<ResultadoPrimeraCuenta> {
+  const { t } = await getT()
   // 5 intentos cada 15 minutos por IP: frena a quien intente adivinar la clave
   const ip = (await headers()).get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'desconocida'
   if (!rateLimit({ key: `instalar:${ip}`, max: 5, windowMs: 15 * 60_000 }).ok) {
-    return { ok: false, error: 'Demasiados intentos. Espera 15 minutos.' }
+    return { ok: false, error: t('Demasiados intentos. Espera 15 minutos.') }
   }
 
   const claveReal = String(process.env.CLAVE_INSTALACION ?? '').trim()
   if (!claveReal) {
-    return { ok: false, error: 'Falta la variable CLAVE_INSTALACION en tu hosting. Defínela y vuelve a desplegar.' }
+    return { ok: false, error: t('Falta la variable CLAVE_INSTALACION en tu hosting. Defínela y vuelve a desplegar.') }
   }
 
   const datos = esquema.safeParse(input)
-  if (!datos.success) return { ok: false, error: datos.error.issues[0]?.message ?? 'Datos inválidos.' }
-  if (!claveCorrecta(datos.data.clave.trim(), claveReal)) return { ok: false, error: 'La clave de instalación no coincide.' }
+  if (!datos.success) return { ok: false, error: t(datos.error.issues[0]?.message ?? 'Datos inválidos.', { n: LARGO_MINIMO }) }
+  if (!claveCorrecta(datos.data.clave.trim(), claveReal)) return { ok: false, error: t('La clave de instalación no coincide.') }
 
   // Se revisa otra vez justo antes de crear: si ya hay coordinación, no se permite
   const hay = await existeCoordinacion()
-  if (hay === null) return { ok: false, error: 'No se pudo revisar la base de datos. Revisa la lista de verificación.' }
-  if (hay) return { ok: false, error: 'Ya existe una cuenta de coordinación. Entra desde /login.' }
+  if (hay === null) return { ok: false, error: t('No se pudo revisar la base de datos. Revisa la lista de verificación.') }
+  if (hay) return { ok: false, error: t('Ya existe una cuenta de coordinación. Entra desde /login.') }
 
   const admin = createAdminClient()
   const { data: creado, error: errAuth } = await admin.auth.admin.createUser({
@@ -73,7 +76,7 @@ export async function crearPrimeraCuenta(input: {
   if (errAuth || !creado?.user) {
     console.error('[instalar] auth:', errAuth?.message)
     const duplicado = errAuth?.message?.toLowerCase().includes('already')
-    return { ok: false, error: duplicado ? 'Ya existe una cuenta con ese correo en Supabase.' : 'No se pudo crear la cuenta.' }
+    return { ok: false, error: duplicado ? t('Ya existe una cuenta con ese correo en Supabase.') : t('No se pudo crear la cuenta.') }
   }
 
   const { error: errPerfil } = await admin.from('profiles').upsert({
@@ -89,7 +92,7 @@ export async function crearPrimeraCuenta(input: {
   if (errPerfil) {
     console.error('[instalar] perfil:', errPerfil.message)
     await admin.auth.admin.deleteUser(creado.user.id)
-    return { ok: false, error: errPerfil.message.includes('username') ? 'Ese usuario ya existe.' : 'No se pudo crear el perfil.' }
+    return { ok: false, error: errPerfil.message.includes('username') ? t('Ese usuario ya existe.') : t('No se pudo crear el perfil.') }
   }
 
   await logAction({

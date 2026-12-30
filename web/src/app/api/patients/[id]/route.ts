@@ -1,4 +1,3 @@
-import { ENTITY } from '@/lib/labels'
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
@@ -6,17 +5,20 @@ import { getProfile } from '@/lib/auth'
 import { logAction, extractRequestMeta } from '@/lib/audit'
 import { patientPhone, patientAgeRange, patientSessionFee, patientEmergencyPhone } from '@/lib/validation/patient-fields'
 import { safeDbError } from '@/lib/log'
+import { getT } from '@/lib/idiomas/servidor'
+import { marca } from '@/lib/idiomas/nucleo'
 
-const GENERIC = 'No se pudo procesar la solicitud.'
+const GENERIC = marca('No se pudo procesar la solicitud.')
 
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { t } = await getT()
   const { id } = await params
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   const supabase = await createServerClient()
 
@@ -28,7 +30,7 @@ export async function GET(
     .eq('id', id)
     .single()
   if (error || !patient) {
-    return NextResponse.json({ error: 'No encontrado.' }, { status: 404 })
+    return NextResponse.json({ error: t('No encontrado.') }, { status: 404 })
   }
 
   // Therapists can only see their own patients.
@@ -36,7 +38,7 @@ export async function GET(
     profile.role === 'admin' &&
     patient.therapist_id !== profile.therapist_id
   ) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   const [{ data: sessions }, { data: payments }, { data: approvals }] =
@@ -103,26 +105,27 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { t } = await getT()
   const { id } = await params
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   let body: unknown
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
 
   // Therapists can only update therapist_notes on their own patients
   if (profile.role === 'admin') {
     if (!profile.therapist_id) {
-      return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+      return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
     }
     const notesParsed = therapistNoteSchema.safeParse(body)
     if (!notesParsed.success) {
-      return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+      return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
     }
     const supabase = await createServerClient()
     const { data: patient } = await supabase
@@ -131,7 +134,7 @@ export async function PATCH(
       .eq('id', id)
       .single()
     if (!patient || patient.therapist_id !== profile.therapist_id) {
-      return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+      return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
     }
     const adminPatch: Record<string, unknown> = {}
     if (notesParsed.data.therapist_notes !== undefined) adminPatch.therapist_notes = notesParsed.data.therapist_notes
@@ -144,20 +147,20 @@ export async function PATCH(
       .select()
       .single()
     if (error || !updated) {
-      return NextResponse.json({ error: GENERIC }, { status: 500 })
+      return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
     }
     return NextResponse.json(updated)
   }
 
   if (profile.role !== 'superadmin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
   const parsed = patchSchema.safeParse(body)
   if (!parsed.success) {
     console.error('[PATCH /api/patients/:id] validation failed:', parsed.error.issues)
     const first = parsed.error.issues[0]
     const field = first?.path.join('.') || 'campo'
-    return NextResponse.json({ error: `Datos inválidos: ${field}.` }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos: {campo}.', { campo: field }) }, { status: 400 })
   }
 
   const supabase = await createServerClient()
@@ -167,7 +170,7 @@ export async function PATCH(
     const { data: th } = await supabase
       .from('therapists').select('status').eq('id', parsed.data.therapist_id).single()
     if (!th || th.status !== 'active') {
-      return NextResponse.json({ error: `El registro de ${ENTITY.therapist} seleccionado no está activo.` }, { status: 400 })
+      return NextResponse.json({ error: t('El registro de {profesional} seleccionado no está activo.') }, { status: 400 })
     }
   }
 
@@ -177,7 +180,7 @@ export async function PATCH(
     .eq('id', id)
     .single()
   if (!before) {
-    return NextResponse.json({ error: 'No encontrado.' }, { status: 404 })
+    return NextResponse.json({ error: t('No encontrado.') }, { status: 404 })
   }
 
   const patch: Record<string, unknown> = { ...parsed.data }
@@ -196,12 +199,12 @@ export async function PATCH(
   if (error || !after) {
     console.error('[PATCH /api/patients/:id] update failed:', JSON.stringify(safeDbError(error)))
     if (error?.code === '23505' && error.message?.includes('phone')) {
-      return NextResponse.json({ error: 'El número de teléfono ya está registrado en el sistema.' }, { status: 409 })
+      return NextResponse.json({ error: t('El número de teléfono ya está registrado en el sistema.') }, { status: 409 })
     }
     if (error?.code === '23514') {
-      return NextResponse.json({ error: 'Uno de los campos supera el límite permitido.' }, { status: 400 })
+      return NextResponse.json({ error: t('Uno de los campos supera el límite permitido.') }, { status: 400 })
     }
-    return NextResponse.json({ error: GENERIC }, { status: 500 })
+    return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   }
 
   // §G: auto-mark onboarding complete when both required docs are present.

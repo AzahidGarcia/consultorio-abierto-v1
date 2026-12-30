@@ -1,12 +1,15 @@
-import { ENTITY } from '@/lib/labels'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
 import { AdminPatientDetailClient } from './admin-patient-detail-client'
+import { getT } from '@/lib/idiomas/servidor'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: `Detalle de ${ENTITY.patient}` }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Detalle de {persona}') }
+}
 
 export default async function PatientPage({
   params,

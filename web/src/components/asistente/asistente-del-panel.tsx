@@ -13,11 +13,13 @@
 
 import { leerConfigAsistente } from '@/lib/asistente/nucleo'
 import { sugerenciasAsistente } from '@/lib/asistente/contexto'
+import { getT } from '@/lib/idiomas/servidor'
 import type { UserRole } from '@/types/database'
 import { Asistente } from './asistente'
 
-export function AsistenteDelPanel({ rol }: { rol: UserRole }) {
-  const config = leerConfigAsistente(process.env)
+export async function AsistenteDelPanel({ rol }: { rol: UserRole }) {
+  const { t } = await getT()
+  const config = leerConfigAsistente(process.env, t)
   const esAdministracion = rol === 'superadmin'
   if (!config.listo && !esAdministracion) return null
 
@@ -26,7 +28,7 @@ export function AsistenteDelPanel({ rol }: { rol: UserRole }) {
       activo={config.listo}
       procesoLocal={config.local}
       aviso={esAdministracion ? config.aviso : null}
-      sugerencias={sugerenciasAsistente(rol)}
+      sugerencias={sugerenciasAsistente(rol, t)}
     />
   )
 }

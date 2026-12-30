@@ -6,6 +6,7 @@ import {
   BUSINESS_TIMEZONE, BUSINESS_UTC_OFFSET, SLOT_STEP,
   businessDayBounds, businessHours, dayOfWeek, minutesSince, slotIso, slotLabel,
 } from '@/lib/availability'
+import { getT } from '@/lib/idiomas/servidor'
 
 // Minutos = "minutos desde la medianoche en CDMX" de la fecha pedida
 // (ver lib/availability.ts). El horario sale de system_config.
@@ -19,9 +20,10 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
 
   const { id: roomId } = await params
@@ -31,7 +33,7 @@ export async function GET(
   const { data: room } = await supabase.from('rooms').select('type, unlimited_capacity').eq('id', roomId).single()
   if (profile.role === 'calendar') {
     if (!room || room.type === 'consultorio') {
-      return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+      return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
     }
   }
 
@@ -44,7 +46,7 @@ export async function GET(
   const duration = Math.max(15, Math.min(240, Number(durationRaw) || 50))
 
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    return NextResponse.json({ error: 'Parámetro date requerido (YYYY-MM-DD).' }, { status: 400 })
+    return NextResponse.json({ error: t('Parámetro date requerido (YYYY-MM-DD).') }, { status: 400 })
   }
 
   // Horario de atención configurable y límites del día en CDMX

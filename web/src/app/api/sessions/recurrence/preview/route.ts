@@ -1,10 +1,11 @@
-import { ENTITY } from '@/lib/labels'
+import { DIA_CORTO } from '@/lib/labels'
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
 import { getSystemConfig } from '@/lib/system-config'
 import { preloadConflicts } from '@/lib/conflict-checker'
+import { getT } from '@/lib/idiomas/servidor'
 
 const previewSchema = z.object({
   patient_id:       z.string().uuid(),
@@ -21,20 +22,21 @@ const previewSchema = z.object({
  * Used by the approvals board before the coordinator confirms a recurrence_request.
  */
 export async function POST(request: NextRequest) {
+  const { t } = await getT()
   const profile = await getProfile()
   if (!profile || !profile.is_active) {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
   }
   if (profile.role !== 'superadmin' && profile.role !== 'admin') {
-    return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
   let body: unknown
   try { body = await request.json() } catch {
-    return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
   }
   const parsed = previewSchema.safeParse(body)
-  if (!parsed.success) return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
 
   const [supabase, config] = await Promise.all([createServerClient(), getSystemConfig()])
   const { patient_id, therapist_id, first_session_at, interval_weeks, room_id } = parsed.data
@@ -61,10 +63,9 @@ export async function POST(request: NextRequest) {
       .eq('recurrence_group_id', existing.id)
       .eq('status', 'scheduled')
       .gt('scheduled_at', new Date().toISOString())
-    const DAY = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
     return NextResponse.json(
       {
-        error: `Este registro de ${ENTITY.patient} ya tiene una serie activa (${DAY[existing.day_of_week as number] ?? ''} ${String(existing.time_of_day).slice(0, 5)}).`,
+        error: t('Este registro de {persona} ya tiene una serie activa ({dia} {hora}).', { dia: t(DIA_CORTO[existing.day_of_week as number] ?? ''), hora: String(existing.time_of_day).slice(0, 5) }),
         conflict: 'active_series',
         existing_series: {
           id: existing.id,

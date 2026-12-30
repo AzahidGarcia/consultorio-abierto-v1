@@ -1,22 +1,27 @@
-import { ENTITY, ERROR } from '@/lib/labels'
+import { ERROR } from '@/lib/labels'
 import type { Metadata } from 'next'
 import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
 import { PageHeader } from '@/components/layout/header'
 import { Card, CardContent } from '@/components/ui/card'
 import { MisPagosClient } from './mis-pagos-client'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Mis Pagos' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Mis Pagos') }
+}
 export const dynamic = 'force-dynamic'
 
 export default async function MisPagosPage() {
+  const { t } = await getT()
   const profile = await requireRole(['admin'])
 
   if (!profile.therapist_id) {
     return (
       <Card>
         <CardContent className="py-12 text-center text-brand-muted">
-          {ERROR.profileNotLinked}
+          {t(ERROR.profileNotLinked)}
         </CardContent>
       </Card>
     )
@@ -48,8 +53,8 @@ export default async function MisPagosPage() {
   return (
     <div>
       <PageHeader
-        title="Mis Pagos"
-        description={`Registra y da seguimiento a los pagos de tus ${ENTITY.patients}. Cada solicitud pasa por aprobación de coordinación.`}
+        title={t('Mis Pagos')}
+        description={t('Registra y da seguimiento a los pagos de tus {personas}. Cada solicitud pasa por aprobación de coordinación.')}
       />
       <MisPagosClient
         userId={profile.user_id}

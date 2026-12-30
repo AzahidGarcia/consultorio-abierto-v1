@@ -1,5 +1,7 @@
 # Manual de usuario · Consultorio Abierto
 
+**Español** · [English](en/manual-usuario.md) · [简体中文](zh-CN/manual-usuario.md) · [日本語](ja/manual-usuario.md) · [Português](pt-BR/manual-usuario.md) · [Deutsch](de/manual-usuario.md)
+
 Guía para usar el sistema en el día a día, explicada para quien **no programa**.
 Cada tarea viene paso a paso, con capturas reales del sistema funcionando en
 computadora y en celular.
@@ -29,7 +31,8 @@ computadora y en celular.
 12. [Asistente de IA](#12-asistente-de-ia)
 13. [Solución de problemas](#13-solución-de-problemas)
 14. [Preguntas frecuentes](#14-preguntas-frecuentes)
-15. [Glosario](#15-glosario)
+15. [Idioma: cambiarlo y corregir una traducción](#15-idioma-cambiarlo-y-corregir-una-traducción)
+16. [Glosario](#16-glosario)
 
 ---
 
@@ -102,7 +105,7 @@ flowchart LR
 | Solicitud de atención | Mis solicitudes | Aprobaciones |
 | Contacto | Mis pagos | Pagos |
 | Aviso de privacidad | Espacios y eventos | Espacios, eventos y recordatorios |
-| Iniciar sesión / Recuperar | Documentos | Reportes y exportación |
+| Iniciar sesión / Recuperar | Documentos | Reportes |
 | | Mi estadística | Simulador del bot |
 | | Mi cuenta | Parámetros del sistema |
 | | Ayuda | Cuentas del sistema · Ayuda · Apariencia |
@@ -119,7 +122,7 @@ la instalación).
 | Persona usuaria (paciente) | Quien recibe atención | Sitio público y WhatsApp | No tiene cuenta. Pide atención, paga y recibe recordatorios. |
 | Terapeuta | Quien da las sesiones | `/terapeuta` | Ve **solo** a sus personas asignadas, confirma sesiones, escribe notas y **solicita** cambios. |
 | Coordinación | Quien administra | `/admin` | Todo: agenda, personas, terapeutas, pagos, aprobaciones, configuración y cuentas. |
-| Lectura | Tesorería, consejo, auditoría | `/admin/reportes` | Solo ve reportes y exporta. No cambia nada. |
+| Lectura | Tesorería, consejo, auditoría | `/admin/reportes` | Solo ve reportes. No exporta ni cambia nada. |
 | Calendario | Quien organiza espacios o eventos | `/calendario` | Ve el calendario y pide eventos. |
 
 ### ¿Quién puede hacer qué?
@@ -134,7 +137,7 @@ la instalación).
 | Cambiar cuota, dar de alta, reasignar | Solicita | ✅ | — | — |
 | Aprobar o rechazar solicitudes | — | ✅ | — | — |
 | Ver reportes | Los suyos | ✅ | ✅ | — |
-| Exportar CSV | — | ✅ | ✅ | — |
+| Exportar CSV | — | ✅ | — | — |
 | Crear cuentas y cambiar parámetros | — | ✅ | — | — |
 | Cambiar la apariencia (colores, fuentes, inicio) | — | ✅ | — | — |
 | Usar el asistente de IA² | ✅ | ✅ | ✅ | ✅ |
@@ -266,7 +269,7 @@ su enfoque y especialidades.
 3. Cuenta brevemente el motivo de consulta.
 4. Escribe un contacto de emergencia.
 5. Si tienes preferencia, elige terapeuta y días.
-6. Acepta el aviso de privacidad y presiona **Enviar**.
+6. Acepta el aviso de privacidad y presiona **Enviar solicitud**.
 
 Tu solicitud llega a coordinación como **ingreso** (ver [7.5](#75-aprobaciones-y-nuevos-ingresos)) y te contactan.
 
@@ -489,7 +492,7 @@ crearla ves cuántas se generarán.
 | ![Lista de usuarixs](img/escritorio/admin-pacientes.png) | ![Ficha completa en coordinación](img/escritorio/admin-ficha.png) |
 
 Alta, edición y egreso. El **nombre preferido** es el que aparece en calendario y
-WhatsApp. El estado **egresadx** archiva sin borrar. La ficha de coordinación
+WhatsApp. El estado **De alta** archiva sin borrar. La ficha de coordinación
 muestra además el historial de notas, la fuente (formulario, WhatsApp) y los
 documentos que faltan (por ejemplo INE o carta de acuerdo).
 
@@ -516,7 +519,7 @@ Cada tarjeta muestra **Antes** y **Solicitado**, quién lo pidió y cuándo venc
 | Una serie | Crea todas sus sesiones. |
 | Una sesión | Descarta solas las reservas de espacio que chocaban. |
 | Un cambio de cuota | Guarda la cuota nueva en la ficha. |
-| Un alta (egreso) | Cambia a la persona a egresadx; su historial se conserva. |
+| Un alta (egreso) | Cambia a la persona al estado **De alta**; su historial se conserva. |
 | Un ingreso | Crea a la persona; luego le asignas terapeuta y cuota. |
 
 Lo rechazado queda en el **Historial** con su motivo. **Pre-autorizar** registra
@@ -572,11 +575,22 @@ Prueba conversaciones con el asistente de WhatsApp sin tocar datos reales.
 
 ![Reportes](img/escritorio/admin-reportes.png)
 
-Resúmenes por semana o mes: sesiones, ingresos, asistencia y corte por terapeuta
-(parte bruta, adeudo de efectivo y neto a depositar). **Exportar** descarga CSV.
+Cifras del mes en curso, del trimestre y del año: ingresos y sesiones atendidas
+de cada periodo, más cuántas usuarixs están en atención y cuántas tienen cuota
+gratuita. Abajo hay tres gráficas: sesiones atendidas por terapeuta en el año,
+usuarixs con cuota y con tarifa libre, e ingresos de los últimos 6 meses.
+
+Los periodos son fijos: no hay vista por semana ni filtro por fechas o por
+terapeuta. El corte (parte bruta, adeudo de efectivo y neto a depositar) está en
+*Pagos*, donde eliges el periodo y la terapeuta. Esta pantalla no tiene botón para exportar.
+
+Solo coordinación puede exportar a CSV. Los botones están en cada pantalla:
+**Exportar sesiones** en *Calendario*, **Exportar eventos** en *Eventos*,
+**Exportar CSV** en *Terapeutas* y en *Usuarixs*, y **Exportar** en *Pagos*.
 
 > [!WARNING]
-> Los CSV contienen datos personales. Cada exportación queda en la bitácora.
+> Los CSV contienen datos personales. Cada exportación queda en la bitácora,
+> también la de *Pagos*, aunque el archivo se arme en tu navegador.
 > Guárdalos cifrados y bórralos cuando ya no los necesites. Por defecto no incluyen
 > motivo, notas ni contacto de emergencia.
 
@@ -683,7 +697,7 @@ flowchart LR
 
 | Rol | Entra a | Puede | No puede |
 |---|---|---|---|
-| Lectura | Reportes | Ver cifras, filtrar por fechas y exportar | Cambiar cualquier dato |
+| Lectura | Reportes | Ver las cifras del mes, el trimestre y el año | Exportar o cambiar cualquier dato |
 | Calendario | `/calendario` | Ver el calendario y pedir eventos | Ver expedientes o pagos |
 
 Los dos pueden activar la verificación en dos pasos en `/seguridad`.
@@ -732,7 +746,7 @@ sequenceDiagram
 
 1. Coordinación revisa en *Pagos* que no queden transferencias sin verificar.
 2. Ana revisa en *Dashboard* que no tenga sesiones **sin nota**.
-3. Coordinación abre *Reportes* › semana › corte por terapeuta y exporta el CSV.
+3. Coordinación abre *Pagos*, elige la semana y presiona **Exportar**: el CSV trae la parte de cada terapeuta en cada pago.
 4. Cada terapeuta ve su neto en *Mis pagos*.
 
 ---
@@ -879,7 +893,7 @@ La conversación no se guarda: se borra al recargar la página o cerrar la pesta
 |---|---|
 | Coordinación | "¿Cómo registro un pago?", "¿Qué significa En pausa?", "¿Cómo agendo una serie semanal de sesiones?", "Redacta un aviso de cierre por vacaciones del 24 al 26 de diciembre." |
 | Terapeuta | "¿Cómo confirmo una cita?", "¿Qué pasa si no escribo la nota clínica?", "Ayúdame a redactar un recordatorio de sesión para mañana a las 5 pm." |
-| Lectura | "¿Cómo exporto un reporte?", "¿Qué muestra el corte semanal?" |
+| Lectura | "¿Qué son las cuotas gratuitas del reporte?", "¿Qué muestra el corte semanal?" |
 | Calendario | "¿Cómo solicito un evento?", "¿Quién aprueba mis solicitudes de evento?" |
 
 En otros tipos de práctica el asistente usa sus palabras: en nutrición, "¿Cómo
@@ -955,7 +969,7 @@ pantalla estás.
 
 **¿Qué pasa si me equivoco al confirmar una sesión?** Pide a coordinación que la corrija; el cambio queda en la bitácora.
 
-**¿Se borran los datos al dar de alta a una persona?** No. Queda archivada (egresadx) con su historial.
+**¿Se borran los datos al dar de alta a una persona?** No. Queda archivada (estado **De alta**) con su historial.
 
 **¿Por qué una terapeuta no puede agendar directo?** Para que agenda y dinero pasen por una segunda revisión de coordinación.
 
@@ -975,7 +989,31 @@ pantalla estás.
 
 ---
 
-## 15. Glosario
+## 15. Idioma: cambiarlo y corregir una traducción
+
+La app está en español, inglés, chino simplificado, japonés, portugués y alemán, con
+variantes para Latinoamérica, Reino Unido y Portugal.
+
+**Cambiar de idioma.** Usa el selector de idioma (ícono de traducción). En el panel
+está al pie del menú lateral, arriba de tu nombre; también aparece debajo del
+formulario para entrar y al pie del sitio público. La elección se guarda en ese
+navegador, no en tu cuenta: en otro equipo o navegador hay que elegirlo otra vez.
+
+- Quien no ha elegido ve el idioma de la instalación, que fija quien instala el
+  sistema ([manual técnico, *Idiomas*](manual-tecnico.md#idiomas)). Si no lo fijó, es español de México.
+- Fechas y números siguen el idioma elegido; la moneda (MXN) y la zona horaria no cambian.
+- Lo que el sistema guarda o prepara para otra persona (por ejemplo, el resumen de
+  una solicitud en *Aprobaciones*) sale en el idioma de la instalación, no en el tuyo.
+- El bot de WhatsApp y el correo para recuperar la contraseña siguen en español.
+
+**Corregir una traducción.** Las traducciones se hicieron con ayuda de IA y falta que
+las lea una persona nativa. Si un texto suena raro o está mal, abre un issue en GitHub
+con la pantalla, el texto que ves y cómo debería decir. Quien programa lo corrige en
+el catálogo de ese idioma, `web/src/idiomas/<idioma>.json` ([manual técnico, *Idiomas*](manual-tecnico.md#idiomas)).
+
+---
+
+## 16. Glosario
 
 | Término | Significado |
 |---|---|
@@ -986,7 +1024,7 @@ pantalla estás.
 | Bitácora | Registro de quién hizo qué y cuándo (cambios, exportaciones, accesos). |
 | Corte semanal | Cálculo de lo que corresponde a cada terapeuta en la semana. |
 | Contraste | Qué tanto se distingue un color de otro. Con poco contraste el texto se lee mal. |
-| Cuota | Lo que paga una persona por sesión. Puede ser $0 (espacio sin costo). |
+| Cuota | Lo que paga una persona por sesión. Puede ser $0 (lugar sin costo). |
 | Ficha | Expediente de una persona: datos, proceso, notas, sesiones, pagos y documentos. |
 | Ingreso | Solicitud de atención que llega del formulario público. |
 | Liga de pago | Enlace para pagar en línea con Stripe o Mercado Pago. |

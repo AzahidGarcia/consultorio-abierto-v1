@@ -3,8 +3,12 @@ import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
 import { PageHeader } from '@/components/layout/header'
 import { UsersClient } from './users-client'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Usuarios' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Usuarios') }
+}
 export const dynamic = 'force-dynamic'
 
 interface UserRow {
@@ -19,6 +23,7 @@ interface UserRow {
 }
 
 export default async function UsuariosPage() {
+  const { t } = await getT()
   await requireRole(['superadmin'])
   const supabase = await createServerClient()
 
@@ -41,8 +46,8 @@ export default async function UsuariosPage() {
   return (
     <div>
       <PageHeader
-        title="Usuarios"
-        description="Administración del personal con acceso al sistema."
+        title={t('Usuarios')}
+        description={t('Administración del personal con acceso al sistema.')}
       />
       <UsersClient initialUsers={users} />
     </div>

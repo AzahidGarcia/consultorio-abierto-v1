@@ -11,6 +11,7 @@ import {
   ModalFooter,
 } from './modal'
 import { Button } from './button'
+import { useT } from '@/lib/idiomas/cliente'
 
 export interface ConfirmDialogProps {
   open: boolean
@@ -30,13 +31,14 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   message,
-  confirmLabel = 'Confirmar',
-  cancelLabel = 'Cancelar',
+  confirmLabel,
+  cancelLabel,
   variant = 'default',
   loading = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const { t } = useT()
   const handleCancel = () => {
     onCancel?.()
     onOpenChange(false)
@@ -56,7 +58,7 @@ export function ConfirmDialog({
         {typeof message !== 'string' ? <ModalBody>{message}</ModalBody> : null}
         <ModalFooter>
           <Button variant="ghost" onClick={handleCancel} disabled={loading}>
-            {cancelLabel}
+            {cancelLabel ?? t('Cancelar')}
           </Button>
           <Button
             variant={
@@ -69,7 +71,7 @@ export function ConfirmDialog({
             loading={loading}
             onClick={handleConfirm}
           >
-            {confirmLabel}
+            {confirmLabel ?? t('Confirmar')}
           </Button>
         </ModalFooter>
       </ModalContent>

@@ -31,16 +31,19 @@ import { cn } from '@/lib/utils'
 import { createBrowserClient } from '@/lib/supabase/browser'
 import { toast } from '@/components/ui/toast'
 import { NAV_SECTION, NAV_LABEL, SUCCESS } from '@/lib/labels'
+import { useT } from '@/lib/idiomas/cliente'
+import { SelectorIdioma } from '@/components/shared/selector-idioma'
+import type { Texto } from '@/lib/idiomas/nucleo'
 
 type NavItem = {
   href: string
-  label: string
+  label: Texto
   icon: React.ElementType
   roleAllowed: Array<'superadmin' | 'readonly'>
   badgeKey?: 'approvals' | 'payments' | 'intakes'
 }
 
-const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
+const NAV_GROUPS: Array<{ label: Texto; items: NavItem[] }> = [
   {
     label: NAV_SECTION.clinical,
     items: [
@@ -92,6 +95,7 @@ export function AdminSidebar({
   pendingPayments = 0,
   pendingIntakes = 0,
 }: AdminSidebarProps) {
+  const { t } = useT()
   const pathname = usePathname()
   const router = useRouter()
   const [open, setOpen] = React.useState(false)
@@ -129,7 +133,7 @@ export function AdminSidebar({
         if (typeof newCount === 'number') {
           if (initialized) {
             setPayments((prev) => {
-              if (newCount > prev) toast.success(SUCCESS.newTransfer)
+              if (newCount > prev) toast.success(t(SUCCESS.newTransfer))
               return newCount
             })
           } else {
@@ -154,7 +158,7 @@ export function AdminSidebar({
         if (typeof newCount === 'number') {
           if (initialized) {
             setIntakes((prev) => {
-              if (newCount > prev) toast.success(SUCCESS.newIntake)
+              if (newCount > prev) toast.success(t(SUCCESS.newIntake))
               return newCount
             })
           } else {
@@ -193,7 +197,7 @@ export function AdminSidebar({
       >
         <Logo size="sm" />
         <button
-          aria-label="Abrir menú"
+          aria-label={t('Abrir menú')}
           onClick={() => setOpen(true)}
           className="p-2 rounded-lg hover:bg-brand-surface-2 text-brand-text"
         >
@@ -227,7 +231,7 @@ export function AdminSidebar({
         >
           <Logo size="sm" />
           <button
-            aria-label="Cerrar menú"
+            aria-label={t('Cerrar menú')}
             onClick={() => setOpen(false)}
             className="md:hidden p-1.5 rounded-lg hover:bg-brand-surface-2 text-brand-muted"
           >
@@ -241,8 +245,8 @@ export function AdminSidebar({
             const visibleItems = group.items.filter((it) => it.roleAllowed.includes(role))
             if (visibleItems.length === 0) return null
             return (
-              <div key={group.label}>
-                <span className="sidebar-section-label">{group.label}</span>
+              <div key={t(group.label)}>
+                <span className="sidebar-section-label">{t(group.label)}</span>
                 <ul className="flex flex-col gap-0.5 mb-1">
                   {visibleItems.map((item) => {
                     const Icon = item.icon
@@ -261,7 +265,7 @@ export function AdminSidebar({
                           )}
                         >
                           <span className="nav-icon shrink-0"><Icon size={17} /></span>
-                          <span className="flex-1">{item.label}</span>
+                          <span className="flex-1">{t(item.label)}</span>
                           {badge !== null && (
                             <Badge
                               variant={item.badgeKey === 'payments' ? 'warning' : item.badgeKey === 'intakes' ? 'info' : 'orange'}
@@ -285,24 +289,25 @@ export function AdminSidebar({
           className="p-3"
           style={{ borderTop: '1px solid var(--brand-border)' }}
         >
+          <SelectorIdioma className="flex px-2 pb-1" />
           <div className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-brand-surface-2 transition-colors duration-150">
             <Avatar name={fullName} size="sm" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-brand-text truncate">{fullName}</p>
               <Badge variant={role === 'superadmin' ? 'purple' : 'info'} className="mt-0.5">
-                {role === 'superadmin' ? 'Super Admin' : 'Sólo lectura'}
+                {role === 'superadmin' ? t('Super Admin') : t('Solo lectura')}
               </Badge>
             </div>
             <Link
               href="/seguridad"
-              aria-label="Verificación en dos pasos"
+              aria-label={t('Verificación en dos pasos')}
               className="p-2 rounded-lg text-brand-muted hover:bg-brand-surface hover:text-brand-teal transition-colors"
             >
               <LockKeyhole size={16} />
             </Link>
             <button
               onClick={handleLogout}
-              aria-label="Cerrar sesión"
+              aria-label={t('Cerrar sesión')}
               className="p-2 rounded-lg text-brand-muted hover:bg-brand-surface hover:text-brand-red transition-colors"
             >
               <LogOut size={16} />

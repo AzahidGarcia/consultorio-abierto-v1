@@ -9,9 +9,12 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { FileText, PenLine, CheckCircle2, Clock, Download } from 'lucide-react'
-import { formatDateTime } from '@/lib/utils'
+import { getT } from '@/lib/idiomas/servidor'
 
-export const metadata: Metadata = { title: 'Documentos' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Documentos') }
+}
 export const dynamic = 'force-dynamic'
 
 interface DocWithUrls {
@@ -21,14 +24,15 @@ interface DocWithUrls {
 }
 
 export default async function TerapeutaDocumentosPage() {
+  const { t } = await getT()
   const profile = await requireRole(['admin'])
   const supabase = await createServerClient()
 
   if (!profile.therapist_id) {
     return (
       <div>
-        <PageHeader title="Documentos" description="Documentos enviados por coordinación para firmar." />
-        <p className="text-sm text-brand-muted mt-4">{ERROR.profileNotLinked}</p>
+        <PageHeader title={t('Documentos')} description={t('Documentos enviados por coordinación para firmar.')} />
+        <p className="text-sm text-brand-muted mt-4">{t(ERROR.profileNotLinked)}</p>
       </div>
     )
   }
@@ -61,15 +65,15 @@ export default async function TerapeutaDocumentosPage() {
   return (
     <div>
       <PageHeader
-        title="Documentos"
-        description="Documentos enviados por coordinación para tu firma."
+        title={t('Documentos')}
+        description={t('Documentos enviados por coordinación para tu firma.')}
       />
 
       {enriched.length === 0 ? (
         <Card className="mt-4">
           <CardContent className="flex flex-col items-center gap-3 py-12 text-brand-muted">
             <FileText size={40} className="opacity-30" />
-            <p className="text-sm">No tienes documentos pendientes.</p>
+            <p className="text-sm">{t('No tienes documentos pendientes.')}</p>
           </CardContent>
         </Card>
       ) : (
@@ -77,7 +81,7 @@ export default async function TerapeutaDocumentosPage() {
           {pending.length > 0 && (
             <section>
               <h2 className="text-sm font-semibold text-brand-muted uppercase tracking-wide mb-3 flex items-center gap-2">
-                <Clock size={14} /> Pendientes de firma ({pending.length})
+                <Clock size={14} />{' '}{t('Pendientes de firma ({n})', { n: pending.length })}
               </h2>
               <div className="flex flex-col gap-3 stagger-list">
                 {pending.map((doc) => (
@@ -90,7 +94,7 @@ export default async function TerapeutaDocumentosPage() {
           {signed.length > 0 && (
             <section>
               <h2 className="text-sm font-semibold text-brand-muted uppercase tracking-wide mb-3 flex items-center gap-2">
-                <CheckCircle2 size={14} /> Firmados ({signed.length})
+                <CheckCircle2 size={14} />{' '}{t('Firmados ({n})', { n: signed.length })}
               </h2>
               <div className="flex flex-col gap-3 stagger-list">
                 {signed.map((doc) => (
@@ -105,7 +109,8 @@ export default async function TerapeutaDocumentosPage() {
   )
 }
 
-function DocCard({ doc }: { doc: DocWithUrls }) {
+async function DocCard({ doc }: { doc: DocWithUrls }) {
+  const { t, formatDateTime } = await getT()
   return (
     <Card className="card-lift border border-brand-border hover:border-brand-teal/30">
       <CardContent className="flex flex-wrap items-center gap-4 py-4">
@@ -117,42 +122,41 @@ function DocCard({ doc }: { doc: DocWithUrls }) {
             <p className="text-sm font-medium text-brand-text truncate">{doc.title}</p>
             {doc.description && <p className="text-xs text-brand-muted truncate">{doc.description}</p>}
             <p className="text-xs text-brand-muted mt-0.5">
-              Recibido {formatDateTime(doc.sent_at)}
-              {doc.signed_at && <> · Firmado {formatDateTime(doc.signed_at)}</>}
+              {t('Recibido {fecha}', { fecha: formatDateTime(doc.sent_at) })}{doc.signed_at && <>{t('· Firmado {fecha}', { fecha: formatDateTime(doc.signed_at) })}</>}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
           {doc.status === 'signed' ? (
             <>
-              <Badge variant="success">Firmado</Badge>
+              <Badge variant="success">{t('Firmado')}</Badge>
               {doc.file_url && (
                 <a href={doc.file_url} target="_blank" rel="noopener noreferrer"
                   className="text-xs text-brand-muted hover:text-brand-text hover:underline">
-                  Original
+                  {t('Original')}
                 </a>
               )}
               {doc.signed_url && (
                 <a href={doc.signed_url} target="_blank" rel="noopener noreferrer">
                   <Button size="sm" variant="outline" leftIcon={<Download size={14} />}>
-                    Descargar firmado
+                    {t('Descargar firmado')}
                   </Button>
                 </a>
               )}
             </>
           ) : (
             <>
-              <Badge variant="warning">Pendiente</Badge>
+              <Badge variant="warning">{t('Pendiente')}</Badge>
               {doc.file_url && (
                 <a href={doc.file_url} target="_blank" rel="noopener noreferrer">
                   <Button size="sm" variant="outline" leftIcon={<Download size={14} />}>
-                    Ver / Descargar
+                    {t('Ver / Descargar')}
                   </Button>
                 </a>
               )}
               <Link href={`/terapeuta/documentos/${doc.id}/firmar`}>
                 <Button size="sm" leftIcon={<PenLine size={14} />}>
-                  Firmar
+                  {t('Firmar')}
                 </Button>
               </Link>
             </>

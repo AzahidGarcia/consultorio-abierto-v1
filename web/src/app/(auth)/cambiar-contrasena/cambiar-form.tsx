@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { createBrowserClient } from '@/lib/supabase/browser'
 import { T } from '@/config/nichos'
+import { useT } from '@/lib/idiomas/cliente'
 
 // Ruta de inicio según el rol (misma lógica que defaultRouteForRole en lib/auth.ts,
 // que no se puede importar en un componente cliente).
@@ -18,6 +19,7 @@ function homeForRole(role: string | null | undefined): string {
 }
 
 export function CambiarContrasenaForm({ requireCurrent }: { requireCurrent: boolean }) {
+  const { t } = useT()
   const router = useRouter()
   const [loading, setLoading] = React.useState(false)
   const [current, setCurrent] = React.useState('')
@@ -43,7 +45,7 @@ export function CambiarContrasenaForm({ requireCurrent }: { requireCurrent: bool
     const supabase = createBrowserClient()
     supabase.auth.exchangeCodeForSession(code).then(({ error: exErr }) => {
       if (exErr) {
-        setError('El enlace de recuperación no es válido o ya expiró. Solicita uno nuevo.')
+        setError(t('El enlace de recuperación no es válido o ya expiró. Solicita uno nuevo.'))
         return
       }
       setRecovery(true)
@@ -57,9 +59,9 @@ export function CambiarContrasenaForm({ requireCurrent }: { requireCurrent: bool
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
-    if (password.length < 8) { setError('La contraseña debe tener al menos 8 caracteres.'); return }
-    if (password !== confirm) { setError('Las contraseñas no coinciden.'); return }
-    if (showCurrent && !current) { setError('Escribe tu contraseña actual.'); return }
+    if (password.length < 8) { setError(t('La contraseña debe tener al menos 8 caracteres.')); return }
+    if (password !== confirm) { setError(t('Las contraseñas no coinciden.')); return }
+    if (showCurrent && !current) { setError(t('Escribe tu contraseña actual.')); return }
 
     setLoading(true)
     try {
@@ -67,8 +69,8 @@ export function CambiarContrasenaForm({ requireCurrent }: { requireCurrent: bool
         // Sesión de recuperación: se actualiza directamente con Supabase Auth
         const supabase = createBrowserClient()
         const { error: upErr } = await supabase.auth.updateUser({ password })
-        if (upErr) { setError('No se pudo actualizar la contraseña.'); return }
-        toast.success('Contraseña actualizada.')
+        if (upErr) { setError(t('No se pudo actualizar la contraseña.')); return }
+        toast.success(t('Contraseña actualizada.'))
         router.replace('/login')
         router.refresh()
         return
@@ -81,15 +83,15 @@ export function CambiarContrasenaForm({ requireCurrent }: { requireCurrent: bool
       })
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        setError(j?.error || 'No se pudo actualizar la contraseña.')
+        setError(j?.error || t('No se pudo actualizar la contraseña.'))
         return
       }
       const j = await res.json().catch(() => ({}))
-      toast.success(`Contraseña actualizada. ${T.bienvenida}.`)
+      toast.success(t('Contraseña actualizada. {bienvenida}.', { bienvenida: t(T.bienvenida) }))
       router.replace(homeForRole(j?.role))
       router.refresh()
     } catch {
-      setError('Error de red. Inténtalo de nuevo.')
+      setError(t('Error de red. Inténtalo de nuevo.'))
     } finally {
       setLoading(false)
     }
@@ -104,7 +106,7 @@ export function CambiarContrasenaForm({ requireCurrent }: { requireCurrent: bool
       )}
       {showCurrent && (
         <Input
-          label="Contraseña actual"
+          label={t('Contraseña actual')}
           type="password"
           autoComplete="current-password"
           value={current}
@@ -113,25 +115,25 @@ export function CambiarContrasenaForm({ requireCurrent }: { requireCurrent: bool
         />
       )}
       <Input
-        label="Nueva contraseña"
+        label={t('Nueva contraseña')}
         type="password"
         autoComplete="new-password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        placeholder="mínimo 8 caracteres"
+        placeholder={t('mínimo 8 caracteres')}
         required
       />
       <Input
-        label="Confirmar contraseña"
+        label={t('Confirmar contraseña')}
         type="password"
         autoComplete="new-password"
         value={confirm}
         onChange={(e) => setConfirm(e.target.value)}
-        placeholder="repite la contraseña"
+        placeholder={t('repite la contraseña')}
         required
       />
       <Button type="submit" loading={loading} fullWidth size="lg">
-        Establecer contraseña
+        {t('Establecer contraseña')}
       </Button>
     </form>
   )

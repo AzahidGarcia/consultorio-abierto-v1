@@ -7,12 +7,15 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { loginAction, type LoginState } from './actions'
+import { useT } from '@/lib/idiomas/cliente'
+import type { Idiomas } from '@/lib/idiomas/catalogos'
 
 const initialState: LoginState = { error: null }
 
 export function LoginForm({ initialReason }: { initialReason?: string }) {
+  const { t } = useT()
   const [state, formAction] = useActionState(loginAction, initialState)
-  const banner = bannerForReason(initialReason)
+  const banner = bannerForReason(initialReason, t)
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
@@ -30,15 +33,15 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
         </div>
       )}
       <Input
-        label="Nombre de usuario"
+        label={t('Nombre de usuario')}
         name="username"
         type="text"
         required
         autoComplete="username"
-        placeholder="tu_usuario"
+        placeholder={t('tu_usuario')}
       />
       <Input
-        label="Contraseña"
+        label={t('Contraseña')}
         name="password"
         type="password"
         required
@@ -54,7 +57,7 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
           className="h-4 w-4 rounded border-brand-border accent-brand-teal cursor-pointer"
         />
         <label htmlFor="remember" className="text-sm text-brand-muted cursor-pointer select-none">
-          Mantener sesión iniciada
+          {t('Mantener sesión iniciada')}
         </label>
       </div>
       <SubmitButton />
@@ -63,10 +66,10 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
           href="/recuperar"
           className="hover:text-brand-teal transition-colors"
         >
-          Olvidé mi contraseña
+          {t('Olvidé mi contraseña')}
         </Link>
         <Link href="/" className="hover:text-brand-teal transition-colors">
-          Volver al inicio
+          {t('Volver al inicio')}
         </Link>
       </div>
     </form>
@@ -74,22 +77,23 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
 }
 
 function SubmitButton() {
+  const { t } = useT()
   const { pending } = useFormStatus()
   return (
     <Button type="submit" loading={pending} fullWidth size="lg">
-      Iniciar sesión
+      {t('Iniciar sesión')}
     </Button>
   )
 }
 
-function bannerForReason(reason?: string): string | null {
+function bannerForReason(reason: string | undefined, t: Idiomas['t']): string | null {
   switch (reason) {
     case 'timeout':
-      return 'Tu sesión expiró por inactividad. Vuelve a iniciar sesión.'
+      return t('Tu sesión expiró por inactividad. Vuelve a iniciar sesión.')
     case 'expired':
-      return 'Tu sesión venció. Vuelve a iniciar sesión.'
+      return t('Tu sesión venció. Vuelve a iniciar sesión.')
     case 'inactive':
-      return 'Tu cuenta está inactiva. Contacta a la coordinación.'
+      return t('Tu cuenta está inactiva. Contacta a la coordinación.')
     default:
       return null
   }

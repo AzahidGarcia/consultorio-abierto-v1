@@ -1,9 +1,13 @@
 import Link from 'next/link'
 import { Logo } from './logo'
 import { siteConfig } from '@/config/site'
-import { T } from '@/config/nichos'
+import { Trans } from '@/lib/idiomas/trans'
+import { getT } from '@/lib/idiomas/servidor'
+import { SelectorIdioma } from '@/components/shared/selector-idioma'
 
-export function Footer() {
+export async function Footer() {
+  const { t } = await getT()
+  const legal = siteConfig.legalName
   const year = new Date().getFullYear()
   return (
     <footer className="bg-brand-surface mt-16">
@@ -12,18 +16,18 @@ export function Footer() {
         <div className="md:col-span-2">
           <Logo size="md" />
           <p className="mt-3 text-sm text-brand-muted max-w-sm">
-            {siteConfig.description}
+            {t(siteConfig.description)}
           </p>
         </div>
         <div>
-          <h4 className="font-titulos font-semibold text-sm mb-3">Servicios</h4>
+          <h4 className="font-titulos font-semibold text-sm mb-3">{t('Servicios')}</h4>
           <ul className="flex flex-col gap-2 text-sm text-brand-muted">
             <li>
               <Link
                 href="/terapeutas"
                 className="hover:text-brand-teal transition-colors"
               >
-                {`Conoce al equipo de ${T.profesional.plural}`}
+                {t('Conoce al equipo de {profesionales}')}
               </Link>
             </li>
             <li>
@@ -31,7 +35,7 @@ export function Footer() {
                 href="/como-agendar"
                 className="hover:text-brand-teal transition-colors"
               >
-                Cómo agendar
+                {t('Cómo agendar')}
               </Link>
             </li>
             {/* Solo si los donativos están encendidos en la configuración */}
@@ -41,14 +45,14 @@ export function Footer() {
                 href="/donantes"
                 className="hover:text-brand-teal transition-colors"
               >
-                Donar
+                {t('Donar')}
               </Link>
             </li>
             )}
           </ul>
         </div>
         <div>
-          <h4 className="font-titulos font-semibold text-sm mb-3">Contacto</h4>
+          <h4 className="font-titulos font-semibold text-sm mb-3">{t('Contacto')}</h4>
           <ul className="flex flex-col gap-2 text-sm text-brand-muted">
             <li>
               <a
@@ -63,7 +67,7 @@ export function Footer() {
                 href="/contacto"
                 className="hover:text-brand-teal transition-colors"
               >
-                Formulario de contacto
+                {t('Formulario de contacto')}
               </Link>
             </li>
             <li>{siteConfig.location}</li>
@@ -89,14 +93,14 @@ export function Footer() {
       <div className="border-t border-brand-border">
         <div className="mx-auto max-w-6xl px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-2 text-xs text-brand-muted">
           {/* Agrega punto solo si la razón social no termina en uno (p. ej. "A.C.") */}
-          <p>© {year} {siteConfig.legalName}{siteConfig.legalName.endsWith('.') ? '' : '.'} Todos los derechos reservados.</p>
+          <p>{t('© {anio} {nombre} Todos los derechos reservados.', { anio: year, nombre: legal.endsWith('.') ? legal : `${legal}.` })}</p>
           <p>
-            Sus datos están protegidos. Lea nuestro{' '}
-            <a href="/aviso-de-privacidad" className="underline hover:text-brand-text">
-              aviso de privacidad
-            </a>{' '}
-            antes de compartir información sensible.
+            <Trans
+              texto={t('Sus datos están protegidos. Lea nuestro <1>aviso de privacidad</1> antes de compartir información sensible.')}
+              partes={[<a href="/aviso-de-privacidad" className="underline hover:text-brand-text" />]}
+            />
           </p>
+          <SelectorIdioma />
         </div>
       </div>
     </footer>
