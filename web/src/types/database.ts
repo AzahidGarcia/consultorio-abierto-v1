@@ -49,6 +49,8 @@ export interface Profile {
   phone?: string | null
   /** true = debe cambiar su contraseña antes de usar el sistema */
   must_change_password?: boolean
+  /** Idioma que eligió (es-MX, en, ja...). null = usa el idioma general. Migración 052. */
+  idioma?: string | null
 }
 
 export interface Therapist {

@@ -1,6 +1,9 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { faltaSegundoPaso, RUTA_SEGUNDO_PASO } from '@/lib/mfa'
+import { COOKIE_IDIOMA, COOKIE_IDIOMA_SYNC, DURACION_IDIOMA_SYNC, esIdiomaGuardable } from '@/lib/idiomas/nucleo'
+
+const UN_ANIO = 60 * 60 * 24 * 365
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -41,8 +44,44 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
+  // Idioma guardado en la cuenta → cookie "idioma" (la que lee el servidor
+  // al pintar, ver lib/idiomas/servidor.ts). Así el idioma sigue a la persona
+  // en cualquier equipo sin consultar la base en cada página: solo se lee
+  // cuando "idioma_sync" no trae el id de esta sesión (dura 10 minutos).
+  // Solo en GET: un POST puede ser justo la acción del selector que cambia el
+  // idioma, y no queremos taparla con el valor anterior.
+  if (user && request.method === 'GET' && request.cookies.get(COOKIE_IDIOMA_SYNC)?.value !== user.id) {
+    // Mismo cliente: con la sesión del usuario, así que pasa por RLS
+    const { data: cuenta, error } = await supabase
+      .from('profiles')
+      .select('idioma')
+      .eq('user_id', user.id)
+      .maybeSingle()
+    // Sin fila (por ejemplo, falta el código de la verificación en dos pasos y
+    // la base no muestra el perfil, migración 047) o con error: no se marca
+    // como sincronizado, para volver a intentar en la siguiente petición.
+    if (!error && cuenta) {
+      const seguro = process.env.NODE_ENV === 'production'
+      if (esIdiomaGuardable(cuenta.idioma)) {
+        // En la petición (para que esta misma página ya salga en su idioma)...
+        request.cookies.set(COOKIE_IDIOMA, cuenta.idioma)
+        const anterior = supabaseResponse
+        supabaseResponse = NextResponse.next({ request })
+        anterior.cookies.getAll().forEach((c) => supabaseResponse.cookies.set(c))
+        // ...y en la respuesta (para el navegador)
+        supabaseResponse.cookies.set(COOKIE_IDIOMA, cuenta.idioma, {
+          path: '/', maxAge: UN_ANIO, sameSite: 'lax', secure: seguro,
+        })
+      }
+      supabaseResponse.cookies.set(COOKIE_IDIOMA_SYNC, user.id, {
+        path: '/', maxAge: DURACION_IDIOMA_SYNC, httpOnly: true, sameSite: 'lax', secure: seguro,
+      })
+    }
+  }
+
   // Carry refreshed session cookies onto any redirect so the browser never
-  // loses a token that was just rotated by getUser() above.
+  // loses a token that was just rotated by getUser() above. También lleva las
+  // cookies de idioma que se acaban de poner arriba.
   function redirect(url: URL | string) {
     const dest = typeof url === 'string' ? new URL(url, request.url) : url
     const res = NextResponse.redirect(dest)
@@ -121,6 +160,8 @@ export async function proxy(request: NextRequest) {
   return supabaseResponse
 }
 
+// Las rutas públicas (sitio, /login) no pasan por aquí: ahí el idioma sale de
+// la cookie que ya tenga el navegador, y el selector la escribe directo.
 export const config = {
   matcher: ['/admin/:path*', '/terapeuta/:path*', '/calendario/:path*', '/seguridad/:path*'],
 }

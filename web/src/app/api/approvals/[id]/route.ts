@@ -725,7 +725,7 @@ export async function PATCH(
       const newTherapistId = payload.new_therapist_id
       const now = new Date().toISOString()
       // Este resumen se guarda en la base (reviewer_notes) y lo leen varias personas:
-      // va en el idioma de la instalación, no en el de quien aprueba.
+      // va en el idioma general de la plataforma, no en el de quien aprueba.
       const instalacion = await getTInstalacion()
       const summaryParts: string[] = []
 

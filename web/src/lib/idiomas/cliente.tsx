@@ -13,7 +13,10 @@ const Contexto = React.createContext<{ actual: Idiomas; instalacion: Idioma } | 
 
 export function ProveedorIdioma({ idioma, instalacion, children }: {
   idioma: Idioma
-  /** Idioma de la instalación: el de los mensajes que se preparan para otra persona. */
+  /**
+   * Idioma general de la plataforma (Configuración o, si no hay,
+   * IDIOMA_POR_DEFECTO): el de los mensajes que se preparan para otra persona.
+   */
   instalacion: Idioma
   children: React.ReactNode
 }) {
@@ -33,7 +36,7 @@ export function useT(): Idiomas {
   return useContexto().actual
 }
 
-/** Como useT(), pero en el idioma de la instalación: para textos que va a leer otra persona. */
+/** Como useT(), pero en el idioma general de la plataforma: para textos que va a leer otra persona. */
 export function useTInstalacion(): Idiomas {
   return React.use(cargarIdioma(useContexto().instalacion))
 }

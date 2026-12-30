@@ -1,9 +1,9 @@
-<!-- fuente: README.md b743db8d7e85 -->
+<!-- fuente: README.md 6e6411b19319 -->
 # Consultorio Abierto
 
 [Español](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **Português** · [Deutsch](README.de.md)
 
-> O aplicativo e os manuais já estão em português; só as capturas de tela continuam em espanhol. Escolha o idioma no seletor no fim do menu lateral ou da página. Se alguma frase soar estranha, abra uma issue com a correção.
+> O aplicativo e os manuais já estão em português; só as capturas de tela continuam em espanhol. Escolha o idioma no seletor no fim do menu lateral ou da página. Com a sessão iniciada, ele fica salvo na sua conta; a coordenação escolhe o idioma geral da plataforma em Configurações e pode definir o de cada conta em Usuários. Se alguma frase soar estranha, abra uma issue com a correção.
 
 ![Um consultório com duas poltronas, ao lado do calendário semanal da coordenação com dados de exemplo](docs/img/portada.png)
 

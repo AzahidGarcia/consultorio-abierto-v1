@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-usuario.md 2c1bcc27a6de -->
+<!-- fuente: docs/manual-usuario.md f97786f2b13a -->
 # User manual · Consultorio Abierto
 
 [Español](../manual-usuario.md) · **English** · [简体中文](../zh-CN/manual-usuario.md) · [日本語](../ja/manual-usuario.md) · [Português](../pt-BR/manual-usuario.md) · [Deutsch](../de/manual-usuario.md)
@@ -602,7 +602,8 @@ Only the coordination team can export to CSV. Each screen has its own button:
 ![System parameters](../img/escritorio/admin-configuracion.png)
 
 Base fee, rate threshold, split percentages, minimum number of characters for
-notes and settlement policies.
+notes and settlement policies. At the top is the **platform default language**: the
+language for anyone who hasn't chosen one and for messages prepared for other people (section 15).
 
 > [!IMPORTANT]
 > Changes apply from the **next settlement** on, never retroactively.
@@ -611,7 +612,7 @@ notes and settlement policies.
 
 ![System accounts](../img/escritorio/admin-usuarios.png)
 
-1. **Create account**: name, username, email, phone, role and a temporary password. A therapist's account must be linked to their therapist record.
+1. **Create account**: name, username, email, phone, role, language (optional) and a temporary password. A therapist's account must be linked to their therapist record.
 2. The person signs in and the system asks them to change the password ([4.2](#42-first-sign-in-change-the-temporary-password)).
 3. **Deactivate** instead of deleting: this keeps the history and cuts off access immediately.
 4. **Change password**: assigns a temporary one to someone who isn't getting the email.
@@ -999,15 +1000,22 @@ German, with variants for Latin America, the UK and Portugal.
 
 **Changing the language.** Use the language selector (translate icon). In the system
 it sits at the bottom of the menu, above your name; it also appears below the sign-in
-form and at the bottom of the public website. Your choice is saved in that browser,
-not in your account: on another device or browser you have to choose it again.
+form and at the bottom of the public website. When you're signed in, your choice is
+saved in your account and follows you to any device or browser. Without signing in, it's
+saved only in that browser.
 
-- If you haven't chosen one, you see the installation's language, which whoever installs
-  the system sets ([technical manual, *Languages*](manual-tecnico.md#languages)). If they didn't set one, it's Mexican Spanish.
+- If you haven't chosen one, you see the platform default language, which the
+  coordination team picks in *Settings*. If they haven't picked one, it's the
+  installation's language ([technical manual, *Languages*](manual-tecnico.md#languages)); if that wasn't set either, it's Mexican Spanish.
+- The coordination team can set an account's language when creating or editing it in
+  *Users* (*Language* field), so the person uses the app in their language from day one.
+  After that, everyone changes their own with the selector. If the person is signed in at
+  the time, the change reaches them within 10 minutes.
 - Dates and numbers follow the language you chose; the currency (MXN) and the time zone don't change.
 - What the system saves or prepares for someone else (for example, the summary of a
-  request in *Approvals*) comes out in the installation's language, not in yours.
-- The WhatsApp bot and the password reset email are still in Spanish only.
+  request in *Approvals*) comes out in the platform default language, not in yours.
+- The WhatsApp bot is still in Spanish only. The password reset email is the same for the
+  whole installation: it goes out in the language its template was installed in.
 
 **Fixing a translation.** The translations were made with the help of AI and still need
 to be read by a native speaker. If a text sounds odd or is wrong, open an issue on GitHub

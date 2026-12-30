@@ -57,8 +57,8 @@ tn(n, '{n} pago', '{n} pagos')
 ```
 
 - Listas fuera de una función: `marca('Pendiente')` y, al pintar, `t(ETIQUETA[estado])`. Si olvidas el `t()`, TypeScript avisa.
-- Texto que se guarda o que va a leer otra persona: `getTInstalacion()` o `useTInstalacion()` (idioma de `IDIOMA_POR_DEFECTO`), no el de quien lo escribe. Nunca compares contra un texto traducido.
+- Texto que se guarda o que va a leer otra persona: `getTInstalacion()` o `useTInstalacion()` (idioma general de la plataforma, el de Configuración o, si no hay, `IDIOMA_POR_DEFECTO`), no el de quien lo escribe. Nunca compares contra un texto traducido.
 - La moneda (MXN) y la zona horaria no cambian con el idioma.
 - Después de tocar textos: `node scripts/idiomas/extrae-textos.mjs`. `npm test` revisa que nada visible quede fuera (`sin-traducir.mjs`) y que los catálogos no rompan nada.
 - En desarrollo, el selector trae `pseudo`: alarga los textos y les pone acentos. Lo que se vea sin corchetes no pasa por el traductor.
-- Al agregar un idioma: `IDIOMAS` en `web/src/lib/idiomas/nucleo.ts`, su línea en `catalogos.ts` y su `.json`.
+- Al agregar un idioma: `IDIOMAS` en `web/src/lib/idiomas/nucleo.ts`, su línea en `catalogos.ts`, su `.json` y una migración nueva que amplíe el `CHECK` de `profiles.idioma` (ver la 052; `web/tests/idiomas.test.ts` avisa si no coinciden).

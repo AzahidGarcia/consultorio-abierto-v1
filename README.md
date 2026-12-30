@@ -4,6 +4,8 @@
 
 > La app y los manuales también están en inglés, chino, japonés, portugués y alemán; las
 > capturas son en español. El idioma se elige en el selector al pie del menú lateral o de la página.
+> Con sesión iniciada se guarda en tu cuenta; coordinación elige el idioma general en
+> Configuración y puede fijar el de cada cuenta en Usuarios.
 
 ![Un consultorio con dos sillones, junto al calendario semanal de coordinación con datos de ejemplo](./docs/img/portada.png)
 

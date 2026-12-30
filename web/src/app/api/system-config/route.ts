@@ -1,10 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
 import { logAction, extractRequestMeta } from '@/lib/audit'
 import { getT } from '@/lib/idiomas/servidor'
-import { marca } from '@/lib/idiomas/nucleo'
+import { marca, esIdiomaGuardable } from '@/lib/idiomas/nucleo'
+import { LLAVE_IDIOMA_GENERAL } from '@/lib/idiomas/general'
 
 const GENERIC = marca('No se pudo procesar la solicitud.')
 
@@ -84,4 +86,65 @@ export async function PATCH(request: NextRequest) {
   })
 
   return NextResponse.json(data)
+}
+
+// ── Idioma general de la plataforma (llave idioma_general) ──────────────
+// Va aparte de PATCH porque su valor es texto, no número. null borra la
+// llave: vuelve a mandar la variable IDIOMA_POR_DEFECTO. Solo superadmin
+// (lo revisa aquí y también la política superadmin_write de la base).
+const idiomaSchema = z.object({
+  idioma: z.string().refine(esIdiomaGuardable).nullable(),
+})
+
+export async function PUT(request: NextRequest) {
+  const { t } = await getT()
+  const profile = await getProfile()
+  if (!profile || !profile.is_active) {
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 401 })
+  }
+  if (profile.role !== 'superadmin') {
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
+  }
+  let body: unknown
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
+  }
+  const parsed = idiomaSchema.safeParse(body)
+  if (!parsed.success) {
+    return NextResponse.json({ error: t('Datos inválidos.') }, { status: 400 })
+  }
+  const { idioma } = parsed.data
+
+  // Con la sesión de coordinación: RLS también revisa que sea superadmin
+  const supabase = await createServerClient()
+  const { error } = idioma === null
+    ? await supabase.from('system_config').delete().eq('key', LLAVE_IDIOMA_GENERAL)
+    : await supabase.from('system_config').upsert({
+      key: LLAVE_IDIOMA_GENERAL,
+      value: idioma,
+      // Se guarda en la base: siempre en español (label no puede ir vacío)
+      label: 'Idioma general de la plataforma',
+      description: 'Idioma de quien no ha elegido uno y de los mensajes para otras personas. Se edita en Panel → Configuración.',
+      updated_at: new Date().toISOString(),
+      updated_by: profile.user_id,
+    })
+  if (error) return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
+
+  const { ip, userAgent } = extractRequestMeta(request)
+  await logAction({
+    tableName: 'system_config',
+    recordId: LLAVE_IDIOMA_GENERAL,
+    action: idioma === null ? 'delete' : 'update',
+    userId: profile.user_id,
+    role: profile.role,
+    after: { key: LLAVE_IDIOMA_GENERAL, value: idioma },
+    ip,
+    userAgent,
+  })
+
+  // Las páginas vuelven a leer el idioma general en la siguiente visita
+  revalidatePath('/', 'layout')
+  return NextResponse.json({ ok: true, idioma })
 }

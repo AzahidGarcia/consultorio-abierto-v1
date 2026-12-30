@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-tecnico.md 42890dda1589 -->
+<!-- fuente: docs/manual-tecnico.md cec854cbb2ff -->
 # 技术手册 · Consultorio Abierto
 
 [Español](../manual-tecnico.md) · [English](../en/manual-tecnico.md) · **简体中文** · [日本語](../ja/manual-tecnico.md) · [Português](../pt-BR/manual-tecnico.md) · [Deutsch](../de/manual-tecnico.md)
@@ -1013,9 +1013,17 @@ sequenceDiagram
 
 界面提供墨西哥西班牙语（原文）、英语、简体中文、日语、巴西葡萄牙语和德语，另有 `es-419`、`en-GB` 和 `pt-PT` 三种变体，只包含与原语言不同的部分。手册和 README 也有这六种语言。
 
-**切换语言。** 选择器（`web/src/components/shared/selector-idioma.tsx`）位于各面板侧边菜单底部、登录表单下方、公开网站底部，以及 `/calendario` 和 `/instalar`。它把选择保存在 `idioma` cookie 里，有效期一年（数据库里不存任何东西），然后重新加载页面。系统不会根据浏览器自动判断语言。
+**切换语言。** 选择器（`web/src/components/shared/selector-idioma.tsx`）位于各面板侧边菜单底部、登录表单下方、公开网站底部，以及 `/calendario` 和 `/instalar`。它调用 `guardarIdioma` 操作（`web/src/lib/idiomas/acciones.ts`）：把选择保存在 `idioma` cookie 里，有效期一年；如果已登录，还会用这个人自己的会话把语言保存到账号里（`profiles.idioma`，迁移 `052_idioma_por_usuario.sql`），因此 RLS 只允许修改自己的那一行和这一列。这样语言会跟着这个人到任何设备上。系统不会根据浏览器自动判断语言。
 
-**默认语言。** 没有选择过的人看到的是 `IDIOMA_POR_DEFECTO` 变量设定的语言（web；可选值：`es-MX`、`es-419`、`en`、`en-GB`、`zh-CN`、`ja`、`pt-BR`、`pt-PT`、`de`）。留空或填其他值时为 `es-MX`。保存下来的内容和要给其他人看的内容（例如审批里的申请摘要）也使用这个语言。货币（MXN）和时区不随语言改变。WhatsApp 机器人和邮件模板（`docs/correos/`）仍然只有西班牙语。
+**显示哪种语言。** 按以下顺序：账号里保存的语言、浏览器的 `idioma` cookie、平台默认语言、`IDIOMA_POR_DEFECTO` 变量，最后是 `es-MX`。为了不在每个页面都查询数据库，`web/src/proxy.ts` 会把账号的语言复制到 `idioma` cookie，并留下有效期 10 分钟的 `idioma_sync` cookie；它存在期间不会再读数据库。所以在另一台设备上做的更改，或行政人员在“系统账号”里做的更改，最多 10 分钟后会生效于已打开的会话。公开页面（网站、`/login`）不经过 proxy：它们使用浏览器里已有的 cookie。
+
+**平台默认语言。** 由行政人员在“面板 → 设置”里选择，保存在 `system_config` 的 `idioma_general` 键中（公开网站无需登录即可读取）。它是没有选择过语言的人看到的语言，也是保存下来的内容或要给其他人看的内容所用的语言，例如“审批”里的申请摘要或在线付款的说明（`getTInstalacion()` 和 `useTInstalacion()`）。选项“安装时的设置”会删除这个键。
+
+**安装时的默认语言。** 变量 `IDIOMA_POR_DEFECTO`（web；可选值：`es-MX`、`es-419`、`en`、`en-GB`、`zh-CN`、`ja`、`pt-BR`、`pt-PT`、`de`）是行政人员还没有选择平台默认语言时的后备。留空或填其他值时为 `es-MX`。
+
+**每个账号的语言。** 行政人员可以在“系统账号”里创建或编辑账号时设定（“语言”字段；“未选择”表示使用平台默认语言），让这个人从第一天起就用自己的语言；之后每个人都可以用选择器修改自己的语言。只有超级管理员可以设定，通过 `/api/users`。给应用增加语言时，需要用一个新的迁移扩大 `profiles.idioma` 的 `CHECK` 列表（`web/tests/idiomas.test.ts` 会检查）。
+
+货币（MXN）和时区不随语言改变。WhatsApp 机器人仍然只有西班牙语。账号邮件模板（`docs/correos/`）在 Supabase Auth 里只安装一次，所有账号共用：它使用安装时的语言，而不是每个人自己的语言。
 
 **纠正翻译。**
 

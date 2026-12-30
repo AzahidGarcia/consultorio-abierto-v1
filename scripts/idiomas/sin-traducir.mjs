@@ -35,6 +35,8 @@ const EXCEPCIONES_POR_ARCHIVO = {
   'app/api/approvals/[id]/route.ts': [/^reviewer_notes must be/],
   // Nombre interno del ajuste que se guarda en la base; no se muestra en Configuración
   'app/api/apariencia/route.ts': [/^(Apariencia del sitio|Colores, fuentes y secciones)/],
+  // Igual: nombre interno de la llave idioma_general (la tarjeta de Configuración usa su propio texto)
+  'app/api/system-config/route.ts': [/^(Idioma general de la plataforma|Idioma de quien no ha elegido uno)/],
 }
 
 const ATRIBUTOS = new Set(['aria-label', 'title', 'placeholder', 'alt', 'label', 'etiqueta', 'titulo', 'ayuda', 'description', 'helper', 'message', 'confirmLabel', 'cancelLabel'])

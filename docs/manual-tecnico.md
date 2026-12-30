@@ -1198,16 +1198,42 @@ que solo traen lo que cambia. Los manuales y el README están en los mismos seis
 
 **Cambiar de idioma.** El selector (`web/src/components/shared/selector-idioma.tsx`)
 está al pie del menú lateral de cada panel, debajo del formulario para entrar, al pie
-del sitio público, en `/calendario` y en `/instalar`. Guarda la elección en la cookie
-`idioma` por un año (nada en la base) y vuelve a pedir la página. El idioma no se
-deduce del navegador.
+del sitio público, en `/calendario` y en `/instalar`. Llama a la acción `guardarIdioma`
+(`web/src/lib/idiomas/acciones.ts`): pone la cookie `idioma` por un año y, si hay
+sesión, guarda el idioma en la cuenta (`profiles.idioma`, migración `052_idioma_por_usuario.sql`)
+con la sesión de la persona, así que RLS solo le deja cambiar su fila y esa columna.
+Así el idioma la sigue en cualquier equipo. No se deduce del navegador.
 
-**Idioma por defecto.** Quien no ha elegido ve el de la variable `IDIOMA_POR_DEFECTO`
-(web; valores: `es-MX`, `es-419`, `en`, `en-GB`, `zh-CN`, `ja`, `pt-BR`, `pt-PT`, `de`).
-Vacía o con otro valor, es `es-MX`. También es el idioma de lo que se guarda o va a
-leer otra persona (por ejemplo, el resumen de una solicitud en Aprobaciones). La moneda
-(MXN) y la zona horaria no cambian con el idioma. El bot de WhatsApp y la plantilla
-de correo (`docs/correos/`) siguen solo en español.
+**Qué idioma se ve.** En este orden: el guardado en la cuenta, la cookie `idioma` del
+navegador, el idioma general de la plataforma, la variable `IDIOMA_POR_DEFECTO` y, al
+final, `es-MX`. Para no consultar la base en cada página, `web/src/proxy.ts` copia el
+idioma de la cuenta a la cookie `idioma` y deja la cookie `idioma_sync` por 10 minutos;
+mientras exista, no vuelve a leer la base. Por eso un cambio hecho en otro equipo, o
+por coordinación en Usuarios, llega a una sesión abierta en máximo 10 minutos. Las
+páginas públicas (sitio, `/login`) no pasan por el proxy: usan la cookie que ya tenga
+el navegador.
+
+**Idioma general de la plataforma.** Coordinación lo elige en Panel → Configuración y
+se guarda en `system_config`, llave `idioma_general` (el sitio público la lee sin
+sesión). Es el idioma de quien no ha elegido uno y el de lo que se guarda o va a leer
+otra persona, por ejemplo el resumen de una solicitud en Aprobaciones o el concepto
+de un cobro en línea (`getTInstalacion()` y `useTInstalacion()`). La opción *El de la
+instalación* borra la llave.
+
+**Idioma por defecto de la instalación.** La variable `IDIOMA_POR_DEFECTO` (web; valores:
+`es-MX`, `es-419`, `en`, `en-GB`, `zh-CN`, `ja`, `pt-BR`, `pt-PT`, `de`) es el respaldo
+cuando coordinación no ha elegido un idioma general. Vacía o con otro valor, es `es-MX`.
+
+**Idioma de cada cuenta.** Coordinación puede fijarlo al crear o editar una cuenta en
+Usuarios (campo *Idioma*; *Sin elegir* usa el general), para que la persona entre
+desde el primer día en su idioma; después cada quien lo cambia con el selector. Solo
+superadmin, por `/api/users`. Al agregar un idioma a la app hay que ampliar el `CHECK`
+de `profiles.idioma` con una migración nueva (`web/tests/idiomas.test.ts` lo revisa).
+
+La moneda (MXN) y la zona horaria no cambian con el idioma. El bot de WhatsApp sigue
+solo en español. La plantilla de correo de cuenta (`docs/correos/`) se instala una vez
+en Supabase Auth y es la misma para todas las cuentas: sale en el idioma en que la
+instales, no en el de cada persona.
 
 **Corregir una traducción.**
 

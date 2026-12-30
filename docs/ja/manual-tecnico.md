@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-tecnico.md 42890dda1589 -->
+<!-- fuente: docs/manual-tecnico.md cec854cbb2ff -->
 # 技術マニュアル · Consultorio Abierto
 
 [Español](../manual-tecnico.md) · [English](../en/manual-tecnico.md) · [简体中文](../zh-CN/manual-tecnico.md) · **日本語** · [Português](../pt-BR/manual-tecnico.md) · [Deutsch](../de/manual-tecnico.md)
@@ -1017,9 +1017,17 @@ OpenAI互換のAPIがあるサービスなら、コードは不要です。`open
 
 画面は、メキシコのスペイン語（原文）、英語、簡体字中国語、日本語、ブラジルのポルトガル語、ドイツ語に対応しています。さらに`es-419`、`en-GB`、`pt-PT`のバリエーションがあり、違う部分だけを収録しています。マニュアルとREADMEも同じ6言語です。
 
-**言語を切り替える。** 切り替え（`web/src/components/shared/selector-idioma.tsx`）は、各パネルのサイドメニューの下、ログインフォームの下、公開サイトの下部、`/calendario`、`/instalar`にあります。選んだ言語は`idioma`というcookieに1年間保存し（データベースには何も保存しません）、ページを読み込み直します。ブラウザーの設定から言語を推測することはありません。
+**言語を切り替える。** 切り替え（`web/src/components/shared/selector-idioma.tsx`）は、各パネルのサイドメニューの下、ログインフォームの下、公開サイトの下部、`/calendario`、`/instalar`にあります。`guardarIdioma`アクション（`web/src/lib/idiomas/acciones.ts`）を呼び出し、`idioma`というcookieに1年間保存します。ログインしている場合は、本人のセッションでアカウントにも保存します（`profiles.idioma`、マイグレーション`052_idioma_por_usuario.sql`）。そのためRLSにより、変更できるのは自分の行とその列だけです。こうして言語はどの端末でも本人についていきます。ブラウザーの設定から言語を推測することはありません。
 
-**既定の言語。** まだ選んでいない人には、環境変数`IDIOMA_POR_DEFECTO`（web。値は`es-MX`、`es-419`、`en`、`en-GB`、`zh-CN`、`ja`、`pt-BR`、`pt-PT`、`de`）の言語が表示されます。空欄またはそれ以外の値なら`es-MX`です。保存される内容や、ほかの人が読む内容（たとえば承認に出る申請の要約）もこの言語になります。通貨（MXN）とタイムゾーンは言語によって変わりません。WhatsAppボットとメールのテンプレート（`docs/correos/`）は、スペイン語のみです。
+**表示される言語。** 次の順で決まります：アカウントに保存された言語、ブラウザーの`idioma` cookie、プラットフォームの標準言語、環境変数`IDIOMA_POR_DEFECTO`、最後に`es-MX`。ページごとにデータベースを読まないよう、`web/src/proxy.ts`がアカウントの言語を`idioma` cookieにコピーし、`idioma_sync` cookieを10分間残します。これがある間はデータベースを読み直しません。そのため、別の端末での変更や、運営担当が「システムのアカウント」で行った変更は、ログイン中のセッションに最大10分で反映されます。公開ページ（サイト、`/login`）はproxyを通らず、ブラウザーにすでにあるcookieを使います。
+
+**プラットフォームの標準言語。** 運営担当が「パネル → 設定」で選び、`system_config`の`idioma_general`キーに保存されます（公開サイトはログインなしで読み取ります）。言語を選んでいない人に表示される言語で、保存される内容やほかの人が読む内容（たとえば承認に出る申請の要約や、オンライン支払いの説明）にも使われます（`getTInstalacion()`と`useTInstalacion()`）。「インストール時の設定」を選ぶとキーが削除されます。
+
+**インストール時の既定の言語。** 環境変数`IDIOMA_POR_DEFECTO`（web。値は`es-MX`、`es-419`、`en`、`en-GB`、`zh-CN`、`ja`、`pt-BR`、`pt-PT`、`de`）は、運営担当がプラットフォームの標準言語を選んでいないときの予備です。空欄またはそれ以外の値なら`es-MX`です。
+
+**アカウントごとの言語。** 運営担当は「システムのアカウント」でアカウントを作成・編集するときに設定できます（「言語」欄。「未選択」なら標準言語を使います）。こうすれば初日から自分の言語で使えます。その後は各自が切り替えで変更します。設定できるのはスーパー管理者だけで、`/api/users`を通します。アプリに言語を追加するときは、新しいマイグレーションで`profiles.idioma`の`CHECK`を広げてください（`web/tests/idiomas.test.ts`が確認します）。
+
+通貨（MXN）とタイムゾーンは言語によって変わりません。WhatsAppボットはスペイン語のみです。アカウント用メールのテンプレート（`docs/correos/`）はSupabase Authに一度だけ設定し、すべてのアカウントで共通です。各自の言語ではなく、設定したときの言語で送られます。
 
 **翻訳を修正する。**
 

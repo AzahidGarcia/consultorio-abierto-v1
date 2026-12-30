@@ -3,8 +3,9 @@
 // que la moneda y la zona horaria no cambien con el idioma.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import {
-  crearTraductor, elegirIdioma, esIdioma, juntarCatalogos, pseudotraducir, traducirSiEsDeFabrica,
+  crearTraductor, elegirIdioma, esIdioma, esIdiomaGuardable, IDIOMAS, juntarCatalogos, pseudotraducir, traducirSiEsDeFabrica,
 } from '../src/lib/idiomas/nucleo.ts'
 import { crearFormatos } from '../src/lib/idiomas/formatos.ts'
 import { elegirNicho, PRESETS } from '../src/config/nichos.ts'
@@ -107,6 +108,31 @@ test('qué idioma se usa: cookie, instalación, español', () => {
   assert.equal(elegirIdioma('xx', 'yy'), 'es-MX')
   assert.equal(elegirIdioma(undefined), 'es-MX')
   assert.equal(esIdioma('toString'), false)
+})
+
+test('qué idioma se usa: el primer candidato válido, en orden', () => {
+  // cookie (ya trae el de la cuenta) → idioma general → IDIOMA_POR_DEFECTO
+  assert.equal(elegirIdioma('ja', 'de', 'en'), 'ja')
+  assert.equal(elegirIdioma(undefined, 'de', 'en'), 'de')
+  assert.equal(elegirIdioma('', null, ' pt-BR '), 'pt-BR')
+  assert.equal(elegirIdioma('xx', 'toString', 'yy'), 'es-MX')
+  assert.equal(elegirIdioma(), 'es-MX')
+})
+
+test('se guarda en la base solo un idioma real (sin pseudo)', () => {
+  assert.equal(esIdiomaGuardable('en-GB'), true)
+  assert.equal(esIdiomaGuardable('pseudo'), false)
+  assert.equal(esIdiomaGuardable('toString'), false)
+  assert.equal(esIdiomaGuardable(null), false)
+})
+
+test('la lista del CHECK de profiles.idioma (migración 052) es la de IDIOMAS', () => {
+  // Si agregas un idioma a IDIOMAS, amplía el CHECK con una migración nueva
+  const sql = readFileSync(new URL('../../supabase/migrations/052_idioma_por_usuario.sql', import.meta.url), 'utf8')
+  const lista = sql.match(/CHECK \(idioma IN \(([^)]*)\)\)/)
+  assert.ok(lista, 'no se encontró el CHECK de idioma en la migración 052')
+  const enSql = lista[1].split(',').map((x) => x.trim().replace(/^'|'$/g, '')).sort()
+  assert.deepEqual(enSql, Object.keys(IDIOMAS).sort())
 })
 
 test('valores guardados: se traduce solo lo que trae el sistema', () => {

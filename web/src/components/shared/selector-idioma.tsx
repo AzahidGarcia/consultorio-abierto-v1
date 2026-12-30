@@ -1,23 +1,25 @@
 'use client'
 
-// Selector de idioma. Guarda la elección en una cookie de un año (no hay nada
-// en la base) y vuelve a pedir la página para que el servidor la pinte en ese
-// idioma. Quien no elige ve el de la instalación (IDIOMA_POR_DEFECTO).
+// Selector de idioma. La acción guardarIdioma (lib/idiomas/acciones.ts) pone
+// la cookie de un año y, si hay sesión, lo guarda también en la cuenta para
+// que la siga en cualquier equipo. Luego vuelve a pedir la página para que el
+// servidor la pinte en ese idioma. Quien no elige ve el idioma general de la
+// plataforma (Configuración) o, si no hay, el de la instalación.
 
 import { useRouter } from 'next/navigation'
 import { Languages } from 'lucide-react'
 import { useT } from '@/lib/idiomas/cliente'
-import { COOKIE_IDIOMA, IDIOMAS } from '@/lib/idiomas/nucleo'
+import { IDIOMAS } from '@/lib/idiomas/nucleo'
+import { guardarIdioma } from '@/lib/idiomas/acciones'
 import { cn } from '@/lib/utils'
-
-const UN_ANIO = 60 * 60 * 24 * 365
 
 export function SelectorIdioma({ className }: { className?: string }) {
   const { t, idioma } = useT()
   const router = useRouter()
 
-  const elegir = (nuevo: string) => {
-    document.cookie = `${COOKIE_IDIOMA}=${nuevo}; path=/; max-age=${UN_ANIO}; samesite=lax`
+  const elegir = async (nuevo: string) => {
+    // Aunque la acción falle (sin red), se refresca: no deja la página a medias
+    await guardarIdioma(nuevo).catch(() => {})
     router.refresh()
   }
 

@@ -159,7 +159,7 @@ export function ConfirmarClient({
 
     const sessionFee = modal.session.patient?.session_fee ?? 0
     const feeMismatch = sessionFee > 0 && Math.abs(amount - sessionFee) > 0.01
-    // Se guarda en la base y la lee coordinación: va en el idioma de la instalación
+    // Se guarda en la base y la lee coordinación: va en el idioma general de la plataforma
     const fecha = instalacion.formatDateTime(modal.session.scheduled_at)
     const autoNote = payMethod === 'cash' ? instalacion.t('Pago efectivo — {fecha}', { fecha }) : instalacion.t('Pago transferencia — {fecha}', { fecha })
 

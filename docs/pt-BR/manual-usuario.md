@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-usuario.md 2c1bcc27a6de -->
+<!-- fuente: docs/manual-usuario.md f97786f2b13a -->
 # Manual do usuário · Consultorio Abierto
 
 [Español](../manual-usuario.md) · [English](../en/manual-usuario.md) · [简体中文](../zh-CN/manual-usuario.md) · [日本語](../ja/manual-usuario.md) · **Português** · [Deutsch](../de/manual-usuario.md)
@@ -603,7 +603,8 @@ Só a coordenação pode exportar para CSV. Os botões ficam em cada tela:
 ![Parâmetros do sistema](../img/escritorio/admin-configuracion.png)
 
 Valor base da sessão, limite de tarifa, porcentagens da divisão, mínimo de caracteres das
-anotações e políticas de fechamento.
+anotações e políticas de fechamento. No alto fica o **idioma geral da plataforma**: o de
+quem ainda não escolheu um e o das mensagens para outras pessoas (seção 15).
 
 > [!IMPORTANT]
 > As mudanças valem a partir do **próximo fechamento**, nunca para trás.
@@ -612,7 +613,7 @@ anotações e políticas de fechamento.
 
 ![Contas do sistema](../img/escritorio/admin-usuarios.png)
 
-1. **Criar conta**: nome, usuário, e-mail, telefone, perfil e uma senha temporária. Uma terapeuta precisa ficar vinculada ao cadastro dela como terapeuta.
+1. **Criar conta**: nome, usuário, e-mail, telefone, perfil, idioma (opcional) e uma senha temporária. Uma terapeuta precisa ficar vinculada ao cadastro dela como terapeuta.
 2. A pessoa entra e o sistema pede para trocar a senha ([4.2](#42-primeiro-acesso-trocar-a-senha-temporária)).
 3. **Desativar** em vez de apagar: mantém o histórico e corta o acesso na hora.
 4. **Trocar senha**: define uma senha temporária para quem não recebe o e-mail.
@@ -1000,15 +1001,22 @@ com variantes para a América Latina, o Reino Unido e Portugal.
 
 **Trocar o idioma.** Use o seletor de idioma (ícone de tradução). No sistema, ele fica
 na parte de baixo do menu, acima do seu nome; também aparece abaixo do formulário de
-login e no rodapé do site público. A escolha fica salva nesse navegador, não na sua
-conta: em outro aparelho ou navegador, é preciso escolher de novo.
+login e no rodapé do site público. Com a sessão iniciada, a escolha fica salva na sua
+conta e acompanha você em qualquer aparelho ou navegador. Sem sessão, fica salva só
+nesse navegador.
 
-- Quem ainda não escolheu vê o idioma da instalação, definido por quem instala o
-  sistema ([manual técnico, *Idiomas*](manual-tecnico.md#idiomas)). Se não foi definido, é o espanhol do México.
+- Quem ainda não escolheu vê o idioma geral da plataforma, que a coordenação escolhe em
+  *Configurações*. Se a coordenação não escolheu um, vale o da instalação
+  ([manual técnico, *Idiomas*](manual-tecnico.md#idiomas)); se também não foi definido, é o espanhol do México.
+- A coordenação pode definir o idioma de uma conta ao criá-la ou editá-la em *Usuários*
+  (campo *Idioma*), para que a pessoa use o sistema no idioma dela desde o primeiro dia.
+  Depois, cada pessoa troca o seu pelo seletor. Se a pessoa estiver conectada, a mudança
+  chega em até 10 minutos.
 - Datas e números seguem o idioma escolhido; a moeda (MXN) e o fuso horário não mudam.
 - O que o sistema salva ou prepara para outra pessoa (por exemplo, o resumo de uma
-  solicitação em *Aprovações*) sai no idioma da instalação, não no seu.
-- O bot de WhatsApp e o e-mail de recuperação de senha continuam só em espanhol.
+  solicitação em *Aprovações*) sai no idioma geral da plataforma, não no seu.
+- O bot de WhatsApp continua só em espanhol. O e-mail de recuperação de senha é o mesmo
+  para toda a instalação: sai no idioma em que o modelo dele foi instalado.
 
 **Corrigir uma tradução.** As traduções foram feitas com ajuda de IA e ainda falta uma
 pessoa nativa revisá-las. Se um texto soar estranho ou estiver errado, abra uma issue no

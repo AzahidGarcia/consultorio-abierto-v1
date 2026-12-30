@@ -261,6 +261,75 @@ BEGIN
   RAISE NOTICE 'ok: una profesional no edita ni borra pagos, ni borra sesiones';
 END $$;
 
+-- Idioma (052): cada quien cambia solo SU idioma y ninguna otra columna;
+-- anon lee solo la llave idioma_general; solo coordinación la escribe.
+RESET role;
+SELECT set_config('request.jwt.claims', '', true);
+SELECT pg_temp.como('authenticated', 'terapeuta3');
+DO $$
+DECLARE n int;
+BEGIN
+  UPDATE public.profiles SET idioma = 'en' WHERE user_id = auth.uid();
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'FALLA: una persona no pudo cambiar su idioma'; END IF;
+  -- La fila de otra persona no se toca (la política solo deja la propia)
+  UPDATE public.profiles SET idioma = 'ja' WHERE username = 'terapeuta4';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n > 0 THEN RAISE EXCEPTION 'FALLA: una persona cambió el idioma de otra'; END IF;
+  RAISE NOTICE 'ok: cada quien cambia solo su idioma';
+  -- Un valor que no es idioma lo rechaza el CHECK
+  BEGIN
+    UPDATE public.profiles SET idioma = 'xx' WHERE user_id = auth.uid();
+    RAISE EXCEPTION 'FALLA: se guardó un idioma que no existe';
+  EXCEPTION WHEN check_violation THEN RAISE NOTICE 'ok: solo se guardan idiomas de la lista'; END;
+END $$;
+DO $$
+DECLARE cambio text;
+BEGIN
+  FOREACH cambio IN ARRAY ARRAY['role = ''superadmin''', 'is_active = false', 'must_change_password = false', 'email = ''x@example.org'''] LOOP
+    BEGIN
+      EXECUTE 'UPDATE public.profiles SET idioma = ''de'', ' || cambio || ' WHERE user_id = auth.uid()';
+      RAISE EXCEPTION 'FALLA: junto con el idioma se pudo cambiar %', cambio;
+    EXCEPTION WHEN insufficient_privilege THEN
+      RAISE NOTICE 'ok: junto con el idioma no se cambia %', cambio;
+    END;
+  END LOOP;
+END $$;
+RESET role;
+SELECT pg_temp.esperar((SELECT idioma FROM public.profiles WHERE username = 'terapeuta3') = 'en', 'el idioma propio quedó guardado');
+SELECT pg_temp.esperar((SELECT idioma FROM public.profiles WHERE username = 'terapeuta4') IS NULL, 'el idioma de otra persona no cambió');
+
+-- Idioma general: solo coordinación lo escribe
+SELECT pg_temp.como('authenticated', 'terapeuta3');
+DO $$ BEGIN
+  INSERT INTO public.system_config (key, value, label) VALUES ('idioma_general', '"ja"', 'Idioma general de la plataforma');
+  RAISE EXCEPTION 'FALLA: una profesional creó el idioma general';
+EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'ok: una profesional no crea el idioma general';
+END $$;
+SELECT pg_temp.como('authenticated', 'admin');
+INSERT INTO public.system_config (key, value, label) VALUES ('idioma_general', '"en"', 'Idioma general de la plataforma');
+SELECT pg_temp.como('authenticated', 'terapeuta3');
+DO $$
+DECLARE n int;
+BEGIN
+  UPDATE public.system_config SET value = '"ja"' WHERE key = 'idioma_general';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n > 0 THEN RAISE EXCEPTION 'FALLA: una profesional cambió el idioma general'; END IF;
+  DELETE FROM public.system_config WHERE key = 'idioma_general';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n > 0 THEN RAISE EXCEPTION 'FALLA: una profesional borró el idioma general'; END IF;
+  RAISE NOTICE 'ok: una profesional no cambia ni borra el idioma general';
+END $$;
+SELECT pg_temp.como('anon', '');
+SELECT pg_temp.esperar((SELECT value #>> '{}' FROM public.system_config WHERE key = 'idioma_general') = 'en', 'anon lee el idioma general');
+SELECT pg_temp.esperar((SELECT count(*) FROM public.system_config WHERE key NOT IN ('apariencia', 'idioma_general')) = 0, 'anon sigue sin ver las reglas internas');
+DO $$ BEGIN
+  UPDATE public.system_config SET value = '"ja"' WHERE key = 'idioma_general';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+RESET role;
+SELECT pg_temp.esperar((SELECT value #>> '{}' FROM public.system_config WHERE key = 'idioma_general') = 'en', 'anon no cambia el idioma general');
+
 -- Ninguna tabla con RLS se quedó sin la política (las nuevas también la necesitan)
 RESET role;
 SELECT pg_temp.esperar(NOT EXISTS (

@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-usuario.md 2c1bcc27a6de -->
+<!-- fuente: docs/manual-usuario.md f97786f2b13a -->
 # Benutzerhandbuch · Consultorio Abierto
 
 [Español](../manual-usuario.md) · [English](../en/manual-usuario.md) · [简体中文](../zh-CN/manual-usuario.md) · [日本語](../ja/manual-usuario.md) · [Português](../pt-BR/manual-usuario.md) · **Deutsch**
@@ -614,7 +614,8 @@ Als CSV exportieren kann nur die Koordination. Die Buttons findest du auf den ei
 ![Systemparameter](../img/escritorio/admin-configuracion.png)
 
 Grundtarif, Tarifschwelle, Prozentsätze der Aufteilung, Mindestlänge der Notizen und
-Abrechnungsregeln.
+Abrechnungsregeln. Ganz oben steht die **allgemeine Sprache der Plattform**: die Sprache
+für alle, die keine gewählt haben, und für Nachrichten an andere Personen (Abschnitt 15).
 
 > [!IMPORTANT]
 > Änderungen gelten ab der **nächsten Abrechnung**, nie rückwirkend.
@@ -623,7 +624,7 @@ Abrechnungsregeln.
 
 ![Benutzerkonten](../img/escritorio/admin-usuarios.png)
 
-1. **Konto anlegen**: Name, Benutzername, E-Mail-Adresse, Telefon, Rolle und ein temporäres Passwort. Das Konto einer Fachkraft muss mit ihrem Eintrag als Fachkraft verknüpft sein.
+1. **Konto anlegen**: Name, Benutzername, E-Mail-Adresse, Telefon, Rolle, Sprache (optional) und ein temporäres Passwort. Das Konto einer Fachkraft muss mit ihrem Eintrag als Fachkraft verknüpft sein.
 2. Die Person meldet sich an, und das System bittet sie, das Passwort zu ändern ([4.2](#42-erste-anmeldung-temporäres-passwort-ändern)).
 3. **Deaktivieren** statt löschen: Der Verlauf bleibt erhalten, und der Zugang ist sofort gesperrt.
 4. **Passwort ändern**: Vergib ein temporäres, wenn die E-Mail bei jemandem nicht ankommt.
@@ -1013,15 +1014,23 @@ und Deutsch, dazu Varianten für Lateinamerika, Großbritannien und Portugal.
 
 **Sprache wechseln.** Nutze die Sprachauswahl (Übersetzungssymbol). Im System steht sie
 unten im Menü, über deinem Namen; außerdem findest du sie unter dem Anmeldeformular und
-unten auf der öffentlichen Website. Deine Wahl wird in diesem Browser gespeichert, nicht
-in deinem Konto: Auf einem anderen Gerät oder in einem anderen Browser musst du sie neu treffen.
+unten auf der öffentlichen Website. Wenn du angemeldet bist, wird deine Wahl in deinem
+Konto gespeichert und folgt dir auf jedes Gerät und in jeden Browser. Ohne Anmeldung wird
+sie nur in diesem Browser gespeichert.
 
-- Wer noch nichts gewählt hat, sieht die Sprache der Installation. Die legt fest, wer das
-  System installiert ([technisches Handbuch, *Sprachen*](manual-tecnico.md#sprachen)). Ist nichts festgelegt, ist es mexikanisches Spanisch.
+- Wer noch nichts gewählt hat, sieht die allgemeine Sprache der Plattform, die die
+  Koordination unter *Einstellungen* wählt. Hat sie keine gewählt, gilt die Sprache der
+  Installation ([technisches Handbuch, *Sprachen*](manual-tecnico.md#sprachen)); ist auch die nicht festgelegt, ist es mexikanisches Spanisch.
+- Die Koordination kann die Sprache eines Kontos beim Anlegen oder Bearbeiten unter
+  *Benutzerkonten* festlegen (Feld *Sprache*), damit die Person die App vom ersten Tag an
+  in ihrer Sprache nutzt. Danach ändert jede Person ihre eigene über die Sprachauswahl.
+  Ist die Person gerade angemeldet, kommt die Änderung spätestens nach 10 Minuten an.
 - Datum und Zahlen richten sich nach der gewählten Sprache; Währung (MXN) und Zeitzone ändern sich nicht.
 - Was das System speichert oder für eine andere Person vorbereitet (zum Beispiel die
-  Zusammenfassung eines Antrags unter *Freigaben*), erscheint in der Sprache der Installation, nicht in deiner.
-- Den WhatsApp-Bot und die E-Mail zum Zurücksetzen des Passworts gibt es weiterhin nur auf Spanisch.
+  Zusammenfassung eines Antrags unter *Freigaben*), erscheint in der allgemeinen Sprache der Plattform, nicht in deiner.
+- Den WhatsApp-Bot gibt es weiterhin nur auf Spanisch. Die E-Mail zum Zurücksetzen des
+  Passworts ist für die ganze Installation dieselbe: Sie kommt in der Sprache, in der ihre
+  Vorlage eingerichtet wurde.
 
 **Übersetzungen korrigieren.** Die Übersetzungen sind mit Hilfe von KI entstanden und
 wurden noch nicht von Muttersprachler:innen gelesen. Klingt ein Text schief oder ist er

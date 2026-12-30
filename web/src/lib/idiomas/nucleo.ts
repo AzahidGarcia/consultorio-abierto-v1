@@ -54,23 +54,55 @@ export const IDIOMA_BASE: Idioma = 'es-MX'
  */
 export const IDIOMA_PADRE: Partial<Record<Idioma, Idioma>> = { 'pt-PT': 'pt-BR', 'en-GB': 'en' }
 
-/** Cookie donde se guarda lo que eligió la persona en el selector. */
+/**
+ * Cookie con el idioma de esta persona en este navegador. La escribe el
+ * selector y, si hay sesión, el proxy la llena con el idioma guardado en su
+ * cuenta (profiles.idioma), para no consultar la base en cada página.
+ */
 export const COOKIE_IDIOMA = 'idioma'
+
+/**
+ * Cookie que dice "el idioma de la cuenta {user.id} ya se copió a la cookie
+ * idioma". Mientras exista con el id de quien tiene la sesión, el proxy no
+ * vuelve a leer la base. Dura poco (DURACION_IDIOMA_SYNC) para que un cambio
+ * hecho en otro equipo, o por coordinación en Usuarios, llegue a las sesiones
+ * abiertas en unos minutos sin leer la base en cada petición.
+ */
+export const COOKIE_IDIOMA_SYNC = 'idioma_sync'
+/** 10 minutos, en segundos (maxAge de la cookie). */
+export const DURACION_IDIOMA_SYNC = 10 * 60
 
 export function esIdioma(valor: unknown): valor is Idioma {
   if (valor === 'pseudo') return process.env.NODE_ENV !== 'production'
   return typeof valor === 'string' && Object.hasOwn(IDIOMAS, valor)
 }
 
+/** Idiomas que se pueden guardar en la base (cuenta o idioma general). */
+export type IdiomaGuardable = keyof typeof IDIOMAS
+
 /**
- * Qué idioma se usa: el que eligió la persona; si no, el de la instalación
- * (variable IDIOMA_POR_DEFECTO); si no, español de México. No se deduce del
- * navegador.
+ * ¿Se puede guardar en la base? Como esIdioma, pero sin "pseudo" (es solo
+ * para probar en desarrollo) y sin depender de NODE_ENV. La lista es la misma
+ * del CHECK de profiles.idioma (migración 052).
  */
-export function elegirIdioma(cookie: string | undefined, porDefecto?: string): Idioma {
-  if (esIdioma(cookie)) return cookie
-  const instalacion = (porDefecto ?? '').trim()
-  return esIdioma(instalacion) ? instalacion : IDIOMA_BASE
+export function esIdiomaGuardable(valor: unknown): valor is IdiomaGuardable {
+  return typeof valor === 'string' && Object.hasOwn(IDIOMAS, valor)
+}
+
+/**
+ * Qué idioma se usa: el primero válido de los candidatos, en el orden en que
+ * llegan; si ninguno sirve, español de México. No se deduce del navegador.
+ * El orden normal (lib/idiomas/servidor.ts) es: cookie del navegador (que ya
+ * trae el idioma guardado en la cuenta, ver proxy.ts) → idioma general de la
+ * plataforma (Configuración) → variable IDIOMA_POR_DEFECTO.
+ */
+export function elegirIdioma(...candidatos: Array<string | null | undefined>): Idioma {
+  for (const candidato of candidatos) {
+    // Las variables de entorno pueden traer espacios de más
+    const limpio = typeof candidato === 'string' ? candidato.trim() : candidato
+    if (esIdioma(limpio)) return limpio
+  }
+  return IDIOMA_BASE
 }
 
 /** Código para <html lang> y para Intl (fechas y números). */

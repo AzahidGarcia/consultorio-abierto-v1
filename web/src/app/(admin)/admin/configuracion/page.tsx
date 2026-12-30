@@ -4,6 +4,9 @@ import { requireRole } from '@/lib/auth'
 import { PageHeader } from '@/components/layout/header'
 import { ConfigClient } from './config-client'
 import { getT } from '@/lib/idiomas/servidor'
+import { LLAVE_IDIOMA_GENERAL } from '@/lib/idiomas/general'
+import { elegirIdioma, esIdiomaGuardable } from '@/lib/idiomas/nucleo'
+import { IdiomaGeneral } from './idioma-general'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT()
@@ -21,6 +24,10 @@ export default async function ConfiguracionPage() {
     .neq('key', 'apariencia') // la apariencia tiene su propia pantalla (Panel → Apariencia)
     .order('key')
 
+  // El idioma general es texto, no número: tiene su propia tarjeta
+  const idiomaGeneral = (data || []).find((r) => r.key === LLAVE_IDIOMA_GENERAL)?.value
+  const reglas = (data || []).filter((r) => r.key !== LLAVE_IDIOMA_GENERAL)
+
   type ConfigRow = {
     key: string
     value: number
@@ -35,7 +42,11 @@ export default async function ConfiguracionPage() {
         title={t('Configuración del sistema')}
         description={t('Ajusta las reglas de negocio del sistema. Los cambios tienen efecto inmediato en nuevos registros.')}
       />
-      <ConfigClient initialConfig={(data || []) as ConfigRow[]} />
+      <IdiomaGeneral
+        inicial={esIdiomaGuardable(idiomaGeneral) ? idiomaGeneral : ''}
+        instalacion={elegirIdioma(process.env.IDIOMA_POR_DEFECTO)}
+      />
+      <ConfigClient initialConfig={reglas as ConfigRow[]} />
     </div>
   )
 }

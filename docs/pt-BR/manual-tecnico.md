@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-tecnico.md 42890dda1589 -->
+<!-- fuente: docs/manual-tecnico.md cec854cbb2ff -->
 # Manual técnico · Consultorio Abierto
 
 [Español](../manual-tecnico.md) · [English](../en/manual-tecnico.md) · [简体中文](../zh-CN/manual-tecnico.md) · [日本語](../ja/manual-tecnico.md) · **Português** · [Deutsch](../de/manual-tecnico.md)
@@ -1201,15 +1201,40 @@ o que muda. Os manuais e o README estão nos mesmos seis idiomas.
 
 **Trocar o idioma.** O seletor (`web/src/components/shared/selector-idioma.tsx`) fica na
 parte de baixo do menu lateral de cada painel, abaixo do formulário de login, no rodapé do
-site público, em `/calendario` e em `/instalar`. Ele salva a escolha no cookie `idioma`
-por um ano (nada no banco) e recarrega a página. O idioma não é deduzido do navegador.
+site público, em `/calendario` e em `/instalar`. Ele chama a ação `guardarIdioma`
+(`web/src/lib/idiomas/acciones.ts`): grava o cookie `idioma` por um ano e, se houver
+sessão, salva o idioma na conta (`profiles.idioma`, migração `052_idioma_por_usuario.sql`)
+com a sessão da própria pessoa, então o RLS só deixa mudar a linha dela e essa coluna.
+Assim o idioma acompanha a pessoa em qualquer aparelho. Não é deduzido do navegador.
 
-**Idioma padrão.** Quem ainda não escolheu vê o da variável `IDIOMA_POR_DEFECTO`
-(web; valores: `es-MX`, `es-419`, `en`, `en-GB`, `zh-CN`, `ja`, `pt-BR`, `pt-PT`, `de`).
-Vazia ou com outro valor, vale `es-MX`. Também é o idioma do que é salvo ou vai ser lido
-por outra pessoa (por exemplo, o resumo de uma solicitação em Aprovações). A moeda (MXN) e
-o fuso horário não mudam com o idioma. O bot de WhatsApp e o modelo de e-mail
-(`docs/correos/`) continuam só em espanhol.
+**Qual idioma aparece.** Nesta ordem: o salvo na conta, o cookie `idioma` do navegador,
+o idioma geral da plataforma, a variável `IDIOMA_POR_DEFECTO` e, por último, `es-MX`.
+Para não consultar o banco em cada página, `web/src/proxy.ts` copia o idioma da conta
+para o cookie `idioma` e deixa o cookie `idioma_sync` por 10 minutos; enquanto ele
+existir, o banco não é lido de novo. Por isso, uma mudança feita em outro aparelho, ou
+pela coordenação em Usuários, chega a uma sessão aberta em até 10 minutos. As páginas
+públicas (site, `/login`) não passam pelo proxy: usam o cookie que o navegador já tiver.
+
+**Idioma geral da plataforma.** A coordenação escolhe em Painel → Configurações e ele
+fica salvo em `system_config`, chave `idioma_general` (o site público lê sem sessão). É o
+idioma de quem ainda não escolheu um e o do que é salvo ou vai ser lido por outra pessoa,
+por exemplo o resumo de uma solicitação em Aprovações ou a descrição de um pagamento
+online (`getTInstalacion()` e `useTInstalacion()`). A opção *O da instalação* apaga a chave.
+
+**Idioma padrão da instalação.** A variável `IDIOMA_POR_DEFECTO` (web; valores: `es-MX`,
+`es-419`, `en`, `en-GB`, `zh-CN`, `ja`, `pt-BR`, `pt-PT`, `de`) é o reserva quando a
+coordenação ainda não escolheu um idioma geral. Vazia ou com outro valor, vale `es-MX`.
+
+**Idioma de cada conta.** A coordenação pode defini-lo ao criar ou editar uma conta em
+Usuários (campo *Idioma*; *Não escolhido* usa o geral), para que a pessoa use o sistema
+no idioma dela desde o primeiro dia; depois, cada pessoa troca o seu pelo seletor. Só
+superadmin, por `/api/users`. Ao adicionar um idioma ao app, é preciso ampliar o `CHECK`
+de `profiles.idioma` com uma migração nova (`web/tests/idiomas.test.ts` confere isso).
+
+A moeda (MXN) e o fuso horário não mudam com o idioma. O bot de WhatsApp continua só em
+espanhol. O modelo de e-mail da conta (`docs/correos/`) é instalado uma vez no Supabase
+Auth e é o mesmo para todas as contas: sai no idioma em que você o instalar, não no de
+cada pessoa.
 
 **Corrigir uma tradução.**
 

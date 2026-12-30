@@ -4,7 +4,7 @@ import { createServerClient, createAdminClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
 import { logAction, extractRequestMeta } from '@/lib/audit'
 import { getT } from '@/lib/idiomas/servidor'
-import { marca, marcaTexto } from '@/lib/idiomas/nucleo'
+import { marca, marcaTexto, esIdiomaGuardable } from '@/lib/idiomas/nucleo'
 
 const GENERIC = marca('No se pudo procesar la solicitud.')
 
@@ -17,7 +17,7 @@ export async function GET() {
   const supabase = await createServerClient()
   const { data, error } = await supabase
     .from('profiles')
-    .select('user_id, full_name, username, email, phone, role, is_active, last_seen_at, created_at')
+    .select('user_id, full_name, username, email, phone, role, is_active, idioma, last_seen_at, created_at')
     .order('full_name')
   if (error) return NextResponse.json({ error: t(GENERIC) }, { status: 500 })
   return NextResponse.json(data || [])
@@ -31,6 +31,10 @@ const createSchema = z.object({
   password: z.string().min(8).max(100),
   role: z.enum(['superadmin', 'admin', 'readonly', 'calendar']),
   is_active: z.boolean().default(true),
+  // Idioma de la cuenta: así la persona entra desde el primer día en su
+  // idioma. null = sin elegir (usa el idioma general). Solo los que se pueden
+  // guardar (mismos que el CHECK de la migración 052).
+  idioma: z.string().refine(esIdiomaGuardable, marcaTexto('Idioma no válido.')).nullable().default(null),
 })
 
 export async function POST(request: NextRequest) {
@@ -88,6 +92,7 @@ export async function POST(request: NextRequest) {
     role: parsed.data.role,
     is_active: parsed.data.is_active,
     must_change_password: true,
+    idioma: parsed.data.idioma,
   })
 
   if (profileErr) {
@@ -122,7 +127,7 @@ export async function POST(request: NextRequest) {
   await logAction({
     tableName: 'profiles', recordId: created.user.id, action: 'create',
     userId: profile.user_id, role: profile.role,
-    after: { username: parsed.data.username, email: parsed.data.email, role: parsed.data.role },
+    after: { username: parsed.data.username, email: parsed.data.email, role: parsed.data.role, idioma: parsed.data.idioma },
     ip, userAgent,
   })
 

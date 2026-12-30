@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { cookies } from 'next/headers'
 import { z } from 'zod'
 import { createServerClient, createAdminClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
 import { logAction, extractRequestMeta } from '@/lib/audit'
 import { getT } from '@/lib/idiomas/servidor'
-import { marca } from '@/lib/idiomas/nucleo'
+import { marca, esIdiomaGuardable, COOKIE_IDIOMA_SYNC } from '@/lib/idiomas/nucleo'
 
 const GENERIC = marca('No se pudo procesar la solicitud.')
 
@@ -14,6 +15,10 @@ const patchSchema = z.object({
   phone: z.string().max(30).nullable().optional(),
   role: z.enum(['superadmin', 'admin', 'readonly', 'calendar']).optional(),
   is_active: z.boolean().optional(),
+  // Idioma de la cuenta (null = sin elegir, usa el idioma general). Si la
+  // persona tiene una sesión abierta, el cambio le llega en máximo 10 minutos
+  // (cookie idioma_sync, ver proxy.ts).
+  idioma: z.string().refine(esIdiomaGuardable).nullable().optional(),
 })
 
 export async function PATCH(
@@ -86,6 +91,7 @@ export async function PATCH(
   if (parsed.data.email !== undefined) profileUpdate.email = parsed.data.email.toLowerCase()
   if (parsed.data.phone !== undefined) profileUpdate.phone = parsed.data.phone
   if (parsed.data.is_active !== undefined) profileUpdate.is_active = parsed.data.is_active
+  if (parsed.data.idioma !== undefined) profileUpdate.idioma = parsed.data.idioma
 
   // Desde la migración 045, el rol authenticated solo puede editar columnas
   // inofensivas de profiles; los cambios administrativos se hacen con el
@@ -118,6 +124,11 @@ export async function PATCH(
     })
     if (banErr) console.error('[users/patch] auth ban sync:', banErr.message)
   }
+
+  // Si coordinación cambió su propio idioma aquí, se borra su marca de
+  // sincronizado para que el proxy lo copie a su cookie en la siguiente página
+  // (a las demás personas les llega en máximo 10 minutos).
+  if (isSelf && parsed.data.idioma !== undefined) (await cookies()).delete(COOKIE_IDIOMA_SYNC)
 
   if (roleChanges) profileUpdate.role = parsed.data.role
 

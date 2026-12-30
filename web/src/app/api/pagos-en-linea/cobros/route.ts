@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
     const { url, idExterno } = await proveedor.crearCobro({
       montoCentavos: Math.round(monto * 100),
       moneda,
-      // Lo lee quien paga: va en el idioma de la instalación, no en el de quien crea la liga
+      // Lo lee quien paga (sin cuenta): va en el idioma general de la plataforma, no en el de quien crea la liga
       concepto: (await getTInstalacion()).t('{Sesion} · {nombre}', { nombre: siteConfig.name }),
       referencia: cobro.id,
       urlExito: `${base}/pago/gracias`,

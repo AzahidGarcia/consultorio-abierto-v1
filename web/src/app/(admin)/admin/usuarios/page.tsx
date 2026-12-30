@@ -19,6 +19,7 @@ interface UserRow {
   phone: string | null
   role: 'superadmin' | 'admin' | 'readonly'
   is_active: boolean
+  idioma: string | null
   last_seen_at: string | null
 }
 
@@ -29,7 +30,7 @@ export default async function UsuariosPage() {
 
   const { data: profiles } = await supabase
     .from('profiles')
-    .select('user_id, full_name, username, email, phone, role, is_active, last_seen_at')
+    .select('user_id, full_name, username, email, phone, role, is_active, idioma, last_seen_at')
     .order('full_name')
 
   const users: UserRow[] = (profiles || []).map((p) => ({
@@ -40,6 +41,7 @@ export default async function UsuariosPage() {
     phone: p.phone ?? null,
     role: p.role as 'superadmin' | 'admin' | 'readonly',
     is_active: p.is_active,
+    idioma: p.idioma ?? null,
     last_seen_at: p.last_seen_at,
   }))
 

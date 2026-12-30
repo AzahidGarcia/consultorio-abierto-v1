@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-tecnico.md 42890dda1589 -->
+<!-- fuente: docs/manual-tecnico.md cec854cbb2ff -->
 # Technical manual · Consultorio Abierto
 
 [Español](../manual-tecnico.md) · **English** · [简体中文](../zh-CN/manual-tecnico.md) · [日本語](../ja/manual-tecnico.md) · [Português](../pt-BR/manual-tecnico.md) · [Deutsch](../de/manual-tecnico.md)
@@ -1201,16 +1201,45 @@ only contain what differs. The manuals and the README are in the same six langua
 
 **Changing the language.** The selector (`web/src/components/shared/selector-idioma.tsx`)
 sits at the bottom of the side menu in each dashboard, below the sign-in form, at the
-bottom of the public website, in `/calendario` and in `/instalar`. It saves the choice in
-the `idioma` cookie for one year (nothing in the database) and reloads the page. The
-language is not guessed from the browser.
+bottom of the public website, in `/calendario` and in `/instalar`. It calls the
+`guardarIdioma` action (`web/src/lib/idiomas/acciones.ts`): it sets the `idioma` cookie
+for one year and, if there is a session, saves the language in the account
+(`profiles.idioma`, migration `052_idioma_por_usuario.sql`) using that person's own
+session, so RLS only lets them change their own row and that column. That way the
+language follows them to any device. It is not guessed from the browser.
 
-**Default language.** Anyone who hasn't chosen sees the one set in the `IDIOMA_POR_DEFECTO`
-variable (web; values: `es-MX`, `es-419`, `en`, `en-GB`, `zh-CN`, `ja`, `pt-BR`, `pt-PT`, `de`).
-Empty or with any other value, it's `es-MX`. It is also the language of anything that gets
-saved or that someone else will read (for example, the summary of a request in Approvals).
-The currency (MXN) and the time zone don't change with the language. The WhatsApp bot and
-the email template (`docs/correos/`) are still in Spanish only.
+**Which language is shown.** In this order: the one saved in the account, the browser's
+`idioma` cookie, the platform default language, the `IDIOMA_POR_DEFECTO` variable and,
+last, `es-MX`. To avoid querying the database on every page, `web/src/proxy.ts` copies
+the account's language into the `idioma` cookie and leaves an `idioma_sync` cookie for
+10 minutes; while it exists, the database isn't read again. That's why a change made on
+another device, or by the coordination team in Users, reaches an open session within
+10 minutes. Public pages (the website, `/login`) don't go through the proxy: they use
+whatever cookie the browser already has.
+
+**Platform default language.** The coordination team picks it in Dashboard → Settings,
+and it is stored in `system_config` under the `idioma_general` key (the public website
+reads it without a session). It is the language for anyone who hasn't chosen one, and for
+anything that gets saved or that someone else will read, for example the summary of a
+request in Approvals or the description of an online payment (`getTInstalacion()` and
+`useTInstalacion()`). The *Installation default* option deletes the key.
+
+**Installation default language.** The `IDIOMA_POR_DEFECTO` variable (web; values:
+`es-MX`, `es-419`, `en`, `en-GB`, `zh-CN`, `ja`, `pt-BR`, `pt-PT`, `de`) is the fallback
+when the coordination team hasn't chosen a platform default. Empty or with any other
+value, it's `es-MX`.
+
+**Each account's language.** The coordination team can set it when creating or editing
+an account in Users (*Language* field; *Not chosen* uses the platform default), so the
+person uses the app in their language from day one; after that, everyone changes their
+own with the selector. Superadmin only, through `/api/users`. When adding a language to
+the app, widen the `CHECK` on `profiles.idioma` with a new migration
+(`web/tests/idiomas.test.ts` checks this).
+
+The currency (MXN) and the time zone don't change with the language. The WhatsApp bot is
+still in Spanish only. The account email template (`docs/correos/`) is installed once in
+Supabase Auth and is the same for every account: it goes out in the language you install
+it in, not in each person's language.
 
 **Fixing a translation.**
 

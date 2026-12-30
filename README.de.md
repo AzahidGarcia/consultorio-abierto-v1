@@ -1,11 +1,13 @@
-<!-- fuente: README.md b743db8d7e85 -->
+<!-- fuente: README.md 6e6411b19319 -->
 # Consultorio Abierto
 
 [Español](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Português](README.pt-BR.md) · **Deutsch**
 
 > Die App und die Handbücher gibt es jetzt auf Deutsch, nur die Screenshots sind
 > noch auf Spanisch. Die Sprache wählst du unten im Seitenmenü oder unten auf der
-> Seite. Klingt hier etwas schief? Dann eröffne bitte ein Issue mit deinem
+> Seite; wenn du angemeldet bist, wird sie in deinem Konto gespeichert. Die Koordination
+> wählt die allgemeine Sprache der Plattform unter Einstellungen und kann die Sprache
+> jedes Kontos unter Benutzerkonten festlegen. Klingt hier etwas schief? Dann eröffne bitte ein Issue mit deinem
 > Korrekturvorschlag.
 
 ![Ein Behandlungsraum mit zwei Sesseln, daneben der Wochenkalender der Koordination mit Beispieldaten](docs/img/portada.png)

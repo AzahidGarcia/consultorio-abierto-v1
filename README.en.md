@@ -1,9 +1,9 @@
-<!-- fuente: README.md b743db8d7e85 -->
+<!-- fuente: README.md 6e6411b19319 -->
 # Consultorio Abierto
 
 [Español](README.md) · **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
-> The app and the manuals are now in English; only the screenshots are still in Spanish. Pick your language in the selector at the bottom of the side menu or of the page. If something reads oddly, open an issue with your correction.
+> The app and the manuals are now in English; only the screenshots are still in Spanish. Pick your language in the selector at the bottom of the side menu or of the page. When you're signed in, it's saved in your account; the coordination team picks the platform default language in Settings and can set each account's language in Users. If something reads oddly, open an issue with your correction.
 
 ![A consulting room with two armchairs, next to the coordination team's weekly calendar with sample data](docs/img/portada.png)
 

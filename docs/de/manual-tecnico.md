@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-tecnico.md 42890dda1589 -->
+<!-- fuente: docs/manual-tecnico.md cec854cbb2ff -->
 # Technisches Handbuch · Consultorio Abierto
 
 [Español](../manual-tecnico.md) · [English](../en/manual-tecnico.md) · [简体中文](../zh-CN/manual-tecnico.md) · [日本語](../ja/manual-tecnico.md) · [Português](../pt-BR/manual-tecnico.md) · **Deutsch**
@@ -1202,16 +1202,47 @@ es in denselben sechs Sprachen.
 
 **Sprache wechseln.** Die Sprachauswahl (`web/src/components/shared/selector-idioma.tsx`)
 steht unten im Seitenmenü jedes Bereichs, unter dem Anmeldeformular, unten auf der
-öffentlichen Website, in `/calendario` und in `/instalar`. Sie speichert die Wahl ein Jahr
-lang im Cookie `idioma` (nichts in der Datenbank) und lädt die Seite neu. Aus dem Browser
-wird die Sprache nicht abgeleitet.
+öffentlichen Website, in `/calendario` und in `/instalar`. Sie ruft die Aktion
+`guardarIdioma` auf (`web/src/lib/idiomas/acciones.ts`): Sie setzt das Cookie `idioma`
+für ein Jahr und speichert die Sprache bei einer Sitzung auch im Konto
+(`profiles.idioma`, Migration `052_idioma_por_usuario.sql`), und zwar mit der Sitzung der
+Person selbst; RLS erlaubt ihr also nur ihre eigene Zeile und diese Spalte. So folgt die
+Sprache der Person auf jedes Gerät. Aus dem Browser wird sie nicht abgeleitet.
 
-**Standardsprache.** Wer nichts gewählt hat, sieht die Sprache aus der Variablen
-`IDIOMA_POR_DEFECTO` (Web; Werte: `es-MX`, `es-419`, `en`, `en-GB`, `zh-CN`, `ja`, `pt-BR`, `pt-PT`, `de`).
-Leer oder mit einem anderen Wert gilt `es-MX`. Das ist auch die Sprache von allem, was
-gespeichert wird oder eine andere Person liest (zum Beispiel die Zusammenfassung eines
-Antrags unter Freigaben). Währung (MXN) und Zeitzone ändern sich mit der Sprache nicht.
-Den WhatsApp-Bot und die E-Mail-Vorlage (`docs/correos/`) gibt es weiterhin nur auf Spanisch.
+**Welche Sprache angezeigt wird.** In dieser Reihenfolge: die im Konto gespeicherte, das
+Cookie `idioma` des Browsers, die allgemeine Sprache der Plattform, die Variable
+`IDIOMA_POR_DEFECTO` und zuletzt `es-MX`. Damit nicht auf jeder Seite die Datenbank
+abgefragt wird, kopiert `web/src/proxy.ts` die Sprache des Kontos ins Cookie `idioma` und
+setzt für 10 Minuten das Cookie `idioma_sync`; solange es existiert, wird die Datenbank
+nicht erneut gelesen. Deshalb kommt eine Änderung auf einem anderen Gerät oder durch die
+Koordination unter Benutzerkonten spätestens nach 10 Minuten in einer offenen Sitzung an.
+Öffentliche Seiten (Website, `/login`) laufen nicht über den Proxy: Sie nutzen das Cookie,
+das der Browser schon hat.
+
+**Allgemeine Sprache der Plattform.** Die Koordination wählt sie unter Panel →
+Einstellungen; gespeichert wird sie in `system_config` unter dem Schlüssel
+`idioma_general` (die öffentliche Website liest ihn ohne Sitzung). Es ist die Sprache für
+alle, die keine gewählt haben, und für alles, was gespeichert wird oder eine andere Person
+liest, zum Beispiel die Zusammenfassung eines Antrags unter Freigaben oder die
+Beschreibung einer Online-Zahlung (`getTInstalacion()` und `useTInstalacion()`). Die
+Option *Standard der Installation* löscht den Schlüssel.
+
+**Standardsprache der Installation.** Die Variable `IDIOMA_POR_DEFECTO` (Web; Werte:
+`es-MX`, `es-419`, `en`, `en-GB`, `zh-CN`, `ja`, `pt-BR`, `pt-PT`, `de`) ist die Reserve,
+solange die Koordination keine allgemeine Sprache gewählt hat. Leer oder mit einem
+anderen Wert gilt `es-MX`.
+
+**Sprache jedes Kontos.** Die Koordination kann sie beim Anlegen oder Bearbeiten eines
+Kontos unter Benutzerkonten festlegen (Feld *Sprache*; *Nicht gewählt* nutzt die
+allgemeine Sprache), damit die Person die App vom ersten Tag an in ihrer Sprache nutzt;
+danach ändert jede Person ihre eigene über die Sprachauswahl. Nur Superadmin, über
+`/api/users`. Wer der App eine Sprache hinzufügt, muss den `CHECK` von `profiles.idioma`
+mit einer neuen Migration erweitern (`web/tests/idiomas.test.ts` prüft das).
+
+Währung (MXN) und Zeitzone ändern sich mit der Sprache nicht. Den WhatsApp-Bot gibt es
+weiterhin nur auf Spanisch. Die E-Mail-Vorlage für Konten (`docs/correos/`) wird einmal in
+Supabase Auth eingerichtet und gilt für alle Konten: Sie geht in der Sprache raus, in der
+du sie einrichtest, nicht in der Sprache der jeweiligen Person.
 
 **Übersetzungen korrigieren.**
 

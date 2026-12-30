@@ -599,7 +599,8 @@ Solo coordinación puede exportar a CSV. Los botones están en cada pantalla:
 ![Parámetros del sistema](img/escritorio/admin-configuracion.png)
 
 Cuota base, umbral de tarifa, porcentajes de reparto, mínimo de caracteres de las
-notas y políticas de corte.
+notas y políticas de corte. Arriba está el **idioma general de la plataforma**: el de
+quien no ha elegido uno y el de los mensajes para otras personas (sección 15).
 
 > [!IMPORTANT]
 > Los cambios aplican desde el **siguiente corte**, nunca hacia atrás.
@@ -608,7 +609,7 @@ notas y políticas de corte.
 
 ![Cuentas del sistema](img/escritorio/admin-usuarios.png)
 
-1. **Crear cuenta**: nombre, usuario, correo, teléfono, rol y una contraseña temporal. Una terapeuta debe quedar ligada a su registro de terapeuta.
+1. **Crear cuenta**: nombre, usuario, correo, teléfono, rol, idioma (opcional) y una contraseña temporal. Una terapeuta debe quedar ligada a su registro de terapeuta.
 2. La persona entra y el sistema le pide cambiar la contraseña ([4.2](#42-primer-ingreso-cambiar-la-contraseña-temporal)).
 3. **Desactivar** en vez de borrar: conserva el historial y corta el acceso de inmediato.
 4. **Cambiar contraseña**: asigna una temporal a quien no recibe el correo.
@@ -996,15 +997,22 @@ variantes para Latinoamérica, Reino Unido y Portugal.
 
 **Cambiar de idioma.** Usa el selector de idioma (ícono de traducción). En el panel
 está al pie del menú lateral, arriba de tu nombre; también aparece debajo del
-formulario para entrar y al pie del sitio público. La elección se guarda en ese
-navegador, no en tu cuenta: en otro equipo o navegador hay que elegirlo otra vez.
+formulario para entrar y al pie del sitio público. Con tu sesión iniciada, la elección
+se guarda en tu cuenta y te sigue en cualquier equipo o navegador. Sin sesión, se
+guarda solo en ese navegador.
 
-- Quien no ha elegido ve el idioma de la instalación, que fija quien instala el
-  sistema ([manual técnico, *Idiomas*](manual-tecnico.md#idiomas)). Si no lo fijó, es español de México.
+- Quien no ha elegido ve el idioma general de la plataforma, que elige coordinación en
+  *Configuración*. Si coordinación no eligió uno, se usa el de la instalación
+  ([manual técnico, *Idiomas*](manual-tecnico.md#idiomas)); si tampoco se fijó, es español de México.
+- Coordinación puede fijar el idioma de una cuenta al crearla o editarla en *Usuarios*
+  (campo *Idioma*), para que la persona entre desde el primer día en su idioma. Después
+  cada quien cambia el suyo con el selector. Si la persona tiene una sesión abierta, el
+  cambio le llega en máximo 10 minutos.
 - Fechas y números siguen el idioma elegido; la moneda (MXN) y la zona horaria no cambian.
 - Lo que el sistema guarda o prepara para otra persona (por ejemplo, el resumen de
-  una solicitud en *Aprobaciones*) sale en el idioma de la instalación, no en el tuyo.
-- El bot de WhatsApp y el correo para recuperar la contraseña siguen en español.
+  una solicitud en *Aprobaciones*) sale en el idioma general de la plataforma, no en el tuyo.
+- El bot de WhatsApp sigue en español. El correo para recuperar la contraseña es el
+  mismo para toda la instalación: sale en el idioma en que se instaló su plantilla.
 
 **Corregir una traducción.** Las traducciones se hicieron con ayuda de IA y falta que
 las lea una persona nativa. Si un texto suena raro o está mal, abre un issue en GitHub

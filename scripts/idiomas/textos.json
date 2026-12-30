@@ -889,6 +889,11 @@
       "web/src/config/nichos.ts"
     ]
   },
+  "Así entra desde el primer día en su idioma. Después puede cambiarlo con el selector de idioma.": {
+    "archivos": [
+      "web/src/app/(admin)/admin/usuarios/users-client.tsx"
+    ]
+  },
   "Atención": {
     "archivos": [
       "web/src/lib/labels.ts"
@@ -1737,7 +1742,8 @@
   },
   "Configuración guardada.": {
     "archivos": [
-      "web/src/app/(admin)/admin/configuracion/config-client.tsx"
+      "web/src/app/(admin)/admin/configuracion/config-client.tsx",
+      "web/src/app/(admin)/admin/configuracion/idioma-general.tsx"
     ]
   },
   "Confirmada": {
@@ -3235,6 +3241,11 @@
       "web/src/app/(auth)/verificar-2fa/actions.ts"
     ]
   },
+  "El de la instalación ({codigo})": {
+    "archivos": [
+      "web/src/app/(admin)/admin/configuracion/idioma-general.tsx"
+    ]
+  },
   "El documento ya fue firmado.": {
     "archivos": [
       "web/src/app/api/therapist-documents/[id]/sign/route.ts"
@@ -3256,6 +3267,11 @@
     ]
   },
   "El estado \"{estadoAlta}\" cierra el {proceso} sin borrar el registro.": {
+    "archivos": [
+      "web/src/lib/help-content.ts"
+    ]
+  },
+  "El idioma general es el de quien no ha elegido uno y el de los mensajes que se preparan para otras personas.": {
     "archivos": [
       "web/src/lib/help-content.ts"
     ]
@@ -3410,6 +3426,11 @@
   "Elige colores, fuentes y el orden de las secciones de inicio. Ves el resultado antes de guardar.": {
     "archivos": [
       "web/src/app/(admin)/admin/apariencia/page.tsx"
+    ]
+  },
+  "Elige el idioma de la cuenta al crearla para que la persona entre en su idioma desde el primer día.": {
+    "archivos": [
+      "web/src/lib/help-content.ts"
     ]
   },
   "Elige fecha y horario para reagendar.": {
@@ -3705,7 +3726,8 @@
   },
   "Error al guardar.": {
     "archivos": [
-      "web/src/app/(admin)/admin/configuracion/config-client.tsx"
+      "web/src/app/(admin)/admin/configuracion/config-client.tsx",
+      "web/src/app/(admin)/admin/configuracion/idioma-general.tsx"
     ]
   },
   "Error al obtener recordatorios.": {
@@ -3763,6 +3785,7 @@
       "web/src/app/(admin)/admin/aprobaciones/approvals-board.tsx",
       "web/src/app/(admin)/admin/calendario/calendario-client.tsx",
       "web/src/app/(admin)/admin/configuracion/config-client.tsx",
+      "web/src/app/(admin)/admin/configuracion/idioma-general.tsx",
       "web/src/app/(admin)/admin/consultorios/consultorios-client.tsx",
       "web/src/app/(admin)/admin/eventos/eventos-client.tsx",
       "web/src/app/(admin)/admin/pacientes/[id]/admin-patient-detail-client.tsx",
@@ -3813,6 +3836,11 @@
   "Error.": {
     "archivos": [
       "web/src/components/shared/reminders-widget.tsx"
+    ]
+  },
+  "Es el idioma de quien no ha elegido uno y el de los mensajes que se preparan para otras personas. Cada quien puede cambiar el suyo con el selector de idioma.": {
+    "archivos": [
+      "web/src/app/(admin)/admin/configuracion/idioma-general.tsx"
     ]
   },
   "Escribe abajo el código de 6 dígitos que aparece.": {
@@ -4566,6 +4594,7 @@
   "Guardar": {
     "archivos": [
       "web/src/app/(admin)/admin/configuracion/config-client.tsx",
+      "web/src/app/(admin)/admin/configuracion/idioma-general.tsx",
       "web/src/lib/labels.ts"
     ]
   },
@@ -4815,7 +4844,19 @@
   },
   "Idioma": {
     "archivos": [
+      "web/src/app/(admin)/admin/configuracion/idioma-general.tsx",
+      "web/src/app/(admin)/admin/usuarios/users-client.tsx",
       "web/src/components/shared/selector-idioma.tsx"
+    ]
+  },
+  "Idioma general de la plataforma": {
+    "archivos": [
+      "web/src/app/(admin)/admin/configuracion/idioma-general.tsx"
+    ]
+  },
+  "Idioma no válido.": {
+    "archivos": [
+      "web/src/app/api/users/route.ts"
     ]
   },
   "Idiomas": {
@@ -8701,6 +8742,11 @@
       "web/src/app/(public)/solicitud/solicitud-form.tsx"
     ]
   },
+  "Si tiene una sesión abierta, el cambio le llega en máximo 10 minutos.": {
+    "archivos": [
+      "web/src/app/(admin)/admin/usuarios/users-client.tsx"
+    ]
+  },
   "Si una solicitud es rechazada, recibirás una notificación con el motivo.": {
     "archivos": [
       "web/src/lib/help-content.ts"
@@ -8780,6 +8826,11 @@
   "Sin documentos enviados.": {
     "archivos": [
       "web/src/app/(admin)/admin/terapeutas/[id]/therapist-detail-client.tsx"
+    ]
+  },
+  "Sin elegir (usa el general)": {
+    "archivos": [
+      "web/src/app/(admin)/admin/usuarios/users-client.tsx"
     ]
   },
   "Sin eventos próximos": {

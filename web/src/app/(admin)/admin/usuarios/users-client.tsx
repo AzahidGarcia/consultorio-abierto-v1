@@ -30,7 +30,8 @@ import { ROLE_LABEL } from '@/lib/labels'
 import { useT } from '@/lib/idiomas/cliente'
 import { Trans } from '@/lib/idiomas/trans'
 import type { Texto } from '@/lib/idiomas/nucleo'
-import { traducirOpciones } from '@/lib/idiomas/nucleo'
+import { traducirOpciones, IDIOMAS } from '@/lib/idiomas/nucleo'
+import type { Idiomas } from '@/lib/idiomas/catalogos'
 
 type Role = 'superadmin' | 'admin' | 'readonly' | 'calendar'
 
@@ -42,7 +43,21 @@ interface UserRow {
   phone: string | null
   role: Role
   is_active: boolean
+  /** Idioma de la cuenta; null = sin elegir (usa el idioma general). */
+  idioma: string | null
   last_seen_at: string | null
+}
+
+/**
+ * Opciones del campo Idioma. Cada idioma con su nombre en su propio idioma
+ * (como el selector), así quien no lee el idioma actual igual reconoce el suyo.
+ * '' = sin elegir: se guarda null y la persona ve el idioma general.
+ */
+function opcionesIdioma(t: Idiomas['t']) {
+  return [
+    { value: '', label: t('Sin elegir (usa el general)') },
+    ...Object.entries(IDIOMAS).map(([id, nombre]) => ({ value: id, label: nombre })),
+  ]
 }
 
 const ROLE_OPTIONS = [
@@ -225,10 +240,11 @@ function AddUserModal({
     password: '',
     role: 'admin' as Role,
     is_active: true,
+    idioma: '',
   })
 
   React.useEffect(() => {
-    if (open) setForm({ full_name: '', username: '', email: '', phone: '', password: '', role: 'admin', is_active: true })
+    if (open) setForm({ full_name: '', username: '', email: '', phone: '', password: '', role: 'admin', is_active: true, idioma: '' })
   }, [open])
 
   const set = (k: string, v: unknown) => setForm((s) => ({ ...s, [k]: v }))
@@ -246,7 +262,7 @@ function AddUserModal({
       const res = await fetch('/api/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, idioma: form.idioma || null }),
       })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) { toast.error(j?.error || t('No se pudo crear el usuario.')); return }
@@ -258,6 +274,7 @@ function AddUserModal({
         phone: form.phone || null,
         role: form.role,
         is_active: form.is_active,
+        idioma: form.idioma || null,
         last_seen_at: null,
       })
       toast.success(t('Usuario creado correctamente.'))
@@ -305,6 +322,13 @@ function AddUserModal({
               onValueChange={(v) => set('is_active', v === 'true')}
               options={[{ value: 'true', label: t('Activo') }, { value: 'false', label: t('Inactivo') }]}
             />
+            <SelectField
+              label={t('Idioma')}
+              value={form.idioma}
+              onValueChange={(v) => set('idioma', v)}
+              options={opcionesIdioma(t)}
+              helper={t('Así entra desde el primer día en su idioma. Después puede cambiarlo con el selector de idioma.')}
+            />
           </div>
         </ModalBody>
         <ModalFooter>
@@ -335,6 +359,7 @@ function EditUserModal({
     phone: user.phone || '',
     role: user.role,
     is_active: user.is_active,
+    idioma: user.idioma ?? '',
   })
 
   const set = (k: string, v: unknown) => setForm((s) => ({ ...s, [k]: v }))
@@ -351,6 +376,7 @@ function EditUserModal({
           phone: form.phone || null,
           role: form.role,
           is_active: form.is_active,
+          idioma: form.idioma || null,
         }),
       })
       if (!res.ok) {
@@ -358,7 +384,7 @@ function EditUserModal({
         toast.error(j?.error || t('No se pudo actualizar.'))
         return
       }
-      onSaved({ user_id: user.user_id, full_name: form.full_name, email: form.email, phone: form.phone || null, role: form.role, is_active: form.is_active })
+      onSaved({ user_id: user.user_id, full_name: form.full_name, email: form.email, phone: form.phone || null, role: form.role, is_active: form.is_active, idioma: form.idioma || null })
       toast.success(t('Usuario actualizado.'))
     } catch {
       toast.error(t('Error de red.'))
@@ -390,6 +416,13 @@ function EditUserModal({
               value={form.is_active ? 'true' : 'false'}
               onValueChange={(v) => set('is_active', v === 'true')}
               options={[{ value: 'true', label: t('Activo') }, { value: 'false', label: t('Inactivo') }]}
+            />
+            <SelectField
+              label={t('Idioma')}
+              value={form.idioma}
+              onValueChange={(v) => set('idioma', v)}
+              options={opcionesIdioma(t)}
+              helper={t('Si tiene una sesión abierta, el cambio le llega en máximo 10 minutos.')}
             />
           </div>
         </ModalBody>
