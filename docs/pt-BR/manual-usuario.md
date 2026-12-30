@@ -367,7 +367,7 @@ Cada cartão abre a **ficha** da pessoa. Na ficha:
 - **Série semanal ativa** (faixa verde): dia e hora fixos da pessoa.
 - **Dados pessoais** → *Propor mudança*: você pede a correção de um dado.
 - **Processo** → *Valor*, *Alta*, *Reatribuir*, *Editar*: cada botão cria uma solicitação.
-- **Documentos** → *Enviar arquivo*: anexa arquivos ao prontuário.
+- **Documentos** → *Enviar*: anexa arquivos ao prontuário.
 - **Sessões recentes** e **Pagamentos recentes**.
 - **Nova sessão** e **Nova série** (no canto superior direito): solicitam sessões à coordenação.
 
@@ -384,7 +384,7 @@ Só aparece se a organização tiver ativado o pagamento online.
 
 | Situação do link | Significa |
 |---|---|
-| Aguardando pagamento | A pessoa ainda não pagou. |
+| Pagamento pendente | A pessoa ainda não pagou. |
 | Pago | O provedor confirmou o pagamento e ele já está registrado. |
 | Cobrança não concluída | O cartão foi recusado ou a cobrança foi cancelada. |
 

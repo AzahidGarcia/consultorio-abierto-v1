@@ -8233,7 +8233,7 @@
       "web/src/lib/help-content.ts"
     ]
   },
-  "Revisa cada punto. Lo marcado en rojo es obligatorio; lo amarillo conviene revisarlo. La guía paso a paso está en el README del proyecto («Instalar sin programar»).": {
+  "Revisa cada punto. Lo marcado en rojo es obligatorio; lo amarillo conviene revisarlo. La guía paso a paso está en el README del proyecto («Sin programar»).": {
     "archivos": [
       "web/src/app/instalar/page.tsx"
     ]

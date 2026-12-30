@@ -53,7 +53,7 @@ export default async function InstalarPage() {
   return (
     <Contenedor>
       <p className="text-sm text-brand-muted mb-6">
-        {t('Revisa cada punto. Lo marcado en rojo es obligatorio; lo amarillo conviene revisarlo. La guía paso a paso está en el README del proyecto («Instalar sin programar»).')}
+        {t('Revisa cada punto. Lo marcado en rojo es obligatorio; lo amarillo conviene revisarlo. La guía paso a paso está en el README del proyecto («Sin programar»).')}
       </p>
       <ul className="flex flex-col gap-3 mb-8">
         {pasos.map((p) => (
