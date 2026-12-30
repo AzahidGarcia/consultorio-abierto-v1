@@ -295,7 +295,7 @@ export function AdminSidebar({
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-brand-text truncate">{fullName}</p>
               <Badge variant={role === 'superadmin' ? 'purple' : 'info'} className="mt-0.5">
-                {role === 'superadmin' ? t('Super Admin') : t('Sólo lectura')}
+                {role === 'superadmin' ? t('Super Admin') : t('Solo lectura')}
               </Badge>
             </div>
             <Link

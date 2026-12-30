@@ -570,7 +570,7 @@
       "web/src/lib/help-content.ts"
     ]
   },
-  "Al aprobarse, el estado cambiará a <1>De alta</1> y se cerrará su proceso.": {
+  "Al aprobarse, el estado cambiará a <1>{estadoAlta}</1> y se cerrará su proceso.": {
     "archivos": [
       "web/src/app/(terapeuta)/terapeuta/mis-solicitudes/mis-solicitudes-client.tsx"
     ]
@@ -605,11 +605,6 @@
       "web/src/config/nichos.ts"
     ]
   },
-  "Alta": {
-    "archivos": [
-      "web/src/components/modules/patients/patient-drawer.tsx"
-    ]
-  },
   "Alta de paciente": {
     "archivos": [
       "web/src/config/nichos.ts"
@@ -625,21 +620,26 @@
       "web/src/lib/help-content.ts"
     ]
   },
-  "Alta {fecha}": {
-    "archivos": [
-      "web/src/app/(terapeuta)/terapeuta/mis-pacientes/[id]/patient-detail-client.tsx"
-    ]
-  },
-  "Alta {fecha} · {Profesional}: {therapistName}": {
+  "Alta {fecha} · {Profesional}: {therapistName}||registro": {
     "archivos": [
       "web/src/app/(admin)/admin/pacientes/[id]/admin-patient-detail-client.tsx"
     ]
   },
-  "Alta {fecha} · {n} {persona} en atención": {
+  "Alta {fecha} · {n} {persona} en atención||registro": {
     "archivos": [
       "web/src/app/(admin)/admin/terapeutas/[id]/therapist-detail-client.tsx"
     ],
     "plural": "Alta {fecha} · {n} {personas} en atención"
+  },
+  "Alta {fecha}||registro": {
+    "archivos": [
+      "web/src/app/(terapeuta)/terapeuta/mis-pacientes/[id]/patient-detail-client.tsx"
+    ]
+  },
+  "Alta||registro": {
+    "archivos": [
+      "web/src/components/modules/patients/patient-drawer.tsx"
+    ]
   },
   "Anota aquí tus observaciones, avance del {proceso}, temas tratados en {sesion}, etc.": {
     "archivos": [
@@ -651,16 +651,20 @@
       "web/src/config/nichos.ts"
     ]
   },
-  "Anterior": {
-    "archivos": [
-      "web/src/app/(admin)/admin/calendario/calendario-client.tsx",
-      "web/src/app/(admin)/admin/consultorios/consultorios-client.tsx",
-      "web/src/app/(terapeuta)/terapeuta/mi-agenda/mi-agenda-client.tsx"
-    ]
-  },
   "Anteriores": {
     "archivos": [
       "web/src/app/(admin)/admin/eventos/eventos-client.tsx"
+    ]
+  },
+  "Anterior||día": {
+    "archivos": [
+      "web/src/app/(admin)/admin/consultorios/consultorios-client.tsx"
+    ]
+  },
+  "Anterior||semana": {
+    "archivos": [
+      "web/src/app/(admin)/admin/calendario/calendario-client.tsx",
+      "web/src/app/(terapeuta)/terapeuta/mi-agenda/mi-agenda-client.tsx"
     ]
   },
   "Antes": {
@@ -1036,11 +1040,6 @@
   "Bienvenidx": {
     "archivos": [
       "web/src/config/nichos.ts"
-    ]
-  },
-  "Bienvenidx, {nombre}. Resumen de tu actividad.": {
-    "archivos": [
-      "web/src/app/(terapeuta)/terapeuta/dashboard/page.tsx"
     ]
   },
   "Bordes": {
@@ -1569,7 +1568,7 @@
       "web/src/app/(admin)/admin/pagos/payments-client.tsx"
     ]
   },
-  "Cobrar el 100% de la consulta por cancelación tardía": {
+  "Cobrar el 100% de la {sesion} por cancelación tardía": {
     "archivos": [
       "web/src/app/(terapeuta)/terapeuta/confirmar/confirmar-client.tsx"
     ]
@@ -1797,11 +1796,6 @@
       "web/src/app/(admin)/admin/aprobaciones/approvals-board.tsx"
     ]
   },
-  "Confirmar sesiones de hoy": {
-    "archivos": [
-      "web/src/app/(terapeuta)/terapeuta/dashboard/page.tsx"
-    ]
-  },
   "Confirmar y activar": {
     "archivos": [
       "web/src/app/(auth)/seguridad/seguridad-client.tsx"
@@ -1816,6 +1810,11 @@
     "archivos": [
       "web/src/app/(terapeuta)/terapeuta/confirmar/page.tsx",
       "web/src/lib/help-content.ts"
+    ]
+  },
+  "Confirmar {sesiones} de hoy": {
+    "archivos": [
+      "web/src/app/(terapeuta)/terapeuta/dashboard/page.tsx"
     ]
   },
   "Confirmar →": {
@@ -1872,11 +1871,6 @@
   "Consulta general": {
     "archivos": [
       "web/src/config/nichos.ts"
-    ]
-  },
-  "Consulta privada (50 min)": {
-    "archivos": [
-      "web/src/app/(terapeuta)/terapeuta/consultorios/private-sessions-client.tsx"
     ]
   },
   "Consultorio o clínica de psicología con una o varias personas terapeutas.": {
@@ -2371,7 +2365,7 @@
       "web/src/app/(terapeuta)/terapeuta/pagos/mis-pagos-client.tsx"
     ]
   },
-  "Dar de alta": {
+  "Dar de alta||cierre": {
     "archivos": [
       "web/src/components/modules/patients/patient-drawer.tsx"
     ]
@@ -2789,7 +2783,7 @@
       "web/src/components/modules/patients/patient-drawer.tsx"
     ]
   },
-  "Documentos de alta": {
+  "Documentos de alta||registro": {
     "archivos": [
       "web/src/components/modules/patients/patient-drawer.tsx"
     ]
@@ -2898,12 +2892,12 @@
       "web/src/app/(calendario)/calendario/eventos-client.tsx"
     ]
   },
-  "Duración de sesión (minutos)": {
+  "Duración de {sesion} (minutos)": {
     "archivos": [
       "web/src/lib/labels.ts"
     ]
   },
-  "Duración estándar de una sesión clínica. Se usa como valor por defecto al agendar.": {
+  "Duración estándar de una {sesion}. Se usa como valor por defecto al agendar.": {
     "archivos": [
       "web/src/lib/labels.ts"
     ]
@@ -4307,7 +4301,7 @@
       "web/src/app/(terapeuta)/terapeuta/mis-solicitudes/mis-solicitudes-client.tsx"
     ]
   },
-  "Fecha de alta": {
+  "Fecha de alta||registro": {
     "archivos": [
       "web/src/app/api/export/route.ts"
     ]
@@ -4463,7 +4457,7 @@
       "web/src/app/(admin)/admin/pacientes/[id]/admin-patient-detail-client.tsx"
     ]
   },
-  "Fuente de alta": {
+  "Fuente de alta||registro": {
     "archivos": [
       "web/src/components/modules/patients/patient-drawer.tsx"
     ]
@@ -4709,7 +4703,7 @@
       "web/src/app/(admin)/admin/calendario/calendario-client.tsx"
     ]
   },
-  "Hora de fin visible en la vista de calendario y espacios (24h, 13-27 para incluir madrugada)": {
+  "Hora de fin visible en la vista de calendario y {salas} (24h, 13-27 para incluir madrugada)": {
     "archivos": [
       "web/src/lib/labels.ts"
     ]
@@ -4719,7 +4713,7 @@
       "web/src/app/(calendario)/calendario/eventos-client.tsx"
     ]
   },
-  "Hora de inicio visible en la vista de calendario y espacios (24h, 0-12)": {
+  "Hora de inicio visible en la vista de calendario y {salas} (24h, 0-12)": {
     "archivos": [
       "web/src/lib/labels.ts"
     ]
@@ -4752,7 +4746,7 @@
       "web/src/app/(admin)/admin/consultorios/consultorios-client.tsx"
     ]
   },
-  "Horas de anticipación requeridas para que una cancelación no genere cargo al paciente.": {
+  "Horas de anticipación requeridas para que una cancelación no genere cargo a {personas}.": {
     "archivos": [
       "web/src/lib/labels.ts"
     ]
@@ -5169,11 +5163,6 @@
       "web/src/app/api/sessions/recurrence/[id]/route.ts"
     ]
   },
-  "La sesión no corresponde.": {
-    "archivos": [
-      "web/src/app/api/pagos-en-linea/cobros/route.ts"
-    ]
-  },
   "La solicitud contiene campos no permitidos: {campos}. La solicitud permanece pendiente — rechaza y solicita una nueva con solo los campos permitidos.": {
     "archivos": [
       "web/src/app/api/approvals/[id]/route.ts"
@@ -5202,6 +5191,11 @@
   "La {nota}": {
     "archivos": [
       "web/src/app/(terapeuta)/terapeuta/confirmar/confirmar-client.tsx"
+    ]
+  },
+  "La {sesion} no corresponde.": {
+    "archivos": [
+      "web/src/app/api/pagos-en-linea/cobros/route.ts"
     ]
   },
   "La {sesion} quedó marcada como atendida pero el pago no se generó automáticamente.": {
@@ -5442,6 +5436,11 @@
       "web/src/app/(admin)/admin/recordatorios/page.tsx"
     ]
   },
+  "Lugar sin costo": {
+    "archivos": [
+      "web/src/lib/labels.ts"
+    ]
+  },
   "Lun": {
     "archivos": [
       "web/src/app/(public)/terapeutas/terapeutas-grid.tsx",
@@ -5649,15 +5648,15 @@
       "web/src/app/(terapeuta)/terapeuta/dashboard/page.tsx"
     ]
   },
-  "Mis usuarixs": {
-    "archivos": [
-      "web/src/app/(terapeuta)/terapeuta/dashboard/page.tsx"
-    ]
-  },
   "Mis {Personas}": {
     "archivos": [
       "web/src/lib/help-content.ts",
       "web/src/lib/labels.ts"
+    ]
+  },
+  "Mis {personas}": {
+    "archivos": [
+      "web/src/app/(terapeuta)/terapeuta/dashboard/page.tsx"
     ]
   },
   "Misión y cuotas": {
@@ -5739,7 +5738,7 @@
       "web/src/app/(terapeuta)/terapeuta/pagos/mis-pagos-client.tsx"
     ]
   },
-  "Mostrar dados de alta ({inactiveCount})": {
+  "Mostrar dados de alta ({inactiveCount})||cierre": {
     "archivos": [
       "web/src/app/(terapeuta)/terapeuta/mis-pacientes/mis-pacientes-client.tsx"
     ]
@@ -5804,11 +5803,6 @@
       "web/src/config/nichos.ts"
     ]
   },
-  "Motivo del alta *": {
-    "archivos": [
-      "web/src/app/(terapeuta)/terapeuta/mis-solicitudes/mis-solicitudes-client.tsx"
-    ]
-  },
   "Motivo del cambio *": {
     "archivos": [
       "web/src/app/(terapeuta)/terapeuta/mis-pacientes/[id]/patient-detail-client.tsx"
@@ -5822,6 +5816,11 @@
   "Motivo del rechazo *": {
     "archivos": [
       "web/src/app/(admin)/admin/aprobaciones/approvals-board.tsx"
+    ]
+  },
+  "Motivo del {accionAlta} *": {
+    "archivos": [
+      "web/src/app/(terapeuta)/terapeuta/mis-solicitudes/mis-solicitudes-client.tsx"
     ]
   },
   "Motivo/uso *": {
@@ -5859,7 +5858,7 @@
       "web/src/app/(admin)/admin/usuarios/users-client.tsx"
     ]
   },
-  "Mínimo de caracteres en nota clínica": {
+  "Mínimo de caracteres en {nota}": {
     "archivos": [
       "web/src/lib/labels.ts"
     ]
@@ -6952,7 +6951,7 @@
       "web/src/config/nichos.ts"
     ]
   },
-  "Número mínimo de caracteres que debe tener una nota clínica para considerarse válida y liberar el pago.": {
+  "Número mínimo de caracteres que debe tener una {nota} para considerarse válida y liberar el pago.": {
     "archivos": [
       "web/src/lib/labels.ts"
     ]
@@ -6977,7 +6976,7 @@
       "web/src/app/(admin)/admin/reportes/page.tsx"
     ]
   },
-  "Ocultar dados de alta": {
+  "Ocultar dados de alta||cierre": {
     "archivos": [
       "web/src/app/(terapeuta)/terapeuta/mis-pacientes/mis-pacientes-client.tsx"
     ]
@@ -7139,11 +7138,6 @@
   "PDF, imagen JPG/PNG. Máx. 10 MB.": {
     "archivos": [
       "web/src/app/(admin)/admin/pagos/payments-client.tsx"
-    ]
-  },
-  "Paciente no encontrado.": {
-    "archivos": [
-      "web/src/app/api/payments/route.ts"
     ]
   },
   "Pagado": {
@@ -7495,12 +7489,12 @@
       "web/src/app/(admin)/admin/pagos/payments-client.tsx"
     ]
   },
-  "Porcentaje del monto que recibe el terapeuta en pagos en efectivo. La organización recibe el complemento.": {
+  "Porcentaje del monto que recibe cada {profesional} en pagos en efectivo. La organización recibe el complemento.": {
     "archivos": [
       "web/src/lib/labels.ts"
     ]
   },
-  "Porcentaje del monto que recibe el terapeuta en pagos por transferencia. La organización recibe el complemento.": {
+  "Porcentaje del monto que recibe cada {profesional} en pagos por transferencia. La organización recibe el complemento.": {
     "archivos": [
       "web/src/lib/labels.ts"
     ]
@@ -7894,7 +7888,7 @@
       "web/src/app/(terapeuta)/terapeuta/pagos/mis-pagos-client.tsx"
     ]
   },
-  "Rechazado automáticamente: el/la usuarix fue reasignadx a otro/a terapeutx (therapist_change aprobado). Si es necesario, el/la terapeutx nuevx puede recrear la solicitud.": {
+  "Rechazado automáticamente: se aprobó un cambio de {profesional} (therapist_change). Si hace falta, quien atiende ahora puede volver a crear la solicitud.": {
     "archivos": [
       "web/src/lib/labels.ts"
     ]
@@ -8416,11 +8410,6 @@
       "web/src/app/(terapeuta)/terapeuta/mis-pacientes/[id]/patient-detail-client.tsx"
     ]
   },
-  "Selecciona espacio y fecha primero.": {
-    "archivos": [
-      "web/src/app/(admin)/admin/consultorios/consultorios-client.tsx"
-    ]
-  },
   "Selecciona fecha y hora.": {
     "archivos": [
       "web/src/app/(calendario)/calendario/eventos-client.tsx"
@@ -8533,16 +8522,16 @@
       "web/src/lib/labels.ts"
     ]
   },
-  "Seleccionadx: {nombre}": {
-    "archivos": [
-      "web/src/app/(admin)/admin/pagos/payments-client.tsx"
-    ]
-  },
   "Selecciona…": {
     "archivos": [
       "web/src/app/(admin)/admin/pagos/payments-client.tsx",
       "web/src/app/(public)/solicitud/solicitud-form.tsx",
       "web/src/components/ui/select.tsx"
+    ]
+  },
+  "Selección: {nombre}": {
+    "archivos": [
+      "web/src/app/(admin)/admin/pagos/payments-client.tsx"
     ]
   },
   "Sem {inicio} – {fin}": {
@@ -8624,17 +8613,17 @@
       "web/src/app/api/sessions/recurrence/[id]/route.ts"
     ]
   },
-  "Serie recurrente ({horario}) transferida a {nombre} — {n} sesiones futuras re-asignadas (⚠️ {conflictos} en conflicto — requieren reagendado manual).": {
+  "Serie recurrente ({horario}) transferida a {nombre} — {n} {sesiones} futuras re-asignadas (⚠️ {conflictos} en conflicto — requieren reagendado manual).": {
     "archivos": [
       "web/src/app/api/approvals/[id]/route.ts"
     ]
   },
-  "Serie recurrente ({horario}) transferida a {nombre} — {n} sesiones futuras re-asignadas.": {
+  "Serie recurrente ({horario}) transferida a {nombre} — {n} {sesiones} futuras re-asignadas.": {
     "archivos": [
       "web/src/app/api/approvals/[id]/route.ts"
     ]
   },
-  "Serie recurrente cancelada ({n} sesiones futuras eliminadas). El horario quedó liberado.": {
+  "Serie recurrente cancelada ({n} {sesiones} futuras eliminadas). El horario quedó liberado.": {
     "archivos": [
       "web/src/app/api/approvals/[id]/route.ts"
     ]
@@ -8722,10 +8711,14 @@
       "web/src/lib/instalacion.ts"
     ]
   },
-  "Siguiente": {
+  "Siguiente||día": {
+    "archivos": [
+      "web/src/app/(admin)/admin/consultorios/consultorios-client.tsx"
+    ]
+  },
+  "Siguiente||semana": {
     "archivos": [
       "web/src/app/(admin)/admin/calendario/calendario-client.tsx",
-      "web/src/app/(admin)/admin/consultorios/consultorios-client.tsx",
       "web/src/app/(terapeuta)/terapeuta/mi-agenda/mi-agenda-client.tsx"
     ]
   },
@@ -9101,11 +9094,6 @@
       "web/src/app/(public)/solicitud/page.tsx"
     ]
   },
-  "Solicitud de alta enviada a coordinación.": {
-    "archivos": [
-      "web/src/app/(terapeuta)/terapeuta/mis-solicitudes/mis-solicitudes-client.tsx"
-    ]
-  },
   "Solicitud de atención": {
     "archivos": [
       "web/src/app/(public)/solicitud/solicitud-form.tsx"
@@ -9160,7 +9148,8 @@
   },
   "Solicitud de {accionAlta} enviada a coordinación.": {
     "archivos": [
-      "web/src/app/(terapeuta)/terapeuta/mis-pacientes/[id]/patient-detail-client.tsx"
+      "web/src/app/(terapeuta)/terapeuta/mis-pacientes/[id]/patient-detail-client.tsx",
+      "web/src/app/(terapeuta)/terapeuta/mis-solicitudes/mis-solicitudes-client.tsx"
     ]
   },
   "Solicitud de {profesional} para crear una serie semanal (se materializa al aprobar).": {
@@ -9257,6 +9246,17 @@
   "Solo el equipo de coordinación y tu {profesional} ven tu {expediente}. Usamos proveedores de tecnología que guardan la información por nuestra cuenta (alojamiento de la base de datos y del sitio, y el servicio de mensajería); algunos pueden estar fuera de México. No vendemos ni cedemos tus datos.": {
     "archivos": [
       "web/src/app/(public)/aviso-de-privacidad/page.tsx"
+    ]
+  },
+  "Solo esta vez": {
+    "archivos": [
+      "web/src/app/(terapeuta)/terapeuta/mi-agenda/mi-agenda-client.tsx"
+    ]
+  },
+  "Solo lectura": {
+    "archivos": [
+      "web/src/components/layout/admin-sidebar.tsx",
+      "web/src/lib/labels.ts"
     ]
   },
   "Solo letras minúsculas, números, guiones y puntos.": {
@@ -9402,17 +9402,6 @@
       "web/src/components/modules/patients/patient-drawer.tsx"
     ]
   },
-  "Sólo esta vez": {
-    "archivos": [
-      "web/src/app/(terapeuta)/terapeuta/mi-agenda/mi-agenda-client.tsx"
-    ]
-  },
-  "Sólo lectura": {
-    "archivos": [
-      "web/src/components/layout/admin-sidebar.tsx",
-      "web/src/lib/labels.ts"
-    ]
-  },
   "TCC": {
     "archivos": [
       "web/src/config/nichos.ts"
@@ -9423,7 +9412,7 @@
       "web/src/components/modules/patients/therapist-patient-drawer.tsx"
     ]
   },
-  "Tarifa de sesión mínima a partir de la cual aplica el reparto. Por debajo: 100% al terapeuta.": {
+  "Tarifa de {sesion} mínima a partir de la cual aplica el reparto. Por debajo: 100% a cada {profesional}.": {
     "archivos": [
       "web/src/lib/labels.ts"
     ]
@@ -9511,16 +9500,6 @@
       "web/src/app/(terapeuta)/terapeuta/confirmar/confirmar-client.tsx"
     ]
   },
-  "Terapeuta en efectivo (%)": {
-    "archivos": [
-      "web/src/lib/labels.ts"
-    ]
-  },
-  "Terapeuta en transferencia (%)": {
-    "archivos": [
-      "web/src/lib/labels.ts"
-    ]
-  },
   "Terapeutas": {
     "archivos": [
       "web/src/config/nichos.ts"
@@ -9529,11 +9508,6 @@
   "Terapeutas con cédula profesional y supervisión continua.": {
     "archivos": [
       "web/src/config/nichos.ts"
-    ]
-  },
-  "Terapeutx actual": {
-    "archivos": [
-      "web/src/app/(terapeuta)/terapeuta/mis-pacientes/[id]/patient-detail-client.tsx"
     ]
   },
   "Terapeutxs con cédula profesional y formación continua.": {
@@ -10360,7 +10334,7 @@
       "web/src/app/(public)/solicitud/solicitud-form.tsx"
     ]
   },
-  "alta {fecha}": {
+  "alta {fecha}||registro": {
     "archivos": [
       "web/src/app/(admin)/admin/dashboard/page.tsx"
     ]
@@ -11421,7 +11395,8 @@
   "{Persona}: registro no encontrado.": {
     "archivos": [
       "web/src/app/api/approvals/therapist-change-preview/route.ts",
-      "web/src/app/api/patients/[id]/documents/route.ts"
+      "web/src/app/api/patients/[id]/documents/route.ts",
+      "web/src/app/api/payments/route.ts"
     ]
   },
   "{Persona}: ya tiene serie activa": {
@@ -11454,6 +11429,11 @@
       "web/src/lib/labels.ts"
     ]
   },
+  "{Profesional} actual": {
+    "archivos": [
+      "web/src/app/(terapeuta)/terapeuta/mis-pacientes/[id]/patient-detail-client.tsx"
+    ]
+  },
   "{Profesional} anterior": {
     "archivos": [
       "web/src/app/(admin)/admin/aprobaciones/approvals-board.tsx"
@@ -11480,6 +11460,16 @@
     ]
   },
   "{Profesional} confirmó asistencia para esa fecha.": {
+    "archivos": [
+      "web/src/lib/labels.ts"
+    ]
+  },
+  "{Profesional} en efectivo (%)": {
+    "archivos": [
+      "web/src/lib/labels.ts"
+    ]
+  },
+  "{Profesional} en transferencia (%)": {
     "archivos": [
       "web/src/lib/labels.ts"
     ]
@@ -11551,11 +11541,6 @@
     ]
   },
   "{Sala} en uso por una cita ya asignada.": {
-    "archivos": [
-      "web/src/lib/labels.ts"
-    ]
-  },
-  "{Sala} sin costo": {
     "archivos": [
       "web/src/lib/labels.ts"
     ]
@@ -11688,6 +11673,11 @@
       "web/src/lib/labels.ts"
     ]
   },
+  "{Sesion} privada (50 min)": {
+    "archivos": [
+      "web/src/app/(terapeuta)/terapeuta/consultorios/private-sessions-client.tsx"
+    ]
+  },
   "{Sesion} recurrente": {
     "archivos": [
       "web/src/app/(admin)/admin/calendario/calendario-client.tsx"
@@ -11711,6 +11701,11 @@
   "{Sesion} única creada directamente por coordinación o solicitada por {profesional} vía aprobación.": {
     "archivos": [
       "web/src/lib/labels.ts"
+    ]
+  },
+  "{bienvenida}, {nombre}. Resumen de tu actividad.": {
+    "archivos": [
+      "web/src/app/(terapeuta)/terapeuta/dashboard/page.tsx"
     ]
   },
   "{bienvenida}. Inicia sesión con tu cuenta del personal de {nombre}.": {
@@ -11860,23 +11855,11 @@
       "web/src/app/(admin)/admin/terapeutas/[id]/therapist-detail-client.tsx"
     ]
   },
-  "{n} sesión individual futura re-asignada a {nombre} (⚠️ {conflictos} en conflicto de horario — requiere reagendado manual).": {
+  "{n} solicitud de pago de {profesional} anterior conservada — pendiente de revisión.": {
     "archivos": [
       "web/src/app/api/approvals/[id]/route.ts"
     ],
-    "plural": "{n} sesiones individuales futuras re-asignadas a {nombre} (⚠️ {conflictos} en conflicto de horario — requiere reagendado manual)."
-  },
-  "{n} sesión individual futura re-asignada a {nombre}.": {
-    "archivos": [
-      "web/src/app/api/approvals/[id]/route.ts"
-    ],
-    "plural": "{n} sesiones individuales futuras re-asignadas a {nombre}."
-  },
-  "{n} solicitud de pago de terapeutx anterior conservada — pendiente de revisión.": {
-    "archivos": [
-      "web/src/app/api/approvals/[id]/route.ts"
-    ],
-    "plural": "{n} solicitudes de pago de terapeutx anterior conservadas — pendientes de revisión."
+    "plural": "{n} solicitudes de pago de {profesional} anterior conservadas — pendientes de revisión."
   },
   "{n} solicitud enviada": {
     "archivos": [
@@ -11907,6 +11890,18 @@
       "web/src/app/(admin)/admin/recordatorios/reminders-client.tsx"
     ],
     "plural": "{n} {sesiones}"
+  },
+  "{n} {sesion} individual futura re-asignada a {nombre} (⚠️ {conflictos} en conflicto de horario — requiere reagendado manual).": {
+    "archivos": [
+      "web/src/app/api/approvals/[id]/route.ts"
+    ],
+    "plural": "{n} {sesiones} individuales futuras re-asignadas a {nombre} (⚠️ {conflictos} en conflicto de horario — requiere reagendado manual)."
+  },
+  "{n} {sesion} individual futura re-asignada a {nombre}.": {
+    "archivos": [
+      "web/src/app/api/approvals/[id]/route.ts"
+    ],
+    "plural": "{n} {sesiones} individuales futuras re-asignadas a {nombre}."
   },
   "{profesionales} en colaboración": {
     "archivos": [

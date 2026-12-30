@@ -1,6 +1,6 @@
 'use client'
 
-import { ACTION, SELECT, SUCCESS } from '@/lib/labels'
+import { ACTION, ERROR, SELECT, SUCCESS } from '@/lib/labels'
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { ChevronLeft, ChevronRight, CalendarPlus, Loader2, Plus } from 'lucide-react'
@@ -160,7 +160,7 @@ export function ConsultoriosClient({
   }
 
   const fetchSlots = async () => {
-    if (!form.room_id || !form.date) { toast.error(t('Selecciona espacio y fecha primero.')); return }
+    if (!form.room_id || !form.date) { toast.error(t(ERROR.selectRoomDate)); return }
     setLoadingSlots(true)
     try {
       const res = await fetch(`/api/rooms/${form.room_id}/availability?date=${form.date}&duration=${form.duration}`)
@@ -233,7 +233,7 @@ export function ConsultoriosClient({
           leftIcon={<ChevronLeft size={16} />}
           onClick={() => router.push(`?date=${shiftDate(viewDate, -1)}`)}
         >
-          {t('Anterior')}
+          {t('Anterior', undefined, 'día')}
         </Button>
         <p className="text-sm font-medium text-brand-text capitalize text-center">{dayLabel}</p>
         <Button
@@ -241,7 +241,7 @@ export function ConsultoriosClient({
           size="sm"
           onClick={() => router.push(`?date=${shiftDate(viewDate, 1)}`)}
         >
-          {t('Siguiente')}
+          {t('Siguiente', undefined, 'día')}
           <ChevronRight size={16} className="ml-1 inline-block" />
         </Button>
       </div>

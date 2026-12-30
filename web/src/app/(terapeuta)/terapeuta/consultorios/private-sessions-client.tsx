@@ -177,7 +177,7 @@ export function PrivateSessionsClient({ rooms, initialSessions, therapistId }: P
               value={form.session_type}
               onValueChange={(v) => setForm((p) => ({ ...p, session_type: v as 'private' | 'special_event' }))}
               options={[
-                { value: 'private', label: t('Consulta privada (50 min)') },
+                { value: 'private', label: t('{Sesion} privada (50 min)') },
                 { value: 'special_event', label: t('Evento especial (> 2h o día completo)') },
               ]}
             />

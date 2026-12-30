@@ -267,7 +267,7 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
             leftIcon={<ChevronLeft size={16} />}
             onClick={() => router.push(`?week=${shiftMonday(weekMonday, -1)}`)}
           >
-            {t('Anterior')}
+            {t('Anterior', undefined, 'semana')}
           </Button>
           <p className="text-sm font-medium text-brand-text text-center">{weekLabel(weekMonday, idiomas)}</p>
           <Button
@@ -275,7 +275,7 @@ export function MiAgendaClient({ weekMonday, mySessions, otherBlocks, rooms, the
             size="sm"
             onClick={() => router.push(`?week=${shiftMonday(weekMonday, 1)}`)}
           >
-            {t('Siguiente')}
+            {t('Siguiente', undefined, 'semana')}
             <ChevronRight size={16} className="ml-1 inline-block" />
           </Button>
         </div>
@@ -761,7 +761,7 @@ function RequestModal({
                   value={permanent ? 'permanent' : 'once'}
                   onValueChange={(v) => setPermanent(v === 'permanent')}
                   options={[
-                    { value: 'once', label: t('Sólo esta vez') },
+                    { value: 'once', label: t('Solo esta vez') },
                     { value: 'permanent', label: t('Permanente (recurrencia)') },
                   ]}
                 />

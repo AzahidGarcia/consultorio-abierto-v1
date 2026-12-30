@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
     .eq('id', parsed.data.patient_id)
     .single()
   if (!patient) {
-    return NextResponse.json({ error: t('Paciente no encontrado.') }, { status: 404 })
+    return NextResponse.json({ error: t('{Persona}: registro no encontrado.') }, { status: 404 })
   }
 
   // Use the session's therapist_id (who attended) rather than the patient's current

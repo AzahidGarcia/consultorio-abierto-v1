@@ -88,7 +88,7 @@ export function etiquetaFrecuencia(t: Traductor['t'], valor: string | null | und
 export const ROLE_LABEL = {
   superadmin:    marca('Superadmin'),
   admin:         marca('{Profesional}'),
-  readonly:      marca('Sólo lectura'),
+  readonly:      marca('Solo lectura'),
   calendar:      marca('Solo calendario'),
   admin_display: marca('{Profesional} (admin)'),
 }
@@ -172,7 +172,8 @@ export const SELECT = {
   feePaid:            marca('Con cuota'),
   onboardingComplete: marca('Completo'),
   onboardingIncomplete: marca('Incompleto'),
-  freeRoom:           marca('{Sala} sin costo'),
+  // Cuota gratuita: un lugar sin costo para la persona (no un consultorio ni una sala)
+  freeRoom:           marca('Lugar sin costo'),
 }
 
 // ── Botones y acciones ─────────────────────────────────────────
@@ -242,28 +243,39 @@ export const DIAS_SEMANA = [
 
 // ── Parámetros del sistema ─────────────────────────────────────
 // Nombre y descripción que trae la base desde las migraciones (025, 032 y 040).
-// Van aquí para que se puedan traducir; si alguien los cambió en su base, se
-// muestran como los escribió.
-export const TEXTOS_PARAMETROS = [
-  marcaTexto('Terapeuta en transferencia (%)'),
-  marcaTexto('Porcentaje del monto que recibe el terapeuta en pagos por transferencia. La organización recibe el complemento.'),
-  marcaTexto('Terapeuta en efectivo (%)'),
-  marcaTexto('Porcentaje del monto que recibe el terapeuta en pagos en efectivo. La organización recibe el complemento.'),
-  marcaTexto('Duración de sesión (minutos)'),
-  marcaTexto('Duración estándar de una sesión clínica. Se usa como valor por defecto al agendar.'),
-  marcaTexto('Mínimo de caracteres en nota clínica'),
-  marcaTexto('Número mínimo de caracteres que debe tener una nota clínica para considerarse válida y liberar el pago.'),
-  marcaTexto('Vigencia de solicitudes (horas)'),
-  marcaTexto('Horas de vigencia de una solicitud de aprobación pendiente antes de expirar automáticamente.'),
-  marcaTexto('Aviso de cancelación (horas)'),
-  marcaTexto('Horas de anticipación requeridas para que una cancelación no genere cargo al paciente.'),
-  marcaTexto('Umbral de comisión (MXN)'),
-  marcaTexto('Tarifa de sesión mínima a partir de la cual aplica el reparto. Por debajo: 100% al terapeuta.'),
-  marcaTexto('Hora inicio calendario'),
-  marcaTexto('Hora de inicio visible en la vista de calendario y espacios (24h, 0-12)'),
-  marcaTexto('Hora fin calendario'),
-  marcaTexto('Hora de fin visible en la vista de calendario y espacios (24h, 13-27 para incluir madrugada)'),
-]
+// La base los guarda en español y con las palabras de psicología; aquí cada uno
+// apunta a la frase que se pinta, con las palabras del nicho como variables
+// ({profesional}, {sesion}...). Si alguien los cambió en su base, se muestran
+// como los escribió. Al pintarlos: traducirSiEsDeFabrica(t, texto, TEXTOS_PARAMETROS).
+export const TEXTOS_PARAMETROS: Readonly<Record<string, string>> = {
+  'Terapeuta en transferencia (%)': marcaTexto('{Profesional} en transferencia (%)'),
+  'Porcentaje del monto que recibe el terapeuta en pagos por transferencia. La organización recibe el complemento.':
+    marcaTexto('Porcentaje del monto que recibe cada {profesional} en pagos por transferencia. La organización recibe el complemento.'),
+  'Terapeuta en efectivo (%)': marcaTexto('{Profesional} en efectivo (%)'),
+  'Porcentaje del monto que recibe el terapeuta en pagos en efectivo. La organización recibe el complemento.':
+    marcaTexto('Porcentaje del monto que recibe cada {profesional} en pagos en efectivo. La organización recibe el complemento.'),
+  'Duración de sesión (minutos)': marcaTexto('Duración de {sesion} (minutos)'),
+  'Duración estándar de una sesión clínica. Se usa como valor por defecto al agendar.':
+    marcaTexto('Duración estándar de una {sesion}. Se usa como valor por defecto al agendar.'),
+  'Mínimo de caracteres en nota clínica': marcaTexto('Mínimo de caracteres en {nota}'),
+  'Número mínimo de caracteres que debe tener una nota clínica para considerarse válida y liberar el pago.':
+    marcaTexto('Número mínimo de caracteres que debe tener una {nota} para considerarse válida y liberar el pago.'),
+  'Vigencia de solicitudes (horas)': marcaTexto('Vigencia de solicitudes (horas)'),
+  'Horas de vigencia de una solicitud de aprobación pendiente antes de expirar automáticamente.':
+    marcaTexto('Horas de vigencia de una solicitud de aprobación pendiente antes de expirar automáticamente.'),
+  'Aviso de cancelación (horas)': marcaTexto('Aviso de cancelación (horas)'),
+  'Horas de anticipación requeridas para que una cancelación no genere cargo al paciente.':
+    marcaTexto('Horas de anticipación requeridas para que una cancelación no genere cargo a {personas}.'),
+  'Umbral de comisión (MXN)': marcaTexto('Umbral de comisión (MXN)'),
+  'Tarifa de sesión mínima a partir de la cual aplica el reparto. Por debajo: 100% al terapeuta.':
+    marcaTexto('Tarifa de {sesion} mínima a partir de la cual aplica el reparto. Por debajo: 100% a cada {profesional}.'),
+  'Hora inicio calendario': marcaTexto('Hora inicio calendario'),
+  'Hora de inicio visible en la vista de calendario y espacios (24h, 0-12)':
+    marcaTexto('Hora de inicio visible en la vista de calendario y {salas} (24h, 0-12)'),
+  'Hora fin calendario': marcaTexto('Hora fin calendario'),
+  'Hora de fin visible en la vista de calendario y espacios (24h, 13-27 para incluir madrugada)':
+    marcaTexto('Hora de fin visible en la vista de calendario y {salas} (24h, 13-27 para incluir madrugada)'),
+}
 
 // ── Días de la semana abreviados (0 = domingo) ─────────────────
 export const DIA_CORTO: Record<number, Texto> = {
@@ -271,14 +283,21 @@ export const DIA_CORTO: Record<number, Texto> = {
 }
 
 // ── Notas que escribe el sistema al resolver una solicitud ─────
-// Se GUARDAN en la base en español (no cambies el texto: las ya guardadas
-// dejarían de reconocerse). Al pintarlas: traducirSiEsDeFabrica(t, nota, LISTA_NOTAS_AUTOMATICAS).
-export const NOTAS_AUTOMATICAS = {
-  aprobado: marcaTexto('Aprobado.'),
-  salaOcupada: marcaTexto('El espacio ya fue asignado a otra solicitud aprobada al mismo tiempo.'),
-  cambioDeProfesional: marcaTexto('Rechazado automáticamente: el/la usuarix fue reasignadx a otro/a terapeutx (therapist_change aprobado). Si es necesario, el/la terapeutx nuevx puede recrear la solicitud.'),
+// Se GUARDAN en la base en español (no cambies la clave: las ya guardadas
+// dejarían de reconocerse). Clave = texto que se guarda; valor = frase que se
+// pinta. La del cambio de profesional se guardó con las palabras de un solo
+// nicho: al pintarla se usan las del nicho activo.
+// Al pintarlas: traducirSiEsDeFabrica(t, nota, LISTA_NOTAS_AUTOMATICAS).
+export const LISTA_NOTAS_AUTOMATICAS: Readonly<Record<string, string>> = {
+  'Aprobado.': marcaTexto('Aprobado.'),
+  'El espacio ya fue asignado a otra solicitud aprobada al mismo tiempo.':
+    marcaTexto('El espacio ya fue asignado a otra solicitud aprobada al mismo tiempo.'),
+  'Rechazado automáticamente: el/la usuarix fue reasignadx a otro/a terapeutx (therapist_change aprobado). Si es necesario, el/la terapeutx nuevx puede recrear la solicitud.':
+    marcaTexto('Rechazado automáticamente: se aprobó un cambio de {profesional} (therapist_change). Si hace falta, quien atiende ahora puede volver a crear la solicitud.'),
 }
-export const LISTA_NOTAS_AUTOMATICAS = Object.values(NOTAS_AUTOMATICAS)
+// Lo que se escribe en la base: la clave de cada nota, en el mismo orden de arriba.
+const [aprobado, salaOcupada, cambioDeProfesional] = Object.keys(LISTA_NOTAS_AUTOMATICAS)
+export const NOTAS_AUTOMATICAS = { aprobado, salaOcupada, cambioDeProfesional }
 
 // ── Glosario (tooltips y Centro de ayuda) ──────────────────────
 // Los términos deben coincidir con las etiquetas *_LABEL de arriba.

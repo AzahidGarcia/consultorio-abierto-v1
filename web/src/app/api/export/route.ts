@@ -86,7 +86,7 @@ export async function GET(request: NextRequest) {
       { key: 'is_internal_referral', label: t('Referido interno') },
       { key: 'referred_by', label: t('Referido por') },
       { key: 'onboarding_completed', label: t('Onboarding completo') },
-      { key: 'created_at', label: t('Fecha de alta') },
+      { key: 'created_at', label: t('Fecha de alta', undefined, 'registro') },
       // Columnas sensibles (motivo, notas, contacto de emergencia): solo si la
       // instalación lo permite. Por defecto NO salen en el CSV, porque un
       // archivo descargado ya no está protegido por permisos ni bitácora.

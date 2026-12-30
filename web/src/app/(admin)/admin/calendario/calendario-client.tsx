@@ -449,13 +449,13 @@ export function CalendarioClient({ sessions, events: initial, rooms, isSuperadmi
         <div className="flex items-center gap-2 flex-wrap">
           <Button variant="ghost" size="sm" leftIcon={<ChevronLeft size={16} />}
             onClick={() => setWeekMonday((w) => shiftMonday(w, -1))}>
-            {t('Anterior')}
+            {t('Anterior', undefined, 'semana')}
           </Button>
           <p className="text-sm font-medium text-brand-text text-center sm:min-w-[180px]">
             {weekLabel(weekMonday, idiomas)}
           </p>
           <Button variant="ghost" size="sm" onClick={() => setWeekMonday((w) => shiftMonday(w, 1))}>
-            {t('Siguiente')}
+            {t('Siguiente', undefined, 'semana')}
             <ChevronRight size={16} className="ml-1 inline-block" />
           </Button>
           <Button variant="outline" size="sm"

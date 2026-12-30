@@ -797,11 +797,11 @@ export async function PATCH(
           conflictingIds.length > 0
             ? instalacion.tn(
                 individualSessions.length,
-                '{n} sesión individual futura re-asignada a {nombre} (⚠️ {conflictos} en conflicto de horario — requiere reagendado manual).',
-                '{n} sesiones individuales futuras re-asignadas a {nombre} (⚠️ {conflictos} en conflicto de horario — requiere reagendado manual).',
+                '{n} {sesion} individual futura re-asignada a {nombre} (⚠️ {conflictos} en conflicto de horario — requiere reagendado manual).',
+                '{n} {sesiones} individuales futuras re-asignadas a {nombre} (⚠️ {conflictos} en conflicto de horario — requiere reagendado manual).',
                 { nombre: newTherapistName, conflictos: conflictingIds.length },
               )
-            : instalacion.tn(individualSessions.length, '{n} sesión individual futura re-asignada a {nombre}.', '{n} sesiones individuales futuras re-asignadas a {nombre}.', { nombre: newTherapistName }),
+            : instalacion.tn(individualSessions.length, '{n} {sesion} individual futura re-asignada a {nombre}.', '{n} {sesiones} individuales futuras re-asignadas a {nombre}.', { nombre: newTherapistName }),
         )
       }
 
@@ -828,7 +828,7 @@ export async function PATCH(
             is_active: false, series_status: 'cancelled',
             ended_at: new Date().toISOString().slice(0, 10),
           }).eq('id', series.id)
-          summaryParts.push(instalacion.t('Serie recurrente cancelada ({n} sesiones futuras eliminadas). El horario quedó liberado.', { n: futureIds.length }))
+          summaryParts.push(instalacion.t('Serie recurrente cancelada ({n} {sesiones} futuras eliminadas). El horario quedó liberado.', { n: futureIds.length }))
         } else {
           // Transfer: re-assign each future series session, tagging conflicts
           let seriesConflicts = 0
@@ -868,8 +868,8 @@ export async function PATCH(
           }
           summaryParts.push(
             seriesConflicts > 0
-              ? instalacion.t('Serie recurrente ({horario}) transferida a {nombre} — {n} sesiones futuras re-asignadas (⚠️ {conflictos} en conflicto — requieren reagendado manual).', datosSerie)
-              : instalacion.t('Serie recurrente ({horario}) transferida a {nombre} — {n} sesiones futuras re-asignadas.', datosSerie)
+              ? instalacion.t('Serie recurrente ({horario}) transferida a {nombre} — {n} {sesiones} futuras re-asignadas (⚠️ {conflictos} en conflicto — requieren reagendado manual).', datosSerie)
+              : instalacion.t('Serie recurrente ({horario}) transferida a {nombre} — {n} {sesiones} futuras re-asignadas.', datosSerie)
           )
         }
       }
@@ -902,7 +902,7 @@ export async function PATCH(
         }
       }
 
-      if (keptCount > 0) summaryParts.push(instalacion.tn(keptCount, '{n} solicitud de pago de terapeutx anterior conservada — pendiente de revisión.', '{n} solicitudes de pago de terapeutx anterior conservadas — pendientes de revisión.'))
+      if (keptCount > 0) summaryParts.push(instalacion.tn(keptCount, '{n} solicitud de pago de {profesional} anterior conservada — pendiente de revisión.', '{n} solicitudes de pago de {profesional} anterior conservadas — pendientes de revisión.'))
       if (rejectedCount > 0) summaryParts.push(instalacion.tn(rejectedCount, '{n} solicitud no relacionada con pagos rechazada automáticamente.', '{n} solicitudes no relacionadas con pagos rechazadas automáticamente.'))
 
       // Build auto-summary and update reviewer_notes (visible to both therapists via "Mis solicitudes")

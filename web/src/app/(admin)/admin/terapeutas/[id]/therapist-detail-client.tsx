@@ -164,7 +164,7 @@ export function TherapistDetailClient({ therapist: initial, patients, sessions, 
               )}
             </div>
             <p className="text-sm text-brand-muted mt-0.5">
-              {tn(activeCount, 'Alta {fecha} · {n} {persona} en atención', 'Alta {fecha} · {n} {personas} en atención', { fecha: formatDateTime(therapist.created_at) })}
+              {tn(activeCount, 'Alta {fecha} · {n} {persona} en atención', 'Alta {fecha} · {n} {personas} en atención', { fecha: formatDateTime(therapist.created_at) }, 'registro')}
             </p>
           </div>
         </div>

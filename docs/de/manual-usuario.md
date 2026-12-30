@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-usuario.md f816f2c885c9 -->
+<!-- fuente: docs/manual-usuario.md 2c1bcc27a6de -->
 # Benutzerhandbuch · Consultorio Abierto
 
 [Español](../manual-usuario.md) · [English](../en/manual-usuario.md) · [简体中文](../zh-CN/manual-usuario.md) · [日本語](../ja/manual-usuario.md) · [Português](../pt-BR/manual-usuario.md) · **Deutsch**

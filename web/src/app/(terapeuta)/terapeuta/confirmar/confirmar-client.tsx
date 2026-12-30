@@ -469,7 +469,7 @@ export function ConfirmarClient({
                             className="w-4 h-4 rounded border-brand-border accent-brand-teal"
                           />
                           <span className="text-sm text-brand-text">
-                            {t('Cobrar el 100% de la consulta por cancelación tardía')}
+                            {t('Cobrar el 100% de la {sesion} por cancelación tardía')}
                             {modal.session.patient?.session_fee
                               ? ` (${formatMxn(modal.session.patient.session_fee)})`
                               : ''}

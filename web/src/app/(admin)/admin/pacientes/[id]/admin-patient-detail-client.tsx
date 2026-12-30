@@ -333,7 +333,7 @@ export function AdminPatientDetailClient({ patient: initial, sessions, payments,
             )}
           </div>
           <p className="text-sm text-brand-muted mt-0.5">
-            {t('Alta {fecha} · {Profesional}: {therapistName}', { fecha: formatDateTime(patient.created_at), therapistName })}</p>
+            {t('Alta {fecha} · {Profesional}: {therapistName}', { fecha: formatDateTime(patient.created_at), therapistName }, 'registro')}</p>
         </div>
         <div className="flex items-center gap-2">
           <PatientStatusBadge status={patient.status} />

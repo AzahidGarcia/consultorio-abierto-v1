@@ -315,7 +315,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
         body: JSON.stringify({
           type: 'therapist_change',
           patient_id: patient.id,
-          payload_before: { old_therapist_name: instalacion.t('Terapeutx actual') },
+          payload_before: { old_therapist_name: instalacion.t('{Profesional} actual') },
           payload_requested: {
             patient_id: patient.id,
             new_therapist_id: reassignForm.new_therapist_id,
@@ -643,7 +643,7 @@ export function PatientDetailClient({ patient: initial, sessions, payments, docu
           {patient.preferred_name && patient.preferred_name !== patient.full_name && (
             <p className="text-sm text-brand-muted mt-0.5">{patient.full_name}</p>
           )}
-          <p className="text-sm text-brand-muted mt-0.5">{t('Alta {fecha}', { fecha: formatDateTime(patient.created_at) })}</p>
+          <p className="text-sm text-brand-muted mt-0.5">{t('Alta {fecha}', { fecha: formatDateTime(patient.created_at) }, 'registro')}</p>
         </div>
         <div className="flex flex-col gap-2 items-end">
           <div className="flex items-center gap-2 flex-wrap justify-end">

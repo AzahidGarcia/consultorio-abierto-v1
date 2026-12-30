@@ -210,9 +210,9 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
                   {data.patient.referred_by && (
                     <Row label={t('Referido interno')} value={data.patient.is_internal_referral ? t('Sí (de la {organizacion})') : t('No')} />
                   )}
-                  <Row label={t('Fuente de alta')} value={data.patient.intake_source} />
+                  <Row label={t('Fuente de alta', undefined, 'registro')} value={data.patient.intake_source} />
                   <Row label={t('Notas de coordinación')} value={data.patient.coordinator_notes || '—'} />
-                  <Row label={t('Alta')} value={formatDateTime(data.patient.created_at)} />
+                  <Row label={t('Alta', undefined, 'registro')} value={formatDateTime(data.patient.created_at)} />
                 </dl>
               )}
 
@@ -291,7 +291,7 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
               {tab === 'documents' && (
                 <div className="flex flex-col gap-4">
                   <div className="flex flex-col gap-2">
-                    <p className="text-xs uppercase tracking-wide text-brand-muted font-medium">{t('Documentos de alta')}</p>
+                    <p className="text-xs uppercase tracking-wide text-brand-muted font-medium">{t('Documentos de alta', undefined, 'registro')}</p>
                     <DocumentRow label={t('INE / Identificación')} url={data.patient.ine_url} onView={(p) => handleSignedUrl(p, 'INE')} />
                     <DocumentRow label={t('Carta de acuerdo')} url={data.patient.agreement_url} onView={(p) => handleSignedUrl(p, t('Carta de acuerdo'))} />
                   </div>
@@ -350,7 +350,7 @@ export function PatientDrawer({ patientId, open, onOpenChange, therapists = [], 
           {data?.patient.status === 'active' && tab !== 'editar' && (
             <>
               <Button variant="ghost" onClick={() => handleStatusChange('paused')}>{t('Pausar')}</Button>
-              <Button variant="subtle" onClick={() => handleStatusChange('discharged')}>{t('Dar de alta')}</Button>
+              <Button variant="subtle" onClick={() => handleStatusChange('discharged')}>{t('Dar de alta', undefined, 'cierre')}</Button>
             </>
           )}
           {tab !== 'editar' && (

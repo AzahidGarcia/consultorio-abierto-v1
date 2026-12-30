@@ -255,7 +255,7 @@ export default async function DashboardPage() {
                     <li key={p.id} className="px-5 py-3 flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-brand-text truncate">{p.preferred_name || p.full_name}</p>
-                        <p className="text-xs text-brand-muted">{t('alta {fecha}', { fecha: formatDateTime(p.created_at) })}</p>
+                        <p className="text-xs text-brand-muted">{t('alta {fecha}', { fecha: formatDateTime(p.created_at) }, 'registro')}</p>
                       </div>
                       <Link href={`/admin/pacientes/${p.id}`} className="text-xs text-brand-teal hover:underline shrink-0">
                         {t('Completar →')}

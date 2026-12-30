@@ -771,7 +771,7 @@ function RegisterPaymentModal({
               </div>
               {form.patient_id && (
                 <p className="text-xs text-brand-teal">
-                  {t('Seleccionadx: {nombre}', { nombre: patients.find((p) => p.id === form.patient_id)?.preferred_name || patients.find((p) => p.id === form.patient_id)?.full_name || '' })}</p>
+                  {t('Selección: {nombre}', { nombre: patients.find((p) => p.id === form.patient_id)?.preferred_name || patients.find((p) => p.id === form.patient_id)?.full_name || '' })}</p>
               )}
             </div>
             <Input

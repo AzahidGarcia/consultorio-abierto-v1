@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
       .eq('id', session_id)
       .maybeSingle()
     if (!sesion || sesion.patient_id !== patient_id) {
-      return NextResponse.json({ error: t('La sesión no corresponde.') }, { status: 400 })
+      return NextResponse.json({ error: t('La {sesion} no corresponde.') }, { status: 400 })
     }
     therapistId = sesion.therapist_id
   }

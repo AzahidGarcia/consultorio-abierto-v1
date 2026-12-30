@@ -115,6 +115,16 @@ test('valores guardados: se traduce solo lo que trae el sistema', () => {
   assert.equal(traducirSiEsDeFabrica(t, 'Lunes', []), 'Lunes')
 })
 
+test('valores guardados con mapa: el texto viejo de la base se pinta con la frase nueva', () => {
+  // La base guarda "Terapeuta en efectivo (%)"; se pinta con la palabra del nicho activo
+  const mapa = { 'Terapeuta en efectivo (%)': '{Profesional} en efectivo (%)' }
+  const es = crearTraductor('es-MX', {}, elegirNicho('tutorias'))
+  assert.equal(traducirSiEsDeFabrica(es.t, 'Terapeuta en efectivo (%)', mapa), 'Docente en efectivo (%)')
+  assert.equal(traducirSiEsDeFabrica(es.t, 'Lo que escribió alguien', mapa), 'Lo que escribió alguien')
+  const psicologia = crearTraductor('es-MX', {}, elegirNicho('psicologia'))
+  assert.equal(traducirSiEsDeFabrica(psicologia.t, 'Terapeuta en efectivo (%)', mapa), 'Terapeuta en efectivo (%)')
+})
+
 test('pseudo: más largo y con acentos, sin tocar variables ni marcas', () => {
   const texto = pseudotraducir('Lee el <1>aviso</1> de {nombre} antes de seguir')
   assert.ok(texto.includes('{nombre}') && texto.includes('<1>') && texto.includes('</1>'))

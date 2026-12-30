@@ -277,7 +277,7 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
       })
       const json = await res.json()
       if (!res.ok) { toast.error(json?.error || t('Error al enviar.')); return }
-      toast.success(t('Solicitud de alta enviada a coordinación.'))
+      toast.success(t('Solicitud de {accionAlta} enviada a coordinación.'))
       setModalOpen(false)
       setTab('approvals')
     } catch {
@@ -651,13 +651,13 @@ export function MisSolicitudesClient({ initial, initialIntake, myPatients, userI
                       {selectedPatient.preferred_name || selectedPatient.full_name}
                     </p>
                     <p className="text-brand-muted text-xs mt-0.5">
-                      <Trans texto={t('Al aprobarse, el estado cambiará a <1>De alta</1> y se cerrará su proceso.')} partes={[<strong />]} />
+                      <Trans texto={t('Al aprobarse, el estado cambiará a <1>{estadoAlta}</1> y se cerrará su proceso.')} partes={[<strong />]} />
                     </p>
                   </div>
                 )}
 
                 <Textarea
-                  label={t('Motivo del alta *')}
+                  label={t('Motivo del {accionAlta} *')}
                   value={motivo}
                   onChange={(e) => setMotivo(e.target.value)}
                   rows={4}

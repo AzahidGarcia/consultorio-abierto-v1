@@ -72,7 +72,7 @@
   "Serie cancelada. Las {sesiones} futuras han sido canceladas.": "Series cancelled. Future {sesiones} have been cancelled.",
   "Serie cancelada: {cancelled} {sesiones} futuras canceladas.": "Series cancelled: {cancelled} future {sesiones} cancelled.",
   "Serie existente — se cancelará": "Existing series — will be cancelled",
-  "Serie recurrente cancelada ({n} sesiones futuras eliminadas). El horario quedó liberado.": "Recurring series cancelled ({n} future {sesiones} deleted). The time slot is now free.",
+  "Serie recurrente cancelada ({n} {sesiones} futuras eliminadas). El horario quedó liberado.": "Recurring series cancelled ({n} future {sesiones} deleted). The time slot is now free.",
   "Si aparece un aviso de contraste, el texto será difícil de leer: ajusta ese color antes de guardar.": "If a contrast warning appears, the text will be hard to read: adjust that colour before saving.",
   "Solicitud cancelada.": "Request cancelled.",
   "Somos una organización sin fines de lucro. Lo que recibimos se usa para sostener la operación, formar al equipo y abrir más lugares con cuota gratuita.": "We're a non-profit organisation. What we receive goes to running our operations, training the team and opening more free spots.",

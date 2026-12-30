@@ -12,6 +12,7 @@ import { BalancePolicyCard } from '@/components/shared/balance-policy-card'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { startOfDayCDMX, startOfWeekCDMX } from '@/lib/utils'
+import { T } from '@/config/nichos'
 import { getT } from '@/lib/idiomas/servidor'
 import { Trans } from '@/lib/idiomas/trans'
 
@@ -241,7 +242,7 @@ export default async function TerapeutaDashboardPage() {
     <div>
       <PageHeader
         title={t('Mi Dashboard')}
-        description={t('Bienvenidx, {nombre}. Resumen de tu actividad.', { nombre: profile.full_name.split(' ')[0] })}
+        description={t('{bienvenida}, {nombre}. Resumen de tu actividad.', { bienvenida: t(T.bienvenida), nombre: profile.full_name.split(' ')[0] })}
       />
 
       {/* Pending notes banner */}
@@ -510,10 +511,10 @@ export default async function TerapeutaDashboardPage() {
             <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-3">{t('Accesos rápidos')}</p>
             <div className="flex flex-col gap-2">
               {[
-                { href: '/terapeuta/confirmar', label: t('Confirmar sesiones de hoy'), icon: CheckCircle2, color: 'text-brand-teal' },
+                { href: '/terapeuta/confirmar', label: t('Confirmar {sesiones} de hoy'), icon: CheckCircle2, color: 'text-brand-teal' },
                 { href: '/terapeuta/mi-agenda', label: t('Ver mi agenda completa'), icon: Calendar, color: 'text-brand-blue' },
                 { href: '/terapeuta/mis-solicitudes', label: t('Mis solicitudes'), icon: Inbox, color: 'text-brand-orange' },
-                { href: '/terapeuta/mis-pacientes', label: t('Mis usuarixs'), icon: Users, color: 'text-brand-green' },
+                { href: '/terapeuta/mis-pacientes', label: t('Mis {personas}'), icon: Users, color: 'text-brand-green' },
               ].map(({ href, label, icon: Icon, color }) => (
                 <Link key={href} href={href}
                   className="sidebar-nav-item flex items-center gap-3 px-4 py-3 rounded-xl border border-brand-border bg-brand-surface hover:bg-brand-surface-2 hover:border-brand-teal/30 text-sm text-brand-text">

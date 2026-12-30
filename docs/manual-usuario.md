@@ -1024,7 +1024,7 @@ el catálogo de ese idioma, `web/src/idiomas/<idioma>.json` ([manual técnico, *
 | Bitácora | Registro de quién hizo qué y cuándo (cambios, exportaciones, accesos). |
 | Corte semanal | Cálculo de lo que corresponde a cada terapeuta en la semana. |
 | Contraste | Qué tanto se distingue un color de otro. Con poco contraste el texto se lee mal. |
-| Cuota | Lo que paga una persona por sesión. Puede ser $0 (espacio sin costo). |
+| Cuota | Lo que paga una persona por sesión. Puede ser $0 (lugar sin costo). |
 | Ficha | Expediente de una persona: datos, proceso, notas, sesiones, pagos y documentos. |
 | Ingreso | Solicitud de atención que llega del formulario público. |
 | Liga de pago | Enlace para pagar en línea con Stripe o Mercado Pago. |

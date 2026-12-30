@@ -131,7 +131,7 @@ export function MisPacientesClient({ patients, therapistId }: Props) {
               onClick={() => setShowInactive((v) => !v)}
               className="text-xs text-brand-muted hover:text-brand-text underline underline-offset-2 transition-colors"
             >
-              {showInactive ? t('Ocultar dados de alta') : t('Mostrar dados de alta ({inactiveCount})', { inactiveCount })}
+              {showInactive ? t('Ocultar dados de alta', undefined, 'cierre') : t('Mostrar dados de alta ({inactiveCount})', { inactiveCount }, 'cierre')}
             </button>
           )}
         </div>

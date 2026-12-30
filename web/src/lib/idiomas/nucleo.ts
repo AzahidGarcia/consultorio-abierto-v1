@@ -239,9 +239,20 @@ export function traducirOpciones<O extends { label: Texto }>(t: Traductor['t'], 
 /**
  * Para valores que pueden ser de fábrica o escritos por la gente (la nota de un
  * rechazo, la etiqueta de un parámetro): traduce solo los de fábrica.
+ *
+ * deFabrica puede ser una lista (el texto guardado es la clave del catálogo) o
+ * un mapa texto guardado → frase que se pinta. El mapa sirve cuando la frase
+ * cambió (por ejemplo, para usar las palabras del nicho) pero la base todavía
+ * guarda el texto de antes.
  */
-export function traducirSiEsDeFabrica(t: Traductor['t'], valor: string, deFabrica: readonly string[]): string {
-  return deFabrica.includes(valor) ? t(valor) : valor
+export function traducirSiEsDeFabrica(
+  t: Traductor['t'],
+  valor: string,
+  deFabrica: readonly string[] | Readonly<Record<string, string>>,
+): string {
+  if (Array.isArray(deFabrica)) return deFabrica.includes(valor) ? t(valor) : valor
+  const mapa = deFabrica as Readonly<Record<string, string>>
+  return Object.hasOwn(mapa, valor) ? t(mapa[valor]) : valor
 }
 
 // ── Modo de prueba "pseudo" ───────────────────────────────────────────
