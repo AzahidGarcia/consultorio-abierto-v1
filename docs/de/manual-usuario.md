@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-usuario.md 9f687a1bfae2 -->
+<!-- fuente: docs/manual-usuario.md f816f2c885c9 -->
 # Benutzerhandbuch · Consultorio Abierto
 
 [Español](../manual-usuario.md) · [English](../en/manual-usuario.md) · [简体中文](../zh-CN/manual-usuario.md) · [日本語](../ja/manual-usuario.md) · [Português](../pt-BR/manual-usuario.md) · **Deutsch**
@@ -35,7 +35,8 @@ laufenden System am Computer und am Handy.
 12. [KI-Assistent](#12-ki-assistent)
 13. [Problemlösung](#13-problemlösung)
 14. [Häufige Fragen](#14-häufige-fragen)
-15. [Glossar](#15-glossar)
+15. [Sprache: wechseln und Übersetzungen korrigieren](#15-sprache-wechseln-und-übersetzungen-korrigieren)
+16. [Glossar](#16-glossar)
 
 ---
 
@@ -586,8 +587,15 @@ Probiere Unterhaltungen mit dem WhatsApp-Assistenten aus, ohne echte Daten anzur
 
 ![Berichte](../img/escritorio/admin-reportes.png)
 
-Übersichten pro Woche oder Monat: Sitzungen, Einnahmen, Anwesenheit und Abrechnung je
-Fachkraft (Bruttoanteil, Bargeldschuld und auszuzahlender Nettobetrag). Einen Button
+Zahlen für den laufenden Monat, das Quartal und das Jahr: Einnahmen und stattgefundene
+Sitzungen je Zeitraum, dazu, wie viele Nutzer:innen gerade betreut werden und wie viele
+einen kostenlosen Tarif haben. Darunter stehen drei Diagramme: stattgefundene Sitzungen
+pro Therapeut:in im Jahr, Nutzer:innen mit Tarif und mit kostenlosem Tarif sowie die
+Einnahmen der letzten 6 Monate.
+
+Die Zeiträume sind fest: Es gibt keine Wochenansicht und keinen Filter nach Datum oder
+Therapeut:in. Die Abrechnung (Bruttoanteil, Bargeldschuld und auszuzahlender Nettobetrag)
+findest du unter *Zahlungen*, wo du Zeitraum und Therapeut:in auswählst. Einen Button
 zum Exportieren gibt es auf dieser Seite nicht.
 
 Als CSV exportieren kann nur die Koordination. Die Buttons findest du auf den einzelnen Seiten:
@@ -597,7 +605,7 @@ Als CSV exportieren kann nur die Koordination. Die Buttons findest du auf den ei
 
 > [!WARNING]
 > Die CSV-Dateien enthalten personenbezogene Daten. Jeder Export wird im Audit-Log
-> festgehalten, nur der unter *Zahlungen* nicht, denn der entsteht direkt in deinem Browser.
+> festgehalten, auch der unter *Zahlungen*, obwohl die Datei direkt in deinem Browser entsteht.
 > Bewahre die Dateien verschlüsselt auf und lösche sie, sobald du sie nicht mehr brauchst.
 > Standardmäßig enthalten sie weder Anliegen noch Notizen oder Notfallkontakt.
 
@@ -705,7 +713,7 @@ flowchart LR
 
 | Rolle | Zugang zu | Kann | Kann nicht |
 |---|---|---|---|
-| Lesen | Berichte | Zahlen ansehen und nach Datum filtern | Daten exportieren oder ändern |
+| Lesen | Berichte | Zahlen für Monat, Quartal und Jahr ansehen | Daten exportieren oder ändern |
 | Kalender | `/calendario` | Den Kalender sehen und Veranstaltungen beantragen | Akten oder Zahlungen sehen |
 
 Beide können unter `/seguridad` die Zwei-Faktor-Authentifizierung aktivieren.
@@ -998,7 +1006,32 @@ welcher Seite du gerade bist.
 
 ---
 
-## 15. Glossar
+## 15. Sprache: wechseln und Übersetzungen korrigieren
+
+Die App gibt es auf Spanisch, Englisch, vereinfachtem Chinesisch, Japanisch, Portugiesisch
+und Deutsch, dazu Varianten für Lateinamerika, Großbritannien und Portugal.
+
+**Sprache wechseln.** Nutze die Sprachauswahl (Übersetzungssymbol). Im System steht sie
+unten im Menü, über deinem Namen; außerdem findest du sie unter dem Anmeldeformular und
+unten auf der öffentlichen Website. Deine Wahl wird in diesem Browser gespeichert, nicht
+in deinem Konto: Auf einem anderen Gerät oder in einem anderen Browser musst du sie neu treffen.
+
+- Wer noch nichts gewählt hat, sieht die Sprache der Installation. Die legt fest, wer das
+  System installiert ([technisches Handbuch, *Sprachen*](manual-tecnico.md#sprachen)). Ist nichts festgelegt, ist es mexikanisches Spanisch.
+- Datum und Zahlen richten sich nach der gewählten Sprache; Währung (MXN) und Zeitzone ändern sich nicht.
+- Was das System speichert oder für eine andere Person vorbereitet (zum Beispiel die
+  Zusammenfassung eines Antrags unter *Freigaben*), erscheint in der Sprache der Installation, nicht in deiner.
+- Den WhatsApp-Bot und die E-Mail zum Zurücksetzen des Passworts gibt es weiterhin nur auf Spanisch.
+
+**Übersetzungen korrigieren.** Die Übersetzungen sind mit Hilfe von KI entstanden und
+wurden noch nicht von Muttersprachler:innen gelesen. Klingt ein Text schief oder ist er
+falsch, eröffne auf GitHub ein Issue mit der Seite, dem Text, den du siehst, und wie er
+lauten sollte. Wer programmiert, korrigiert ihn im Katalog der jeweiligen Sprache,
+`web/src/idiomas/<idioma>.json` ([technisches Handbuch, *Sprachen*](manual-tecnico.md#sprachen)).
+
+---
+
+## 16. Glossar
 
 | Begriff | Bedeutung |
 |---|---|

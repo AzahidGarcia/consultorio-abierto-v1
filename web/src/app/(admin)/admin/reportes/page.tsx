@@ -21,7 +21,7 @@ export const dynamic = 'force-dynamic'
 const MONTH_NAMES = [marca('Ene'), marca('Feb'), marca('Mar'), marca('Abr'), marca('May'), marca('Jun'), marca('Jul'), marca('Ago'), marca('Sep'), marca('Oct'), marca('Nov'), marca('Dic')]
 
 export default async function ReportesPage() {
-  const { t, formatMxn } = await getT()
+  const { t, formatMxn, formatDate, idioma } = await getT()
   await requireRole(['superadmin', 'readonly'])
   const supabase = await createServerClient()
 
@@ -116,7 +116,12 @@ export default async function ReportesPage() {
   }
   const monthlyIncome = Array.from(monthlyMap.entries()).map(([key, ingresos]) => {
     const [year, month] = key.split('-').map(Number)
-    return { mes: `${MONTH_NAMES[month]} ${year}`, ingresos }
+    // En español, las abreviaturas de siempre. En otros idiomas, las del propio
+    // idioma (Intl): por el catálogo no se puede, porque "Mar" ya es martes ahí.
+    const mes = idioma.startsWith('es')
+      ? `${MONTH_NAMES[month]} ${year}`
+      : formatDate(new Date(year, month, 15, 12).toISOString(), { day: undefined, month: 'short', year: 'numeric' })
+    return { mes, ingresos }
   })
 
   const paidPatients = activePatients - freePatients

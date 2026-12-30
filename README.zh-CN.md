@@ -1,9 +1,9 @@
-<!-- fuente: README.md 666257a31801 -->
+<!-- fuente: README.md b743db8d7e85 -->
 # Consultorio Abierto
 
 [Español](README.md) · [English](README.en.md) · **简体中文** · [日本語](README.ja.md) · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
-> Consultorio Abierto 是西班牙语，意思是“开放诊室”。手册已经有中文版，应用界面和截图目前仍是西班牙语。如果哪里读起来别扭，欢迎提 issue 告诉我们怎么改。
+> Consultorio Abierto 是西班牙语，意思是“开放诊室”。应用界面和手册都已经有中文版，只有截图仍是西班牙语。语言可以在侧边菜单底部或页面底部的选择器里切换。如果哪里读起来别扭，欢迎提 issue 告诉我们怎么改。
 
 ![有两把扶手椅的咨询室，旁边是行政端的周历，显示的是示例数据](docs/img/portada.png)
 

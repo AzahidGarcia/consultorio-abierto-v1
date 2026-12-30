@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-tecnico.md 8df06d9c8778 -->
+<!-- fuente: docs/manual-tecnico.md 42890dda1589 -->
 # 技术手册 · Consultorio Abierto
 
 [Español](../manual-tecnico.md) · [English](../en/manual-tecnico.md) · **简体中文** · [日本語](../ja/manual-tecnico.md) · [Português](../pt-BR/manual-tecnico.md) · [Deutsch](../de/manual-tecnico.md)
@@ -29,7 +29,8 @@
 18. [外观：主题与设计 token](#18-外观主题与设计-token)
 19. [怎样请 AI 帮你修改系统，或适配你的业务](#19-怎样请-ai-帮你修改系统或适配你的业务)
 20. [AI 助手](#ai-助手)
-21. [系统要求与兼容设备](#系统要求与兼容设备摘要)
+21. [语言](#语言)
+22. [系统要求与兼容设备](#系统要求与兼容设备摘要)
 
 ### 快速导航：从哪里开始？
 
@@ -1005,6 +1006,26 @@ sequenceDiagram
 2. 在 `armarPeticion` 里加上它的分支（不带工具字段，密钥只放在请求头里），在 `leerRespuesta` 里也加上（只取文字部分）。
 3. 在 `web/tests/asistente.test.ts` 里把它加进 `CONFIGS_REALES`，让工具和密钥的测试也覆盖它，再为它的请求和响应写一个测试。
 4. 更新列出服务商的文字：`leerConfigAsistente` 的提示、未开启时的面板（`web/src/components/asistente/asistente.tsx`）、`web/.env.example` 和本节。
+
+---
+
+## 语言
+
+界面提供墨西哥西班牙语（原文）、英语、简体中文、日语、巴西葡萄牙语和德语，另有 `es-419`、`en-GB` 和 `pt-PT` 三种变体，只包含与原语言不同的部分。手册和 README 也有这六种语言。
+
+**切换语言。** 选择器（`web/src/components/shared/selector-idioma.tsx`）位于各面板侧边菜单底部、登录表单下方、公开网站底部，以及 `/calendario` 和 `/instalar`。它把选择保存在 `idioma` cookie 里，有效期一年（数据库里不存任何东西），然后重新加载页面。系统不会根据浏览器自动判断语言。
+
+**默认语言。** 没有选择过的人看到的是 `IDIOMA_POR_DEFECTO` 变量设定的语言（web；可选值：`es-MX`、`es-419`、`en`、`en-GB`、`zh-CN`、`ja`、`pt-BR`、`pt-PT`、`de`）。留空或填其他值时为 `es-MX`。保存下来的内容和要给其他人看的内容（例如审批里的申请摘要）也使用这个语言。货币（MXN）和时区不随语言改变。WhatsApp 机器人和邮件模板（`docs/correos/`）仍然只有西班牙语。
+
+**纠正翻译。**
+
+1. 在 `scripts/idiomas/textos.json` 里找到对应的西班牙语文字：它会列出用到这段文字的文件。
+2. 在 `web/src/idiomas/<idioma>.json` 里修改它的值。键是西班牙语原文，不要改动；保留 `{variables}` 和 `<1>…</1>` 这类标记。
+3. 运行 `node scripts/idiomas/revisa-textos.mjs <idioma>`，再在 `web/` 里运行 `npm test`。
+4. 修改手册时，改 `docs/<idioma>/…`，然后运行
+   `node scripts/idiomas/revisa-idiomas.mjs docs/<idioma>/manual-tecnico.md --sellar`。
+
+如果你不写代码，请提 issue，写明页面、你看到的文字和修改建议。完整说明见 `scripts/idiomas/README.md`。
 
 ---
 

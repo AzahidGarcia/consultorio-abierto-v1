@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-usuario.md 9f687a1bfae2 -->
+<!-- fuente: docs/manual-usuario.md f816f2c885c9 -->
 # Manual do usuário · Consultorio Abierto
 
 [Español](../manual-usuario.md) · [English](../en/manual-usuario.md) · [简体中文](../zh-CN/manual-usuario.md) · [日本語](../ja/manual-usuario.md) · **Português** · [Deutsch](../de/manual-usuario.md)
@@ -34,7 +34,8 @@ computador e no celular.
 12. [Assistente de IA](#12-assistente-de-ia)
 13. [Solução de problemas](#13-solução-de-problemas)
 14. [Perguntas frequentes](#14-perguntas-frequentes)
-15. [Glossário](#15-glossário)
+15. [Idioma: como trocar e corrigir uma tradução](#15-idioma-como-trocar-e-corrigir-uma-tradução)
+16. [Glossário](#16-glossário)
 
 ---
 
@@ -578,8 +579,14 @@ Teste conversas com o assistente do WhatsApp sem mexer em dados reais.
 
 ![Relatórios](../img/escritorio/admin-reportes.png)
 
-Resumos por semana ou mês: sessões, receita, presença e fechamento por terapeuta
-(parte bruta, valor devido em dinheiro e líquido a depositar). Esta tela não tem botão de exportar.
+Números do mês atual, do trimestre e do ano: receita e sessões realizadas em cada
+período, além de quantas usuárixs estão em atendimento e quantas têm vaga gratuita.
+Abaixo há três gráficos: sessões realizadas por terapeuta no ano, usuárixs com valor e
+com vaga gratuita, e receita dos últimos 6 meses.
+
+Os períodos são fixos: não há visão por semana nem filtro por datas ou por terapeuta.
+O fechamento (parte bruta, valor devido em dinheiro e líquido a depositar) fica em
+*Pagamentos*, onde você escolhe o período e a terapeuta. Esta tela não tem botão de exportar.
 
 Só a coordenação pode exportar para CSV. Os botões ficam em cada tela:
 **Exportar sessões** em *Calendário*, **Exportar eventos** em *Eventos*,
@@ -587,7 +594,7 @@ Só a coordenação pode exportar para CSV. Os botões ficam em cada tela:
 
 > [!WARNING]
 > Os arquivos CSV contêm dados pessoais. Cada exportação fica no histórico de ações,
-> menos a de *Pagamentos*, que é gerada no seu navegador.
+> inclusive a de *Pagamentos*, mesmo que o arquivo seja gerado no seu navegador.
 > Guarde-os criptografados e apague quando não precisar mais. Por padrão, eles não incluem
 > motivo, anotações nem contato de emergência.
 
@@ -694,7 +701,7 @@ flowchart LR
 
 | Perfil | Entra em | Pode | Não pode |
 |---|---|---|---|
-| Leitura | Relatórios | Ver números e filtrar por datas | Exportar ou alterar qualquer dado |
+| Leitura | Relatórios | Ver os números do mês, do trimestre e do ano | Exportar ou alterar qualquer dado |
 | Calendário | `/calendario` | Ver o calendário e solicitar eventos | Ver prontuários ou pagamentos |
 
 Os dois podem ativar a verificação em duas etapas em `/seguridad`.
@@ -986,7 +993,31 @@ tela você está.
 
 ---
 
-## 15. Glossário
+## 15. Idioma: como trocar e corrigir uma tradução
+
+O aplicativo está em espanhol, inglês, chinês simplificado, japonês, português e alemão,
+com variantes para a América Latina, o Reino Unido e Portugal.
+
+**Trocar o idioma.** Use o seletor de idioma (ícone de tradução). No sistema, ele fica
+na parte de baixo do menu, acima do seu nome; também aparece abaixo do formulário de
+login e no rodapé do site público. A escolha fica salva nesse navegador, não na sua
+conta: em outro aparelho ou navegador, é preciso escolher de novo.
+
+- Quem ainda não escolheu vê o idioma da instalação, definido por quem instala o
+  sistema ([manual técnico, *Idiomas*](manual-tecnico.md#idiomas)). Se não foi definido, é o espanhol do México.
+- Datas e números seguem o idioma escolhido; a moeda (MXN) e o fuso horário não mudam.
+- O que o sistema salva ou prepara para outra pessoa (por exemplo, o resumo de uma
+  solicitação em *Aprovações*) sai no idioma da instalação, não no seu.
+- O bot de WhatsApp e o e-mail de recuperação de senha continuam só em espanhol.
+
+**Corrigir uma tradução.** As traduções foram feitas com ajuda de IA e ainda falta uma
+pessoa nativa revisá-las. Se um texto soar estranho ou estiver errado, abra uma issue no
+GitHub com a tela, o texto que você vê e como deveria ficar. Quem programa corrige no
+catálogo desse idioma, `web/src/idiomas/<idioma>.json` ([manual técnico, *Idiomas*](manual-tecnico.md#idiomas)).
+
+---
+
+## 16. Glossário
 
 | Termo | Significado |
 |---|---|

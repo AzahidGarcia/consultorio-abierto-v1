@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-tecnico.md 8df06d9c8778 -->
+<!-- fuente: docs/manual-tecnico.md 42890dda1589 -->
 # Manual técnico · Consultorio Abierto
 
 [Español](../manual-tecnico.md) · [English](../en/manual-tecnico.md) · [简体中文](../zh-CN/manual-tecnico.md) · [日本語](../ja/manual-tecnico.md) · **Português** · [Deutsch](../de/manual-tecnico.md)
@@ -33,7 +33,8 @@ caminho sem programar está no README.
 18. [Aparência: temas e tokens de design](#18-aparência-temas-e-tokens-de-design)
 19. [Como pedir a uma IA que ajude a editar ou adaptar o sistema ao seu negócio](#19-como-pedir-a-uma-ia-que-ajude-a-editar-ou-adaptar-o-sistema-ao-seu-negócio)
 20. [Assistente de IA](#assistente-de-ia)
-21. [Requisitos e dispositivos compatíveis](#requisitos-e-dispositivos-compatíveis-resumo)
+21. [Idiomas](#idiomas)
+22. [Requisitos e dispositivos compatíveis](#requisitos-e-dispositivos-compatíveis-resumo)
 
 ### Caminho rápido: por onde começo?
 
@@ -1189,6 +1190,38 @@ Se o provedor tiver uma API compatível com a da OpenAI, não é preciso código
 4. Atualize os textos que listam provedores: o aviso de `leerConfigAsistente`, o
    painel sem ativar (`web/src/components/asistente/asistente.tsx`), `web/.env.example`
    e esta seção.
+
+---
+
+## Idiomas
+
+As telas estão em espanhol do México (o original), inglês, chinês simplificado, japonês,
+português do Brasil e alemão, além das variantes `es-419`, `en-GB` e `pt-PT`, que só trazem
+o que muda. Os manuais e o README estão nos mesmos seis idiomas.
+
+**Trocar o idioma.** O seletor (`web/src/components/shared/selector-idioma.tsx`) fica na
+parte de baixo do menu lateral de cada painel, abaixo do formulário de login, no rodapé do
+site público, em `/calendario` e em `/instalar`. Ele salva a escolha no cookie `idioma`
+por um ano (nada no banco) e recarrega a página. O idioma não é deduzido do navegador.
+
+**Idioma padrão.** Quem ainda não escolheu vê o da variável `IDIOMA_POR_DEFECTO`
+(web; valores: `es-MX`, `es-419`, `en`, `en-GB`, `zh-CN`, `ja`, `pt-BR`, `pt-PT`, `de`).
+Vazia ou com outro valor, vale `es-MX`. Também é o idioma do que é salvo ou vai ser lido
+por outra pessoa (por exemplo, o resumo de uma solicitação em Aprovações). A moeda (MXN) e
+o fuso horário não mudam com o idioma. O bot de WhatsApp e o modelo de e-mail
+(`docs/correos/`) continuam só em espanhol.
+
+**Corrigir uma tradução.**
+
+1. Procure o texto em espanhol em `scripts/idiomas/textos.json`: ele diz em quais arquivos aparece.
+2. Mude o valor dele em `web/src/idiomas/<idioma>.json`. A chave é o texto em espanhol e
+   não se mexe; mantenha as `{variables}` e marcas como `<1>…</1>`.
+3. Rode `node scripts/idiomas/revisa-textos.mjs <idioma>` e, em `web/`, `npm test`.
+4. Para um manual, corrija `docs/<idioma>/…` e rode
+   `node scripts/idiomas/revisa-idiomas.mjs docs/<idioma>/manual-tecnico.md --sellar`.
+
+Se você não programa, abra uma issue com a tela, o texto que você vê e a correção.
+Guia completo: `scripts/idiomas/README.md`.
 
 ---
 

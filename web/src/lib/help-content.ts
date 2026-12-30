@@ -131,19 +131,22 @@ export const HELP_REGISTRY: Record<string, Partial<Record<'superadmin' | 'readon
       ],
     },
   },
+  // Lo que dice esta ayuda debe coincidir con app/(admin)/admin/reportes/page.tsx:
+  // periodos fijos (mes, trimestre, año), sin semana ni filtros ni botón de exportar.
   '/admin/reportes': {
     superadmin: {
       title: marca('Reportes'),
-      summary: marca('Resúmenes semanales y mensuales: {sesiones}, ingresos, asistencia y cortes por {profesional}.'),
+      summary: marca('Ingresos y {sesiones} atendidas del mes en curso, el trimestre y el año, más gráficas por {profesional}, de {personas} y de ingresos.'),
       tips: [
-        marca('El corte semanal muestra parte bruta, adeudo de efectivo y neto a depositar por {profesional}.'),
-        marca('Exporta a CSV desde el botón de exportar en cada sección.'),
+        marca('Los periodos son fijos: no hay vista por semana ni filtro por fechas o por {profesional}.'),
+        marca('El corte semanal (parte bruta, adeudo de efectivo y neto a depositar) está en Pagos, donde puedes filtrar por periodo y por {profesional}.'),
+        marca('Esta pantalla no exporta: cada pantalla con datos trae su propio botón de exportar.'),
       ],
     },
     readonly: {
       title: marca('Reportes'),
-      summary: marca('Consulta reportes históricos y de estado actual.'),
-      tips: [marca('Puedes filtrar por rango de fechas y {profesional}.')],
+      summary: marca('Cifras del mes en curso, el trimestre y el año, sin datos personales.'),
+      tips: [marca('Los periodos son fijos: no hay vista por semana ni filtro por fechas o por {profesional}.')],
     },
   },
   '/admin/simulador': {
@@ -184,7 +187,7 @@ export const HELP_REGISTRY: Record<string, Partial<Record<'superadmin' | 'readon
       summary: marca('Gestión de cuentas de acceso: coordinación (superadmin), {profesionales} (admin) y lectura (readonly).'),
       tips: [
         marca('Cada cuenta de {profesional} debe estar vinculada a su registro en {tituloProfesionales}.'),
-        marca('El rol "readonly" ve el calendario y reportes, pero no puede editar.'),
+        marca('El rol "readonly" solo ve Reportes y no puede editar.'),
         marca('Desactiva cuentas en lugar de borrarlas para preservar el historial.'),
       ],
     },

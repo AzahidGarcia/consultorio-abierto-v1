@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-tecnico.md 8df06d9c8778 -->
+<!-- fuente: docs/manual-tecnico.md 42890dda1589 -->
 # Technisches Handbuch · Consultorio Abierto
 
 [Español](../manual-tecnico.md) · [English](../en/manual-tecnico.md) · [简体中文](../zh-CN/manual-tecnico.md) · [日本語](../ja/manual-tecnico.md) · [Português](../pt-BR/manual-tecnico.md) · **Deutsch**
@@ -34,7 +34,8 @@ des Wegs ohne Programmieren steht im README.
 18. [Erscheinungsbild: Themen und Design-Tokens](#18-erscheinungsbild-themen-und-design-tokens)
 19. [Wie du eine KI bittest, dir beim Bearbeiten oder Anpassen an dein Geschäft zu helfen](#19-wie-du-eine-ki-bittest-dir-beim-bearbeiten-oder-anpassen-an-dein-geschäft-zu-helfen)
 20. [KI-Assistent](#ki-assistent)
-21. [Voraussetzungen und kompatible Geräte](#voraussetzungen-und-kompatible-geräte-überblick)
+21. [Sprachen](#sprachen)
+22. [Voraussetzungen und kompatible Geräte](#voraussetzungen-und-kompatible-geräte-überblick)
 
 ### Schnelleinstieg: Wo fange ich an?
 
@@ -1189,6 +1190,40 @@ passenden `ASISTENTE_URL`. Andernfalls:
 4. Aktualisiere die Texte, die Anbieter aufzählen: den Hinweis von `leerConfigAsistente`, das Chatfenster
    im nicht aktivierten Zustand (`web/src/components/asistente/asistente.tsx`), `web/.env.example`
    und diesen Abschnitt.
+
+---
+
+## Sprachen
+
+Die Oberfläche gibt es auf mexikanischem Spanisch (dem Original), Englisch, vereinfachtem
+Chinesisch, Japanisch, brasilianischem Portugiesisch und Deutsch, dazu die Varianten
+`es-419`, `en-GB` und `pt-PT`, die nur enthalten, was abweicht. Handbücher und README gibt
+es in denselben sechs Sprachen.
+
+**Sprache wechseln.** Die Sprachauswahl (`web/src/components/shared/selector-idioma.tsx`)
+steht unten im Seitenmenü jedes Bereichs, unter dem Anmeldeformular, unten auf der
+öffentlichen Website, in `/calendario` und in `/instalar`. Sie speichert die Wahl ein Jahr
+lang im Cookie `idioma` (nichts in der Datenbank) und lädt die Seite neu. Aus dem Browser
+wird die Sprache nicht abgeleitet.
+
+**Standardsprache.** Wer nichts gewählt hat, sieht die Sprache aus der Variablen
+`IDIOMA_POR_DEFECTO` (Web; Werte: `es-MX`, `es-419`, `en`, `en-GB`, `zh-CN`, `ja`, `pt-BR`, `pt-PT`, `de`).
+Leer oder mit einem anderen Wert gilt `es-MX`. Das ist auch die Sprache von allem, was
+gespeichert wird oder eine andere Person liest (zum Beispiel die Zusammenfassung eines
+Antrags unter Freigaben). Währung (MXN) und Zeitzone ändern sich mit der Sprache nicht.
+Den WhatsApp-Bot und die E-Mail-Vorlage (`docs/correos/`) gibt es weiterhin nur auf Spanisch.
+
+**Übersetzungen korrigieren.**
+
+1. Such den spanischen Text in `scripts/idiomas/textos.json`: Dort steht, in welchen Dateien er vorkommt.
+2. Ändere seinen Wert in `web/src/idiomas/<idioma>.json`. Der Schlüssel ist der spanische
+   Text und bleibt unverändert; behalte die `{variables}` und Markierungen wie `<1>…</1>` bei.
+3. Führe `node scripts/idiomas/revisa-textos.mjs <idioma>` aus und danach in `web/` `npm test`.
+4. Für ein Handbuch korrigierst du `docs/<idioma>/…` und führst
+   `node scripts/idiomas/revisa-idiomas.mjs docs/<idioma>/manual-tecnico.md --sellar` aus.
+
+Wenn du nicht programmierst, eröffne ein Issue mit der Seite, dem Text, den du siehst,
+und der Korrektur. Vollständige Anleitung: `scripts/idiomas/README.md`.
 
 ---
 

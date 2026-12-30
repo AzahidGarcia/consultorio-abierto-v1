@@ -4,6 +4,7 @@ import { requireRole } from '@/lib/auth'
 import { PageHeader } from '@/components/layout/header'
 import { TerapeutasClient } from './terapeutas-client'
 import { ExportButton } from '@/components/shared/export-button'
+import { puedeExportar } from '@/lib/permisos-exportar'
 import { getT } from '@/lib/idiomas/servidor'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -43,7 +44,9 @@ export default async function TerapeutasAdminPage() {
       <PageHeader
         title={t('{tituloProfesionales}')}
         description={t('Directorio interno con datos de contacto, disponibilidad y {personas} a cargo.')}
-        actions={<ExportButton entity="therapists" />}
+        // La página admite al rol Lectura (requireRole), pero el servidor solo deja
+        // exportar a coordinación: el botón sigue la misma regla (lib/permisos-exportar.ts).
+        actions={puedeExportar(profile) ? <ExportButton entity="therapists" /> : undefined}
       />
       <TerapeutasClient therapists={enriched} role={profile.role === 'superadmin' ? 'superadmin' : 'readonly'} />
     </div>

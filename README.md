@@ -2,6 +2,9 @@
 
 **Español** · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
+> La app y los manuales también están en inglés, chino, japonés, portugués y alemán; las
+> capturas son en español. El idioma se elige en el selector al pie del menú lateral o de la página.
+
 ![Un consultorio con dos sillones, junto al calendario semanal de coordinación con datos de ejemplo](./docs/img/portada.png)
 
 **El sistema completo para prácticas que trabajan con citas.** Sitio público con

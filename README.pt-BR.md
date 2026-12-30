@@ -1,9 +1,9 @@
-<!-- fuente: README.md 666257a31801 -->
+<!-- fuente: README.md b743db8d7e85 -->
 # Consultorio Abierto
 
 [Español](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **Português** · [Deutsch](README.de.md)
 
-> Os manuais já estão em português. Por enquanto, as telas do aplicativo e as capturas continuam em espanhol. Se alguma frase soar estranha, abra uma issue com a correção.
+> O aplicativo e os manuais já estão em português; só as capturas de tela continuam em espanhol. Escolha o idioma no seletor no fim do menu lateral ou da página. Se alguma frase soar estranha, abra uma issue com a correção.
 
 ![Um consultório com duas poltronas, ao lado do calendário semanal da coordenação com dados de exemplo](docs/img/portada.png)
 

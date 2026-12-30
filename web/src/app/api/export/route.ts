@@ -1,7 +1,9 @@
 import { T } from '@/config/nichos'
 import { NextResponse, type NextRequest } from 'next/server'
+import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/auth'
+import { puedeExportar } from '@/lib/permisos-exportar'
 import { toCsv, csvResponse } from '@/lib/csv'
 import { logAction, extractRequestMeta } from '@/lib/audit'
 import { getT } from '@/lib/idiomas/servidor'
@@ -22,9 +24,9 @@ void (undefined as unknown as JoinedRecord)
 export async function GET(request: NextRequest) {
   const { t } = await getT()
   const profile = await getProfile()
-  // is_active: una cuenta desactivada no puede descargar datos aunque
-  // conserve una sesión abierta.
-  if (!profile || !profile.is_active || profile.role !== 'superadmin') {
+  // Misma regla que decide si las pantallas muestran el botón (solo
+  // coordinación con la cuenta activa). Ver lib/permisos-exportar.ts.
+  if (!profile || !puedeExportar(profile)) {
     return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
   }
 
@@ -207,5 +209,46 @@ export async function GET(request: NextRequest) {
   }
 
   return NextResponse.json({ error: t('Entidad no válida. Usa: patients, therapists, payments, sessions, calendar') }, { status: 400 })
+}
+
+// Lo que la pantalla manda al exportar. Textos cortos: es para la bitácora.
+const EXPORTACION_DE_PANTALLA = z.object({
+  entity: z.literal('payments'),
+  filas: z.number().int().min(0).max(100000),
+  periodo: z.string().max(20).nullable().optional(),
+  semana: z.string().max(20).nullable().optional(),
+  terapeuta: z.string().max(64).nullable().optional(),
+})
+
+// POST: deja en la bitácora una exportación que se arma en el navegador.
+// Hoy es la de Pagos: exporta lo que la pantalla muestra con sus filtros
+// (periodo, semana, terapeuta), por eso no pasa por el GET de arriba.
+// La pantalla llama aquí ANTES de descargar; si esto falla, no descarga.
+// Solo se guarda qué se exportó y con qué filtros, nunca los datos.
+export async function POST(request: NextRequest) {
+  const { t } = await getT()
+  const profile = await getProfile()
+  if (!profile || !puedeExportar(profile)) {
+    return NextResponse.json({ error: t('No autorizado.') }, { status: 403 })
+  }
+
+  const body = await request.json().catch(() => null)
+  const datos = EXPORTACION_DE_PANTALLA.safeParse(body)
+  if (!datos.success) {
+    return NextResponse.json({ error: t('No se pudo exportar.') }, { status: 400 })
+  }
+
+  const { ip, userAgent } = extractRequestMeta(request)
+  await logAction({
+    tableName: datos.data.entity,
+    recordId: profile.user_id,
+    action: 'export',
+    userId: profile.user_id,
+    role: profile.role,
+    after: { ...datos.data, format: 'csv', origen: 'pantalla' },
+    ip,
+    userAgent,
+  })
+  return NextResponse.json({ ok: true })
 }
 

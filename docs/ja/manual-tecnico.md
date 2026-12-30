@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-tecnico.md 8df06d9c8778 -->
+<!-- fuente: docs/manual-tecnico.md 42890dda1589 -->
 # 技術マニュアル · Consultorio Abierto
 
 [Español](../manual-tecnico.md) · [English](../en/manual-tecnico.md) · [简体中文](../zh-CN/manual-tecnico.md) · **日本語** · [Português](../pt-BR/manual-tecnico.md) · [Deutsch](../de/manual-tecnico.md)
@@ -29,7 +29,8 @@ Consultorio Abiertoをインストール、デプロイ、保守する人のた�
 18. [外観：テーマとデザイントークン](#18-外観テーマとデザイントークン)
 19. [AIに手伝ってもらって、編集したり自分の事業に合わせたりする方法](#19-aiに手伝ってもらって編集したり自分の事業に合わせたりする方法)
 20. [AIアシスタント](#aiアシスタント)
-21. [動作要件と対応デバイス](#動作要件と対応デバイス概要)
+21. [言語](#言語)
+22. [動作要件と対応デバイス](#動作要件と対応デバイス概要)
 
 ### 早見図：どこから始めるか
 
@@ -1009,6 +1010,26 @@ OpenAI互換のAPIがあるサービスなら、コードは不要です。`open
 2. `armarPeticion`（ツールの項目は入れず、キーはヘッダーだけに入れる）と`leerRespuesta`（文章の部分だけを読む）に、そのサービスの処理を追加します。
 3. ツールとキーのテストの対象になるよう、`web/tests/asistente.test.ts`の`CONFIGS_REALES`に追加し、リクエストとレスポンスのテストも加えます。
 4. サービス名を並べている文章を更新します。`leerConfigAsistente`の注意、無効時のパネル（`web/src/components/asistente/asistente.tsx`）、`web/.env.example`、この節です。
+
+---
+
+## 言語
+
+画面は、メキシコのスペイン語（原文）、英語、簡体字中国語、日本語、ブラジルのポルトガル語、ドイツ語に対応しています。さらに`es-419`、`en-GB`、`pt-PT`のバリエーションがあり、違う部分だけを収録しています。マニュアルとREADMEも同じ6言語です。
+
+**言語を切り替える。** 切り替え（`web/src/components/shared/selector-idioma.tsx`）は、各パネルのサイドメニューの下、ログインフォームの下、公開サイトの下部、`/calendario`、`/instalar`にあります。選んだ言語は`idioma`というcookieに1年間保存し（データベースには何も保存しません）、ページを読み込み直します。ブラウザーの設定から言語を推測することはありません。
+
+**既定の言語。** まだ選んでいない人には、環境変数`IDIOMA_POR_DEFECTO`（web。値は`es-MX`、`es-419`、`en`、`en-GB`、`zh-CN`、`ja`、`pt-BR`、`pt-PT`、`de`）の言語が表示されます。空欄またはそれ以外の値なら`es-MX`です。保存される内容や、ほかの人が読む内容（たとえば承認に出る申請の要約）もこの言語になります。通貨（MXN）とタイムゾーンは言語によって変わりません。WhatsAppボットとメールのテンプレート（`docs/correos/`）は、スペイン語のみです。
+
+**翻訳を修正する。**
+
+1. `scripts/idiomas/textos.json`でスペイン語の文言を探します。どのファイルで使われているかがわかります。
+2. `web/src/idiomas/<idioma>.json`でその値を変更します。キーはスペイン語の原文なので変更しません。`{variables}`や`<1>…</1>`などの記号はそのまま残してください。
+3. `node scripts/idiomas/revisa-textos.mjs <idioma>`を実行し、`web/`で`npm test`を実行します。
+4. マニュアルの場合は`docs/<idioma>/…`を修正し、
+   `node scripts/idiomas/revisa-idiomas.mjs docs/<idioma>/manual-tecnico.md --sellar`を実行します。
+
+プログラミングをしない方は、画面、表示されている文言、修正案を書いてissueを作成してください。詳しいガイドは`scripts/idiomas/README.md`にあります。
 
 ---
 

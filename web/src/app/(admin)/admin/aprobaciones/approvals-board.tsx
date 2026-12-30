@@ -1042,7 +1042,7 @@ function IntakeReviewModal({
             rows={3}
             placeholder={
               isApprove
-                ? t('Ej. Primer cita agendada para el martes 10.')
+                ? t('Ej. Primera cita agendada para el martes 10.')
                 : t('Ej. No hay disponibilidad en este momento…')
             }
           />

@@ -1458,6 +1458,11 @@
       "web/src/config/nichos.ts"
     ]
   },
+  "Cifras del mes en curso, el trimestre y el año, sin datos personales.": {
+    "archivos": [
+      "web/src/lib/help-content.ts"
+    ]
+  },
   "Cita creada, aún sin confirmación de {profesional}.": {
     "archivos": [
       "web/src/lib/labels.ts"
@@ -1872,11 +1877,6 @@
   "Consulta privada (50 min)": {
     "archivos": [
       "web/src/app/(terapeuta)/terapeuta/consultorios/private-sessions-client.tsx"
-    ]
-  },
-  "Consulta reportes históricos y de estado actual.": {
-    "archivos": [
-      "web/src/lib/help-content.ts"
     ]
   },
   "Consultorio o clínica de psicología con una o varias personas terapeutas.": {
@@ -3065,7 +3065,7 @@
       "web/src/app/(terapeuta)/terapeuta/mis-pacientes/[id]/patient-detail-client.tsx"
     ]
   },
-  "Ej. Primer cita agendada para el martes 10.": {
+  "Ej. Primera cita agendada para el martes 10.": {
     "archivos": [
       "web/src/app/(admin)/admin/aprobaciones/approvals-board.tsx"
     ]
@@ -3226,7 +3226,7 @@
       "web/src/lib/labels.ts"
     ]
   },
-  "El corte semanal muestra parte bruta, adeudo de efectivo y neto a depositar por {profesional}.": {
+  "El corte semanal (parte bruta, adeudo de efectivo y neto a depositar) está en Pagos, donde puedes filtrar por periodo y por {profesional}.": {
     "archivos": [
       "web/src/lib/help-content.ts"
     ]
@@ -3345,7 +3345,7 @@
       "web/src/lib/help-content.ts"
     ]
   },
-  "El rol \"readonly\" ve el calendario y reportes, pero no puede editar.": {
+  "El rol \"readonly\" solo ve Reportes y no puede editar.": {
     "archivos": [
       "web/src/lib/help-content.ts"
     ]
@@ -3958,6 +3958,11 @@
       "web/src/lib/asistente/nucleo.ts"
     ]
   },
+  "Esta pantalla no exporta: cada pantalla con datos trae su propio botón de exportar.": {
+    "archivos": [
+      "web/src/lib/help-content.ts"
+    ]
+  },
   "Esta persona no tiene cuota que cobrar. Escribe el monto.": {
     "archivos": [
       "web/src/app/api/pagos-en-linea/cobros/route.ts"
@@ -4171,11 +4176,6 @@
     "archivos": [
       "web/src/app/(terapeuta)/terapeuta/mi-agenda/mi-agenda-client.tsx",
       "web/src/app/(terapeuta)/terapeuta/mis-pacientes/[id]/patient-detail-client.tsx"
-    ]
-  },
-  "Exporta a CSV desde el botón de exportar en cada sección.": {
-    "archivos": [
-      "web/src/lib/help-content.ts"
     ]
   },
   "Exportando…": {
@@ -4973,6 +4973,11 @@
       "web/src/app/(terapeuta)/terapeuta/mi-estadistica/page.tsx"
     ]
   },
+  "Ingresos y {sesiones} atendidas del mes en curso, el trimestre y el año, más gráficas por {profesional}, de {personas} y de ingresos.": {
+    "archivos": [
+      "web/src/lib/help-content.ts"
+    ]
+  },
   "Ingresos últimos 6 meses": {
     "archivos": [
       "web/src/app/(admin)/admin/reportes/page.tsx"
@@ -5423,6 +5428,11 @@
     ]
   },
   "Los pagos en efectivo quedan como adeudo de cada {profesional} hasta el corte.": {
+    "archivos": [
+      "web/src/lib/help-content.ts"
+    ]
+  },
+  "Los periodos son fijos: no hay vista por semana ni filtro por fechas o por {profesional}.": {
     "archivos": [
       "web/src/lib/help-content.ts"
     ]
@@ -6343,6 +6353,7 @@
   "No se pudo exportar.": {
     "archivos": [
       "web/src/app/(admin)/admin/pagos/payments-client.tsx",
+      "web/src/app/api/export/route.ts",
       "web/src/components/shared/export-button.tsx"
     ]
   },
@@ -7721,11 +7732,6 @@
       "web/src/lib/help-content.ts"
     ]
   },
-  "Puedes filtrar por rango de fechas y {profesional}.": {
-    "archivos": [
-      "web/src/lib/help-content.ts"
-    ]
-  },
   "Puedes filtrar por {profesional} y estado usando los controles superiores.": {
     "archivos": [
       "web/src/lib/help-content.ts"
@@ -8229,11 +8235,6 @@
     ]
   },
   "Resumen personal: {personas}, {sesiones} del día, ingresos del mes y alertas de {notas} pendientes.": {
-    "archivos": [
-      "web/src/lib/help-content.ts"
-    ]
-  },
-  "Resúmenes semanales y mensuales: {sesiones}, ingresos, asistencia y cortes por {profesional}.": {
     "archivos": [
       "web/src/lib/help-content.ts"
     ]

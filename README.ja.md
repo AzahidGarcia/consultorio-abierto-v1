@@ -1,9 +1,9 @@
-<!-- fuente: README.md 666257a31801 -->
+<!-- fuente: README.md b743db8d7e85 -->
 # Consultorio Abierto
 
 [Español](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · **日本語** · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
-> マニュアルは日本語で読めます。アプリの画面とスクリーンショットは、今のところスペイン語です。不自然な日本語を見つけたら、修正案を添えてissueでお知らせください。
+> アプリの画面とマニュアルは日本語で使えます。スクリーンショットだけは、今のところスペイン語のままです。言語は、サイドメニューの下またはページ下部の切り替えから選べます。不自然な日本語を見つけたら、修正案を添えてissueでお知らせください。
 
 ![2脚の椅子が置かれた相談室と、サンプルデータが入った運営担当の週間カレンダー](docs/img/portada.png)
 

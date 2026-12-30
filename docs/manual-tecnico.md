@@ -30,7 +30,8 @@ camino sin programar está en el README.
 18. [Apariencia: temas y tokens de diseño](#18-apariencia-temas-y-tokens-de-diseño)
 19. [Cómo pedirle a una IA que te ayude a editarlo o adaptarlo a tu negocio](#19-cómo-pedirle-a-una-ia-que-te-ayude-a-editarlo-o-adaptarlo-a-tu-negocio)
 20. [Asistente de IA](#asistente-de-ia)
-21. [Requisitos y dispositivos compatibles](#requisitos-y-dispositivos-compatibles-resumen)
+21. [Idiomas](#idiomas)
+22. [Requisitos y dispositivos compatibles](#requisitos-y-dispositivos-compatibles-resumen)
 
 ### Ruta rápida: ¿por dónde empiezo?
 
@@ -1186,6 +1187,39 @@ Si el proveedor tiene una API compatible con OpenAI, no hace falta código: usa
 4. Actualiza los textos que listan proveedores: el aviso de `leerConfigAsistente`, el
    panel sin activar (`web/src/components/asistente/asistente.tsx`), `web/.env.example`
    y esta sección.
+
+---
+
+## Idiomas
+
+Las pantallas están en español de México (el original), inglés, chino simplificado,
+japonés, portugués de Brasil y alemán, más las variantes `es-419`, `en-GB` y `pt-PT`,
+que solo traen lo que cambia. Los manuales y el README están en los mismos seis idiomas.
+
+**Cambiar de idioma.** El selector (`web/src/components/shared/selector-idioma.tsx`)
+está al pie del menú lateral de cada panel, debajo del formulario para entrar, al pie
+del sitio público, en `/calendario` y en `/instalar`. Guarda la elección en la cookie
+`idioma` por un año (nada en la base) y vuelve a pedir la página. El idioma no se
+deduce del navegador.
+
+**Idioma por defecto.** Quien no ha elegido ve el de la variable `IDIOMA_POR_DEFECTO`
+(web; valores: `es-MX`, `es-419`, `en`, `en-GB`, `zh-CN`, `ja`, `pt-BR`, `pt-PT`, `de`).
+Vacía o con otro valor, es `es-MX`. También es el idioma de lo que se guarda o va a
+leer otra persona (por ejemplo, el resumen de una solicitud en Aprobaciones). La moneda
+(MXN) y la zona horaria no cambian con el idioma. El bot de WhatsApp y la plantilla
+de correo (`docs/correos/`) siguen solo en español.
+
+**Corregir una traducción.**
+
+1. Busca el texto en español en `scripts/idiomas/textos.json`: dice en qué archivos sale.
+2. Cambia su valor en `web/src/idiomas/<idioma>.json`. La clave es el texto en español
+   y no se toca; conserva `{variables}` y marcas como `<1>…</1>`.
+3. Corre `node scripts/idiomas/revisa-textos.mjs <idioma>` y, en `web/`, `npm test`.
+4. Para un manual, corrige `docs/<idioma>/…` y corre
+   `node scripts/idiomas/revisa-idiomas.mjs docs/<idioma>/manual-tecnico.md --sellar`.
+
+Si no programas, abre un issue con la pantalla, el texto que ves y la corrección.
+Guía completa: `scripts/idiomas/README.md`.
 
 ---
 

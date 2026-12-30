@@ -1,11 +1,12 @@
-<!-- fuente: README.md 666257a31801 -->
+<!-- fuente: README.md b743db8d7e85 -->
 # Consultorio Abierto
 
 [Español](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Português](README.pt-BR.md) · **Deutsch**
 
-> Die Handbücher gibt es schon auf Deutsch. Die App selbst und die Screenshots
-> sind vorerst noch auf Spanisch. Klingt hier etwas schief? Dann eröffne bitte ein
-> Issue mit deinem Korrekturvorschlag.
+> Die App und die Handbücher gibt es jetzt auf Deutsch, nur die Screenshots sind
+> noch auf Spanisch. Die Sprache wählst du unten im Seitenmenü oder unten auf der
+> Seite. Klingt hier etwas schief? Dann eröffne bitte ein Issue mit deinem
+> Korrekturvorschlag.
 
 ![Ein Behandlungsraum mit zwei Sesseln, daneben der Wochenkalender der Koordination mit Beispieldaten](docs/img/portada.png)
 
@@ -200,7 +201,7 @@ flowchart LR
 
 ## Arten von Praxen (Branchen)
 
-| `NEXT_PUBLIC_NICHO` | Klient / Fachkraft / Termin / Ort (spanisches Wort in der App) |
+| `NEXT_PUBLIC_NICHO` | Klient / Fachkraft / Termin / Ort (in Klammern das spanische Original) |
 |---|---|
 | `generico` (Standard) | Kundin oder Kunde (*cliente*) / Fachkraft (*profesional*) / Sitzung (*sesión*) / Raum (*sala*) |
 | `psicologia` | Patientin oder Patient (*paciente*) / Therapeutin oder Therapeut (*terapeuta*) / Sitzung / Behandlungsraum (*consultorio*) |

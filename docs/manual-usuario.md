@@ -31,7 +31,8 @@ computadora y en celular.
 12. [Asistente de IA](#12-asistente-de-ia)
 13. [Solución de problemas](#13-solución-de-problemas)
 14. [Preguntas frecuentes](#14-preguntas-frecuentes)
-15. [Glosario](#15-glosario)
+15. [Idioma: cambiarlo y corregir una traducción](#15-idioma-cambiarlo-y-corregir-una-traducción)
+16. [Glosario](#16-glosario)
 
 ---
 
@@ -574,8 +575,14 @@ Prueba conversaciones con el asistente de WhatsApp sin tocar datos reales.
 
 ![Reportes](img/escritorio/admin-reportes.png)
 
-Resúmenes por semana o mes: sesiones, ingresos, asistencia y corte por terapeuta
-(parte bruta, adeudo de efectivo y neto a depositar). Esta pantalla no tiene botón para exportar.
+Cifras del mes en curso, del trimestre y del año: ingresos y sesiones atendidas
+de cada periodo, más cuántas usuarixs están en atención y cuántas tienen cuota
+gratuita. Abajo hay tres gráficas: sesiones atendidas por terapeuta en el año,
+usuarixs con cuota y con tarifa libre, e ingresos de los últimos 6 meses.
+
+Los periodos son fijos: no hay vista por semana ni filtro por fechas o por
+terapeuta. El corte (parte bruta, adeudo de efectivo y neto a depositar) está en
+*Pagos*, donde eliges el periodo y la terapeuta. Esta pantalla no tiene botón para exportar.
 
 Solo coordinación puede exportar a CSV. Los botones están en cada pantalla:
 **Exportar sesiones** en *Calendario*, **Exportar eventos** en *Eventos*,
@@ -583,7 +590,7 @@ Solo coordinación puede exportar a CSV. Los botones están en cada pantalla:
 
 > [!WARNING]
 > Los CSV contienen datos personales. Cada exportación queda en la bitácora,
-> menos la de *Pagos*, que se arma en tu navegador.
+> también la de *Pagos*, aunque el archivo se arme en tu navegador.
 > Guárdalos cifrados y bórralos cuando ya no los necesites. Por defecto no incluyen
 > motivo, notas ni contacto de emergencia.
 
@@ -690,7 +697,7 @@ flowchart LR
 
 | Rol | Entra a | Puede | No puede |
 |---|---|---|---|
-| Lectura | Reportes | Ver cifras y filtrar por fechas | Exportar o cambiar cualquier dato |
+| Lectura | Reportes | Ver las cifras del mes, el trimestre y el año | Exportar o cambiar cualquier dato |
 | Calendario | `/calendario` | Ver el calendario y pedir eventos | Ver expedientes o pagos |
 
 Los dos pueden activar la verificación en dos pasos en `/seguridad`.
@@ -982,7 +989,31 @@ pantalla estás.
 
 ---
 
-## 15. Glosario
+## 15. Idioma: cambiarlo y corregir una traducción
+
+La app está en español, inglés, chino simplificado, japonés, portugués y alemán, con
+variantes para Latinoamérica, Reino Unido y Portugal.
+
+**Cambiar de idioma.** Usa el selector de idioma (ícono de traducción). En el panel
+está al pie del menú lateral, arriba de tu nombre; también aparece debajo del
+formulario para entrar y al pie del sitio público. La elección se guarda en ese
+navegador, no en tu cuenta: en otro equipo o navegador hay que elegirlo otra vez.
+
+- Quien no ha elegido ve el idioma de la instalación, que fija quien instala el
+  sistema ([manual técnico, *Idiomas*](manual-tecnico.md#idiomas)). Si no lo fijó, es español de México.
+- Fechas y números siguen el idioma elegido; la moneda (MXN) y la zona horaria no cambian.
+- Lo que el sistema guarda o prepara para otra persona (por ejemplo, el resumen de
+  una solicitud en *Aprobaciones*) sale en el idioma de la instalación, no en el tuyo.
+- El bot de WhatsApp y el correo para recuperar la contraseña siguen en español.
+
+**Corregir una traducción.** Las traducciones se hicieron con ayuda de IA y falta que
+las lea una persona nativa. Si un texto suena raro o está mal, abre un issue en GitHub
+con la pantalla, el texto que ves y cómo debería decir. Quien programa lo corrige en
+el catálogo de ese idioma, `web/src/idiomas/<idioma>.json` ([manual técnico, *Idiomas*](manual-tecnico.md#idiomas)).
+
+---
+
+## 16. Glosario
 
 | Término | Significado |
 |---|---|

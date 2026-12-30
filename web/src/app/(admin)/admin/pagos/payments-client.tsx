@@ -189,8 +189,26 @@ export function PaymentsClient({
 
   // Exporta los pagos visibles a CSV (se abre en Excel/Sheets).
   // Antes usaba la librería xlsx, que tiene vulnerabilidades sin parche.
-  const exportCsv = () => {
+  // El CSV se arma aquí, en el navegador, con los filtros de la pantalla; pero
+  // primero se avisa al servidor para que la exportación quede en la bitácora,
+  // igual que las demás. Si el servidor no la registra, no se descarga.
+  const exportCsv = async () => {
     try {
+      const registro = await fetch('/api/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          entity: 'payments',
+          filas: payments.length,
+          periodo: currentPeriod,
+          semana: currentWeek || null,
+          terapeuta: currentTherapistId || null,
+        }),
+      })
+      if (!registro.ok) {
+        toast.error(t('No se pudo exportar.'))
+        return
+      }
       const rows = payments.map((p) => ({
         fecha: formatDateTime(p.created_at),
         paciente: p.patient?.preferred_name || p.patient?.full_name || '',

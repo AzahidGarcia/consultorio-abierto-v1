@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-usuario.md 9f687a1bfae2 -->
+<!-- fuente: docs/manual-usuario.md f816f2c885c9 -->
 # User manual · Consultorio Abierto
 
 [Español](../manual-usuario.md) · **English** · [简体中文](../zh-CN/manual-usuario.md) · [日本語](../ja/manual-usuario.md) · [Português](../pt-BR/manual-usuario.md) · [Deutsch](../de/manual-usuario.md)
@@ -34,7 +34,8 @@ a computer and on a phone.
 12. [AI assistant](#12-ai-assistant)
 13. [Troubleshooting](#13-troubleshooting)
 14. [Frequently asked questions](#14-frequently-asked-questions)
-15. [Glossary](#15-glossary)
+15. [Language: changing it and fixing a translation](#15-language-changing-it-and-fixing-a-translation)
+16. [Glossary](#16-glossary)
 
 ---
 
@@ -577,8 +578,14 @@ Try out conversations with the WhatsApp assistant without touching real data.
 
 ![Reports](../img/escritorio/admin-reportes.png)
 
-Summaries by week or month: sessions, income, attendance and settlement per therapist
-(gross share, cash owed and net amount to deposit). This screen has no export button.
+Figures for the current month, the quarter and the year: income and attended sessions
+for each period, plus how many service users are in care and how many have a free spot.
+Below are three charts: sessions attended per therapist this year, paying service users
+and those with a free spot, and income over the last 6 months.
+
+The periods are fixed: there is no weekly view and no filter by date or by therapist.
+The settlement (gross share, cash owed and net amount to deposit) is in *Payments*,
+where you choose the period and the therapist. This screen has no export button.
 
 Only the coordination team can export to CSV. Each screen has its own button:
 **Export sessions** in *Calendar*, **Export events** in *Events*,
@@ -586,7 +593,7 @@ Only the coordination team can export to CSV. Each screen has its own button:
 
 > [!WARNING]
 > The CSV files contain personal data. Every export is recorded in the audit log,
-> except the one in *Payments*, which is put together in your browser.
+> including the one in *Payments*, even though that file is put together in your browser.
 > Store them encrypted and delete them when you no longer need them. By default, they don't include
 > the reason for the visit, notes or emergency contact.
 
@@ -693,7 +700,7 @@ flowchart LR
 
 | Role | Signs in to | Can | Can't |
 |---|---|---|---|
-| Read-only | Reports | See figures and filter by date | Export or change any data |
+| Read-only | Reports | See the figures for the month, quarter and year | Export or change any data |
 | Calendar | `/calendario` | See the calendar and request events | See records or payments |
 
 Both can turn on two-step verification at `/seguridad`.
@@ -985,7 +992,31 @@ screen you're on.
 
 ---
 
-## 15. Glossary
+## 15. Language: changing it and fixing a translation
+
+The app is available in Spanish, English, Simplified Chinese, Japanese, Portuguese and
+German, with variants for Latin America, the UK and Portugal.
+
+**Changing the language.** Use the language selector (translate icon). In the system
+it sits at the bottom of the menu, above your name; it also appears below the sign-in
+form and at the bottom of the public website. Your choice is saved in that browser,
+not in your account: on another device or browser you have to choose it again.
+
+- If you haven't chosen one, you see the installation's language, which whoever installs
+  the system sets ([technical manual, *Languages*](manual-tecnico.md#languages)). If they didn't set one, it's Mexican Spanish.
+- Dates and numbers follow the language you chose; the currency (MXN) and the time zone don't change.
+- What the system saves or prepares for someone else (for example, the summary of a
+  request in *Approvals*) comes out in the installation's language, not in yours.
+- The WhatsApp bot and the password reset email are still in Spanish only.
+
+**Fixing a translation.** The translations were made with the help of AI and still need
+to be read by a native speaker. If a text sounds odd or is wrong, open an issue on GitHub
+with the screen, the text you see and what it should say. Someone who codes fixes it in
+that language's catalog, `web/src/idiomas/<idioma>.json` ([technical manual, *Languages*](manual-tecnico.md#languages)).
+
+---
+
+## 16. Glossary
 
 | Term | Meaning |
 |---|---|

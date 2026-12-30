@@ -1,4 +1,4 @@
-<!-- fuente: docs/manual-tecnico.md 8df06d9c8778 -->
+<!-- fuente: docs/manual-tecnico.md 42890dda1589 -->
 # Technical manual · Consultorio Abierto
 
 [Español](../manual-tecnico.md) · **English** · [简体中文](../zh-CN/manual-tecnico.md) · [日本語](../ja/manual-tecnico.md) · [Português](../pt-BR/manual-tecnico.md) · [Deutsch](../de/manual-tecnico.md)
@@ -33,7 +33,8 @@ no-coding path is in the README.
 18. [Appearance: themes and design tokens](#18-appearance-themes-and-design-tokens)
 19. [How to ask an AI to help you edit it or adapt it to your business](#19-how-to-ask-an-ai-to-help-you-edit-it-or-adapt-it-to-your-business)
 20. [AI assistant](#ai-assistant)
-21. [Requirements and supported devices](#requirements-and-supported-devices-summary)
+21. [Languages](#languages)
+22. [Requirements and supported devices](#requirements-and-supported-devices-summary)
 
 ### Quick route: where do I start?
 
@@ -1189,6 +1190,39 @@ If the provider has an OpenAI-compatible API, you don't need any code: use
 4. Update the text that lists the providers: the notice in `leerConfigAsistente`, the
    panel when it's turned off (`web/src/components/asistente/asistente.tsx`), `web/.env.example`
    and this section.
+
+---
+
+## Languages
+
+The screens are in Mexican Spanish (the original), English, Simplified Chinese, Japanese,
+Brazilian Portuguese and German, plus the variants `es-419`, `en-GB` and `pt-PT`, which
+only contain what differs. The manuals and the README are in the same six languages.
+
+**Changing the language.** The selector (`web/src/components/shared/selector-idioma.tsx`)
+sits at the bottom of the side menu in each dashboard, below the sign-in form, at the
+bottom of the public website, in `/calendario` and in `/instalar`. It saves the choice in
+the `idioma` cookie for one year (nothing in the database) and reloads the page. The
+language is not guessed from the browser.
+
+**Default language.** Anyone who hasn't chosen sees the one set in the `IDIOMA_POR_DEFECTO`
+variable (web; values: `es-MX`, `es-419`, `en`, `en-GB`, `zh-CN`, `ja`, `pt-BR`, `pt-PT`, `de`).
+Empty or with any other value, it's `es-MX`. It is also the language of anything that gets
+saved or that someone else will read (for example, the summary of a request in Approvals).
+The currency (MXN) and the time zone don't change with the language. The WhatsApp bot and
+the email template (`docs/correos/`) are still in Spanish only.
+
+**Fixing a translation.**
+
+1. Find the Spanish text in `scripts/idiomas/textos.json`: it tells you which files use it.
+2. Change its value in `web/src/idiomas/<idioma>.json`. The key is the Spanish text and
+   stays as it is; keep the `{variables}` and markers such as `<1>…</1>`.
+3. Run `node scripts/idiomas/revisa-textos.mjs <idioma>` and, in `web/`, `npm test`.
+4. For a manual, fix `docs/<idioma>/…` and run
+   `node scripts/idiomas/revisa-idiomas.mjs docs/<idioma>/manual-tecnico.md --sellar`.
+
+If you don't code, open an issue with the screen, the text you see and the correction.
+Full guide: `scripts/idiomas/README.md`.
 
 ---
 
