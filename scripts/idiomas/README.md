@@ -14,6 +14,8 @@ La clave de cada texto es el propio texto en español. Los catálogos están en 
 
 ### Traducir un idioma
 
+Los comandos piden Node 22.18 o más nuevo y `npm install` en `web/` (usan su TypeScript).
+
 1. `node scripts/idiomas/extrae-textos.mjs --faltan ja > /tmp/ja.json` imprime lo que falta.
 2. Llena los valores y pásalos a `web/src/idiomas/ja.json`. `textos.json` dice en qué archivos sale cada texto.
 3. `node scripts/idiomas/revisa-textos.mjs --ordena` y luego `node scripts/idiomas/revisa-textos.mjs ja`: cuenta lo que falta y marca lo que rompe una pantalla.
